@@ -2,13 +2,13 @@ import { Store, DollarSign, Star, ShieldCheck } from "lucide-react";
 
 const MarketplaceSection = () => {
   return (
-    <section id="marketplace" className="py-20 md:py-28 section-indigo">
+    <section id="marketplace" className="py-20 md:py-28 section-warm">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground mb-4">
+          <h2 className="font-display text-3xl md:text-5xl font-bold text-accent mb-4">
             The Ascendency Marketplace
           </h2>
-          <p className="font-body text-lg text-muted-foreground">
+          <p className="font-body text-sm md:text-base text-foreground/70 sora-regular">
             Post your freelance availability, showcase your expertise, and get hired by individuals and companies. A marketplace built for African talent, by African talent.
           </p>
         </div>
@@ -38,15 +38,15 @@ const MarketplaceSection = () => {
           ].map((item) => (
             <div
               key={item.title}
-              className="bg-card border border-border rounded-lg p-6 shadow-card"
+              className="bg-card border-l-4 border-crimson rounded-r-lg p-6 shadow-card"
             >
-              <div className="w-10 h-10 rounded-md bg-ochre-light flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-md bg-crimson-light flex items-center justify-center mb-4">
                 <item.icon className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="font-display text-lg font-semibold text-foreground mb-2">
+              <h3 className="font-display text-lg font-semibold text-accent mb-2">
                 {item.title}
               </h3>
-              <p className="font-body text-sm text-muted-foreground leading-relaxed">
+              <p className="font-body text-sm text-foreground/70 leading-relaxed sora-regular">
                 {item.description}
               </p>
             </div>
