@@ -6,7 +6,7 @@ const levels = [
   number: "1",
   title: "Early Career",
   subtitle: "Foundation Builder",
-  price: "$29",
+  price: "GH₵20",
   period: "/month",
   description:
   "For professionals in their first 5 years. Build foundational skills, access curated learning resources, and get matched with mentors who've walked your path.",
