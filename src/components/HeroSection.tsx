@@ -18,14 +18,17 @@ const HeroSection = () => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 lg:px-8 py-24 md:py-32">
         <div className="max-w-2xl animate-fade-in-up">
-          <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold text-card leading-tight mb-6">
+          <p className="font-body text-sm sora-semibold text-primary-foreground/80 mb-4 tracking-widest uppercase">
+            A Because She Can Programme
+          </p>
+          <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold text-primary-foreground leading-tight mb-6">
             Where African
             <br />
             Excellence
             <br />
-            <span className="text-primary">Ascends.</span>
+            <span className="italic">Ascends.</span>
           </h1>
-          <p className="font-body text-lg md:text-xl text-card/90 mb-10 max-w-lg leading-relaxed">
+          <p className="font-body text-lg md:text-xl text-primary-foreground/85 mb-10 max-w-lg leading-relaxed sora-light">
             A trusted mentorship ecosystem connecting ambitious Africans with world-class guidance. From free cohorts to curated pathways — grow at every stage.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">

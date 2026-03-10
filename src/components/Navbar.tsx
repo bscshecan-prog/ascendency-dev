@@ -14,68 +14,80 @@ const Navbar = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-display text-2xl font-bold text-foreground tracking-tight">
-              Ascendency
-            </span>
-          </Link>
-
-          {/* Desktop nav — visible on tablet+ */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="font-body text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm">Sign In</Button>
-            <Button variant="default" size="sm">Get Started</Button>
-          </div>
-
-          {/* Mobile toggle */}
-          <button
-            className="md:hidden p-2 text-foreground"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
+    <>
+      {/* Announcement bar */}
+      <div className="bg-accent text-accent-foreground py-2 text-center">
+        <p className="font-body text-xs sora-medium tracking-wide">
+          🚀 BSC Mentorship 2025 Applications Now Open · <a href="#cohort" className="underline">Apply Now</a>
+        </p>
       </div>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-border bg-card">
-          <nav className="container mx-auto px-4 py-4 flex flex-col gap-3">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="font-body text-base font-medium text-foreground py-2"
-                onClick={() => setMobileOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="flex flex-col gap-2 pt-3 border-t border-border">
-              <Button variant="ghost">Sign In</Button>
-              <Button variant="default">Get Started</Button>
+      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2">
+              <span className="font-display text-2xl font-bold text-accent tracking-tight">
+                Ascendency
+              </span>
+              <span className="font-body text-[10px] sora-light text-muted-foreground hidden sm:block">
+                by Because She Can
+              </span>
+            </Link>
+
+            {/* Desktop nav — visible on tablet+ per design brief */}
+            <nav className="hidden md:flex items-center gap-8">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="font-body text-sm sora-medium text-foreground/70 hover:text-primary transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* CTA */}
+            <div className="hidden md:flex items-center gap-3">
+              <Button variant="ghost" size="sm" className="font-body sora-medium">Sign In</Button>
+              <Button variant="default" size="sm" className="font-body sora-semibold">Get Started</Button>
             </div>
-          </nav>
+
+            {/* Mobile toggle */}
+            <button
+              className="md:hidden p-2 text-foreground"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {/* Mobile menu */}
+        {mobileOpen && (
+          <div className="md:hidden border-t border-border bg-card">
+            <nav className="container mx-auto px-4 py-4 flex flex-col gap-3">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="font-body text-base sora-medium text-foreground py-2"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div className="flex flex-col gap-2 pt-3 border-t border-border">
+                <Button variant="ghost">Sign In</Button>
+                <Button variant="default">Get Started</Button>
+              </div>
+            </nav>
+          </div>
+        )}
+      </header>
+    </>
   );
 };
 

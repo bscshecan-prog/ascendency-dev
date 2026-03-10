@@ -29,13 +29,13 @@ const offerings = [
 
 const ProductOverview = () => {
   return (
-    <section className="py-20 md:py-28 section-warm">
+    <section className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground mb-4">
+          <h2 className="font-display text-3xl md:text-5xl font-bold text-accent mb-4">
             Three Ways to Grow
           </h2>
-          <p className="font-body text-lg text-muted-foreground">
+          <p className="font-body text-sm md:text-base text-foreground/70 sora-regular">
             Whether you're starting your career, scaling your expertise, or investing in your team — Ascendency meets you where you are.
           </p>
         </div>
@@ -45,18 +45,18 @@ const ProductOverview = () => {
             <a
               key={item.title}
               href={item.href}
-              className="group bg-card rounded-lg p-8 shadow-card hover:shadow-elevated transition-all duration-300 hover:-translate-y-1 border border-border"
+              className="group border-l-4 border-crimson bg-card rounded-r-lg p-8 shadow-card hover:shadow-elevated transition-all duration-300 hover:-translate-y-1"
             >
-              <div className="w-12 h-12 rounded-md bg-ochre-light flex items-center justify-center mb-6">
+              <div className="w-12 h-12 rounded-md bg-crimson-light flex items-center justify-center mb-6">
                 <item.icon className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-display text-xl font-semibold text-foreground mb-3">
+              <h3 className="font-display text-xl font-semibold text-accent mb-3">
                 {item.title}
               </h3>
-              <p className="font-body text-muted-foreground mb-6 leading-relaxed">
+              <p className="font-body text-sm text-foreground/70 mb-6 leading-relaxed sora-regular">
                 {item.description}
               </p>
-              <span className="font-body text-sm font-semibold text-primary group-hover:underline">
+              <span className="font-body text-sm sora-semibold text-primary group-hover:underline">
                 {item.cta} →
               </span>
             </a>

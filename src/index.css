@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,53 +6,55 @@
 
 @layer base {
   :root {
-    /* Kudzanai Design System — Laterite, Indigo & Gold */
-    --background: 40 23% 97%;           /* Off-White #F8F7F4 */
-    --foreground: 0 0% 13%;             /* Deep Charcoal #212121 */
+    /* Because She Can / Ascendency Brand System */
+    --brand-maroon: 320 80% 18%;       /* Deep maroon #4B0A2D */
+    --brand-crimson: 348 87% 43%;      /* Crimson red #C8102E */
+    --brand-crimson-hover: 348 87% 37%;
+
+    --background: 0 0% 100%;
+    --foreground: 320 80% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 13%;
+    --card-foreground: 320 80% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 13%;
+    --popover-foreground: 320 80% 12%;
 
-    --primary: 36 56% 58%;              /* Rich Ochre #D4A056 */
+    --primary: 348 87% 43%;            /* Crimson red */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 29% 24%;           /* Indigo Night #2C3E50 */
+    --secondary: 320 80% 18%;          /* Deep maroon */
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 40 18% 93%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
 
-    --accent: 36 56% 58%;
+    --accent: 320 80% 18%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 40 12% 87%;
-    --input: 40 12% 87%;
-    --ring: 36 56% 58%;
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: 348 87% 43%;
 
     --radius: 0.375rem;
 
     /* Extended palette */
-    --ochre: 36 56% 58%;
-    --ochre-hover: 36 56% 50%;
-    --ochre-light: 36 56% 92%;
-    --indigo: 210 29% 24%;
-    --indigo-light: 210 29% 95%;
-    --indigo-hover: 210 29% 18%;
-    --warm-white: 40 23% 97%;
-    --charcoal: 0 0% 13%;
+    --crimson-light: 348 87% 95%;
+    --maroon-light: 320 40% 95%;
+    --warm-gray: 0 0% 97%;
 
     /* Shadows */
-    --shadow-card: 0 4px 24px -4px rgba(44, 62, 80, 0.10);
-    --shadow-elevated: 0 12px 40px -8px rgba(44, 62, 80, 0.15);
+    --shadow-card: 0 4px 24px -4px rgba(75, 10, 45, 0.12);
+    --shadow-elevated: 0 12px 40px -8px rgba(75, 10, 45, 0.18);
 
     /* Hero overlay */
-    --hero-overlay: linear-gradient(to right, rgba(44, 62, 80, 0.72) 0%, rgba(44, 62, 80, 0.3) 60%, transparent 100%);
+    --hero-overlay: linear-gradient(to right, rgba(75, 10, 45, 0.7) 0%, rgba(75, 10, 45, 0.25) 70%, transparent 100%);
+
+    /* Announcement bar */
+    --announcement-bg: 320 80% 18%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -72,24 +74,32 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Sora', sans-serif;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Lora', serif;
+    font-family: 'Playfair Display', serif;
   }
 }
 
 @layer components {
   .font-display {
-    font-family: 'Lora', serif;
+    font-family: 'Playfair Display', serif;
   }
 
   .font-body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Sora', sans-serif;
   }
+
+  /* Sora weight helpers */
+  .sora-light     { font-family: 'Sora', sans-serif; font-weight: 300; }
+  .sora-regular   { font-family: 'Sora', sans-serif; font-weight: 400; }
+  .sora-medium    { font-family: 'Sora', sans-serif; font-weight: 500; }
+  .sora-semibold  { font-family: 'Sora', sans-serif; font-weight: 600; }
+  .sora-bold      { font-family: 'Sora', sans-serif; font-weight: 700; }
+  .sora-extrabold { font-family: 'Sora', sans-serif; font-weight: 800; }
 
   /* Hero overlay */
   .hero-overlay {
@@ -98,31 +108,11 @@
 
   /* Section alternating backgrounds */
   .section-warm {
-    background-color: hsl(var(--warm-white));
+    background-color: hsl(var(--warm-gray));
   }
 
-  .section-indigo {
-    background-color: hsl(var(--indigo-light));
-  }
-
-  /* Scroll animation */
-  @keyframes scroll-partners {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-
-  .animate-scroll-partners {
-    animation: scroll-partners 30s linear infinite;
-  }
-
-  .animate-scroll-partners:hover {
-    animation-play-state: paused;
-  }
-
-  /* Geometric pattern animation for mentor match */
-  @keyframes draw-line {
-    from { stroke-dashoffset: 100%; }
-    to { stroke-dashoffset: 0%; }
+  .section-maroon-light {
+    background-color: hsl(var(--maroon-light));
   }
 
   /* Fade in up */
@@ -146,6 +136,17 @@
   .stagger-children > *:nth-child(4) { animation-delay: 0.4s; }
   .stagger-children > *:nth-child(5) { animation-delay: 0.5s; }
   .stagger-children > *:nth-child(6) { animation-delay: 0.6s; }
+
+  /* Slide transition */
+  .slide-enter {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  .slide-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
 
   /* Hide scrollbar */
   .scrollbar-hide::-webkit-scrollbar { display: none; }
