@@ -23,7 +23,7 @@ const levels = [
   number: "2",
   title: "Mid-Level",
   subtitle: "Growth Accelerator",
-  price: "$59",
+  price: "GH₵50",
   period: "/month",
   description:
   "For professionals with 5-12 years of experience. Accelerate your growth with advanced resources, priority matching, and expanded mentorship access.",
