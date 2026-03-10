@@ -42,7 +42,7 @@ const levels = [
   number: "3",
   title: "Top-Level",
   subtitle: "Legacy Leader",
-  price: "$99",
+  price: "GH₵99",
   period: "/month",
   description:
   "For senior leaders and executives. Refine your legacy, mentor the next generation, and access exclusive C-suite networks across the continent.",
