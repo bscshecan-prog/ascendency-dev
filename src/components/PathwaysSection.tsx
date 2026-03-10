@@ -2,61 +2,61 @@ import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 
 const levels = [
-  {
-    number: "1",
-    title: "Early Career",
-    subtitle: "Foundation Builder",
-    price: "$29",
-    period: "/month",
-    description:
-      "For professionals in their first 5 years. Build foundational skills, access curated learning resources, and get matched with mentors who've walked your path.",
-    features: [
-      "AI-powered mentor matching",
-      "Access to learning resource library",
-      "Curated Coursera & partner courses",
-      "Community forum access",
-      "1 mentor session per month (included)",
-      "Freelance marketplace profile",
-    ],
-  },
-  {
-    number: "2",
-    title: "Mid-Level",
-    subtitle: "Growth Accelerator",
-    price: "$59",
-    period: "/month",
-    description:
-      "For professionals with 5-12 years of experience. Accelerate your growth with advanced resources, priority matching, and expanded mentorship access.",
-    features: [
-      "Everything in Level 1",
-      "Priority AI mentor matching",
-      "Advanced leadership courses",
-      "2 mentor sessions per month (included)",
-      "Featured marketplace listing",
-      "Peer mastermind groups",
-      "Career transition coaching",
-    ],
-    highlighted: true,
-  },
-  {
-    number: "3",
-    title: "Top-Level",
-    subtitle: "Legacy Leader",
-    price: "$99",
-    period: "/month",
-    description:
-      "For senior leaders and executives. Refine your legacy, mentor the next generation, and access exclusive C-suite networks across the continent.",
-    features: [
-      "Everything in Level 2",
-      "Executive mentor network",
-      "Unlimited included sessions",
-      "Private leadership retreats",
-      "Become a paid mentor on the platform",
-      "Speaking & thought leadership opportunities",
-      "White-glove onboarding",
-    ],
-  },
-];
+{
+  number: "1",
+  title: "Early Career",
+  subtitle: "Foundation Builder",
+  price: "$29",
+  period: "/month",
+  description:
+  "For professionals in their first 5 years. Build foundational skills, access curated learning resources, and get matched with mentors who've walked your path.",
+  features: [
+  "AI-powered mentor matching",
+  "Access to learning resource library",
+  "Curated Coursera & partner courses",
+  "Community forum access",
+  "1 mentor session per month (included)",
+  "Freelance marketplace profile"]
+
+},
+{
+  number: "2",
+  title: "Mid-Level",
+  subtitle: "Growth Accelerator",
+  price: "$59",
+  period: "/month",
+  description:
+  "For professionals with 5-12 years of experience. Accelerate your growth with advanced resources, priority matching, and expanded mentorship access.",
+  features: [
+  "Everything in Level 1",
+  "Priority AI mentor matching",
+  "Advanced leadership courses",
+  "2 mentor sessions per month (included)",
+  "Featured marketplace listing",
+  "Peer mastermind groups",
+  "Career transition coaching"],
+
+  highlighted: true
+},
+{
+  number: "3",
+  title: "Top-Level",
+  subtitle: "Legacy Leader",
+  price: "$99",
+  period: "/month",
+  description:
+  "For senior leaders and executives. Refine your legacy, mentor the next generation, and access exclusive C-suite networks across the continent.",
+  features: [
+  "Everything in Level 2",
+  "Executive mentor network",
+  "Unlimited included sessions",
+  "Private leadership retreats",
+  "Become a paid mentor on the platform",
+  "Speaking & thought leadership opportunities",
+  "White-glove onboarding"]
+
+}];
+
 
 const PathwaysSection = () => {
   return (
@@ -73,15 +73,15 @@ const PathwaysSection = () => {
 
         {/* Full-width horizontal bands */}
         <div className="flex flex-col gap-6">
-          {levels.map((level) => (
-            <div
-              key={level.number}
-              className={`relative rounded-lg border overflow-hidden transition-all ${
-                level.highlighted
-                  ? "bg-card border-primary shadow-elevated"
-                  : "bg-card border-border shadow-card"
-              }`}
-            >
+          {levels.map((level) =>
+          <div
+            key={level.number}
+            className={`relative rounded-lg border overflow-hidden transition-all ${
+            level.highlighted ?
+            "bg-card border-primary shadow-elevated" :
+            "bg-card border-border shadow-card"}`
+            }>
+            
               <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 p-8 lg:p-10">
                 {/* Large numeral */}
                 <div className="shrink-0">
@@ -104,19 +104,19 @@ const PathwaysSection = () => {
                     {level.description}
                   </p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {level.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-2 font-body text-sm text-foreground sora-regular">
+                    {level.features.map((feature) =>
+                  <li key={feature} className="flex items-center gap-2 font-body text-sm text-foreground sora-regular">
                         <Check className="h-4 w-4 text-primary shrink-0" />
                         {feature}
                       </li>
-                    ))}
+                  )}
                   </ul>
                 </div>
 
                 {/* Price + CTA */}
                 <div className="shrink-0 text-center lg:text-right">
                   <div className="mb-4">
-                    <span className="font-display text-4xl font-bold text-accent">{level.price}</span>
+                    <span className="font-bold text-accent font-sans text-5xl">{level.price}</span>
                     <span className="font-body text-muted-foreground sora-light">{level.period}</span>
                   </div>
                   <Button variant={level.highlighted ? "default" : "secondary"} size="lg" className="font-body sora-semibold">
@@ -127,13 +127,13 @@ const PathwaysSection = () => {
                   </p>
                 </div>
               </div>
-              {level.highlighted && (
-                <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs sora-semibold px-4 py-1 rounded-bl-md">
+              {level.highlighted &&
+            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs sora-semibold px-4 py-1 rounded-bl-md">
                   Most Popular
                 </div>
-              )}
+            }
             </div>
-          ))}
+          )}
         </div>
 
         {/* One-off sessions note */}
@@ -147,8 +147,8 @@ const PathwaysSection = () => {
           <Button variant="outline" className="font-body sora-semibold">Book a Single Session — from $75</Button>
         </div>
       </div>
-    </section>
-  );
+    </section>);
+
 };
 
 export default PathwaysSection;
