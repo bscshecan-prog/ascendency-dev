@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["'Lora'", "serif"],
-        body: ["'Inter'", "sans-serif"],
-        sans: ["'Inter'", "sans-serif"],
+        display: ["'Playfair Display'", "serif"],
+        body: ["'Sora'", "sans-serif"],
+        sans: ["'Sora'", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -27,12 +27,11 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          hover: "hsl(var(--ochre-hover))",
+          hover: "hsl(var(--brand-crimson-hover))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
-          hover: "hsl(var(--indigo-hover))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
@@ -54,15 +53,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        ochre: {
-          DEFAULT: "hsl(var(--ochre))",
-          hover: "hsl(var(--ochre-hover))",
-          light: "hsl(var(--ochre-light))",
+        maroon: {
+          DEFAULT: "hsl(var(--brand-maroon))",
+          foreground: "hsl(0, 0%, 100%)",
+          light: "hsl(var(--maroon-light))",
         },
-        indigo: {
-          DEFAULT: "hsl(var(--indigo))",
-          light: "hsl(var(--indigo-light))",
-          hover: "hsl(var(--indigo-hover))",
+        crimson: {
+          DEFAULT: "hsl(var(--brand-crimson))",
+          hover: "hsl(var(--brand-crimson-hover))",
+          foreground: "hsl(0, 0%, 100%)",
+          light: "hsl(var(--crimson-light))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
