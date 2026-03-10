@@ -18,7 +18,7 @@ const Navbar = () => {
       {/* Announcement bar */}
       <div className="bg-accent text-accent-foreground py-2 text-center">
         <p className="font-body text-xs sora-medium tracking-wide">
-          🚀 BSC Mentorship 2025 Applications Now Open · <a href="#cohort" className="underline">Apply Now</a>
+          BSC Mentorship 2026 Applications Now Open · <a href="#cohort" className="underline">Apply Now</a>
         </p>
       </div>
 
