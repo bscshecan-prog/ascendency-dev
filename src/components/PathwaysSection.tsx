@@ -6,7 +6,7 @@ const levels = [
   number: "1",
   title: "Early Career",
   subtitle: "Foundation Builder",
-  price: "$29",
+  price: "GH₵20",
   period: "/month",
   description:
   "For professionals in their first 5 years. Build foundational skills, access curated learning resources, and get matched with mentors who've walked your path.",
@@ -23,7 +23,7 @@ const levels = [
   number: "2",
   title: "Mid-Level",
   subtitle: "Growth Accelerator",
-  price: "$59",
+  price: "GH₵50",
   period: "/month",
   description:
   "For professionals with 5-12 years of experience. Accelerate your growth with advanced resources, priority matching, and expanded mentorship access.",
@@ -42,7 +42,7 @@ const levels = [
   number: "3",
   title: "Top-Level",
   subtitle: "Legacy Leader",
-  price: "$99",
+  price: "GH₵99",
   period: "/month",
   description:
   "For senior leaders and executives. Refine your legacy, mentor the next generation, and access exclusive C-suite networks across the continent.",
