@@ -8,7 +8,7 @@ const HeroSection = () => {
       <div className="absolute inset-0">
         <img
           src={heroImage}
-          alt="African professionals engaged in a mentorship session around a large table"
+          alt="Because She Can Bloom and Build Brunch Experience with young African women"
           className="w-full h-full object-cover"
           loading="eager"
         />
