@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import ProductOverview from "@/components/ProductOverview";
+
 import PathwaysSection from "@/components/PathwaysSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import CohortSection from "@/components/CohortSection";
