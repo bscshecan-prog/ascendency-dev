@@ -40,8 +40,7 @@ const levels = [
 },
 {
   number: "3",
-  title: "Top-Level",
-  subtitle: "Legacy Leader",
+  title: "ApprentSis",
   price: "GH₵99",
   period: "/month",
   description:
