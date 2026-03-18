@@ -21,8 +21,8 @@ const levels = [
 },
 {
   number: "2",
-  title: "Mid-Level",
-  subtitle: "Growth Accelerator",
+  title: "Mentee",
+  subtitle: "Acceleration",
   price: "GH₵50",
   period: "/month",
   description:
