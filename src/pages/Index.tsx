@@ -15,7 +15,7 @@ const Index = () => {
       <Navbar />
       <main>
         <HeroSection />
-        <ProductOverview />
+        
         <PathwaysSection />
         <FeaturesSection />
         <MarketplaceSection />
