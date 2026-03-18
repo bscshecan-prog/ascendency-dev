@@ -143,7 +143,7 @@ const PathwaysSection = () => {
           <p className="font-body text-sm text-foreground/70 max-w-xl mx-auto mb-4 sora-regular">
             Book a single mentorship session with any mentor for a flat fee. But a monthly pathway gives you more sessions, learning resources, and marketplace access — making it far more valuable long term.
           </p>
-          <Button variant="outline" className="font-body sora-semibold">Book a Single Session — from $75</Button>
+          <Button variant="outline" className="font-body sora-semibold">Book a Single Session — from GH₵75</Button>
         </div>
       </div>
     </section>);
