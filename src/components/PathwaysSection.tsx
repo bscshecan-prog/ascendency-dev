@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 const levels = [
 {
   number: "1",
-  title: "Early Career",
+  title: "Curious",
   subtitle: "Foundation Builder",
   price: "GH₵20",
   period: "/month",
