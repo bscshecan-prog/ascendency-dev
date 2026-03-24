@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,11 +7,14 @@ import { toast } from "sonner";
 import { ArrowRight, Sparkles, Users } from "lucide-react";
 
 const Auth = () => {
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get("role") === "mentor" ? "mentor" : "mentee";
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<"mentee" | "mentor">("mentee");
+  const [role, setRole] = useState<"mentee" | "mentor">(initialRole);
+  const [loading, setLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
