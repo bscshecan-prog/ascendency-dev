@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
   const { user, loading } = useAuth();
 
   const navLinks = [
@@ -27,7 +28,6 @@ const Navbar = () => {
       <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo */}
             <Link to="/" className="flex items-center gap-2">
               <span className="font-body text-2xl sora-bold text-accent tracking-tight">
                 Ascendency
@@ -37,7 +37,6 @@ const Navbar = () => {
               </span>
             </Link>
 
-            {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-8">
               {navLinks.map((link) => (
                 <a
@@ -57,20 +56,46 @@ const Navbar = () => {
                   <Button variant="default" size="sm" className="font-body sora-semibold">Dashboard</Button>
                 </Link>
               ) : (
-                <>
-                  <Link to="/auth">
-                    <Button variant="ghost" size="sm" className="font-body sora-medium">Sign In</Button>
-                  </Link>
-                  <Link to="/auth">
-                    <Button variant="default" size="sm" className="font-body sora-semibold">
-                      Join as Mentor or Mentee
-                    </Button>
-                  </Link>
-                </>
+                <div
+                  className="relative"
+                  onMouseEnter={() => setHoverOpen(true)}
+                  onMouseLeave={() => setHoverOpen(false)}
+                >
+                  <Button variant="default" size="sm" className="font-body sora-semibold">
+                    Sign In
+                  </Button>
+
+                  {hoverOpen && (
+                    <div className="absolute right-0 top-full mt-1 w-48 bg-card rounded-lg border border-border shadow-elevated overflow-hidden z-50">
+                      <Link
+                        to="/auth?role=mentee"
+                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
+                        onClick={() => setHoverOpen(false)}
+                      >
+                        <Users className="h-4 w-4 text-primary" />
+                        <div>
+                          <p className="font-body text-sm sora-semibold text-foreground">Mentee</p>
+                          <p className="font-body text-[11px] text-muted-foreground">Find a mentor</p>
+                        </div>
+                      </Link>
+                      <div className="border-t border-border" />
+                      <Link
+                        to="/auth?role=mentor"
+                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
+                        onClick={() => setHoverOpen(false)}
+                      >
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        <div>
+                          <p className="font-body text-sm sora-semibold text-foreground">Mentor</p>
+                          <p className="font-body text-[11px] text-muted-foreground">Guide others</p>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Mobile toggle */}
             <button
               className="md:hidden p-2 text-foreground"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -102,11 +127,11 @@ const Navbar = () => {
                   </Link>
                 ) : (
                   <>
-                    <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                      <Button variant="ghost" className="w-full">Sign In</Button>
+                    <Link to="/auth?role=mentee" onClick={() => setMobileOpen(false)}>
+                      <Button variant="default" className="w-full">Sign In as Mentee</Button>
                     </Link>
-                    <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                      <Button variant="default" className="w-full">Join as Mentor or Mentee</Button>
+                    <Link to="/auth?role=mentor" onClick={() => setMobileOpen(false)}>
+                      <Button variant="outline" className="w-full">Sign In as Mentor</Button>
                     </Link>
                   </>
                 )}
