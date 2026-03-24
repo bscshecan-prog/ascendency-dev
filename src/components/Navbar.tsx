@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, loading } = useAuth();
 
   const navLinks = [
     { label: "Pathways", href: "#pathways" },
@@ -27,7 +29,7 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2">
-              <span className="font-display text-2xl font-bold text-accent tracking-tight">
+              <span className="font-body text-2xl sora-bold text-accent tracking-tight">
                 Ascendency
               </span>
               <span className="font-body text-[10px] sora-light text-muted-foreground hidden sm:block">
@@ -35,7 +37,7 @@ const Navbar = () => {
               </span>
             </Link>
 
-            {/* Desktop nav — visible on tablet+ per design brief */}
+            {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-8">
               {navLinks.map((link) => (
                 <a
@@ -50,12 +52,22 @@ const Navbar = () => {
 
             {/* CTA */}
             <div className="hidden md:flex items-center gap-3">
-              <Link to="/auth">
-                <Button variant="ghost" size="sm" className="font-body sora-medium">Sign In</Button>
-              </Link>
-              <Link to="/auth">
-                <Button variant="default" size="sm" className="font-body sora-semibold">Get Started</Button>
-              </Link>
+              {!loading && user ? (
+                <Link to="/dashboard">
+                  <Button variant="default" size="sm" className="font-body sora-semibold">Dashboard</Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/auth">
+                    <Button variant="ghost" size="sm" className="font-body sora-medium">Sign In</Button>
+                  </Link>
+                  <Link to="/auth">
+                    <Button variant="default" size="sm" className="font-body sora-semibold">
+                      Join as Mentor or Mentee
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile toggle */}
@@ -84,12 +96,20 @@ const Navbar = () => {
                 </a>
               ))}
               <div className="flex flex-col gap-2 pt-3 border-t border-border">
-                <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                  <Button variant="ghost" className="w-full">Sign In</Button>
-                </Link>
-                <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                  <Button variant="default" className="w-full">Get Started</Button>
-                </Link>
+                {!loading && user ? (
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
+                    <Button variant="default" className="w-full">Dashboard</Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                      <Button variant="ghost" className="w-full">Sign In</Button>
+                    </Link>
+                    <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                      <Button variant="default" className="w-full">Join as Mentor or Mentee</Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>

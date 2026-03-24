@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { ArrowRight, Sparkles, Users } from "lucide-react";
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -43,69 +44,164 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="w-full max-w-sm space-y-8">
-        {/* Logo */}
-        <div className="text-center">
-          <Link to="/" className="font-display text-2xl font-bold text-accent tracking-tight">
+    <div className="min-h-screen flex">
+      {/* Left panel — brand */}
+      <div className="hidden lg:flex lg:w-1/2 bg-accent relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-accent via-accent to-primary opacity-90" />
+        <div className="relative z-10 flex flex-col justify-between p-12 text-accent-foreground">
+          <Link to="/" className="font-body text-2xl sora-bold tracking-tight">
             Ascendency
           </Link>
-          <p className="font-body text-sm text-muted-foreground mt-2">
-            {isSignUp ? "Create your account" : "Sign in to your account"}
+
+          <div className="space-y-6 max-w-md">
+            <h1 className="font-body text-4xl sora-bold leading-tight">
+              Your mentorship journey starts here.
+            </h1>
+            <p className="font-body text-lg sora-light opacity-90 leading-relaxed">
+              Join a community of mentors and mentees building the future together through Because She Can.
+            </p>
+
+            <div className="space-y-4 pt-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary-foreground/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-body sora-semibold text-sm">For Mentors</p>
+                  <p className="font-body sora-light text-sm opacity-80">Share your expertise, set your rates, and guide the next generation.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary-foreground/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-body sora-semibold text-sm">For Mentees</p>
+                  <p className="font-body sora-light text-sm opacity-80">Find your perfect mentor, track your growth, and accelerate your path.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="font-body text-xs sora-light opacity-60">
+            © {new Date().getFullYear()} Because She Can. All rights reserved.
           </p>
         </div>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Right panel — form */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-background">
+        <div className="w-full max-w-sm space-y-8">
+          {/* Mobile logo */}
+          <div className="lg:hidden text-center">
+            <Link to="/" className="font-body text-2xl sora-bold text-accent tracking-tight">
+              Ascendency
+            </Link>
+          </div>
+
+          <div>
+            <h2 className="font-body text-2xl sora-bold text-foreground">
+              {isSignUp ? "Create your account" : "Welcome back"}
+            </h2>
+            <p className="font-body text-sm text-muted-foreground mt-1.5">
+              {isSignUp
+                ? "Join as a mentor or mentee to get started."
+                : "Sign in to continue your mentorship journey."}
+            </p>
+          </div>
+
+          {/* Role selector — sign up only */}
           {isSignUp && (
-            <>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setRole("mentee")}
+                className={`p-4 rounded-lg border-2 text-left transition-all font-body ${
+                  role === "mentee"
+                    ? "border-primary bg-crimson-light"
+                    : "border-border hover:border-muted-foreground/30"
+                }`}
+              >
+                <Users className={`h-5 w-5 mb-2 ${role === "mentee" ? "text-primary" : "text-muted-foreground"}`} />
+                <p className="sora-semibold text-sm text-foreground">Mentee</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Find a mentor</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("mentor")}
+                className={`p-4 rounded-lg border-2 text-left transition-all font-body ${
+                  role === "mentor"
+                    ? "border-primary bg-crimson-light"
+                    : "border-border hover:border-muted-foreground/30"
+                }`}
+              >
+                <Sparkles className={`h-5 w-5 mb-2 ${role === "mentor" ? "text-primary" : "text-muted-foreground"}`} />
+                <p className="sora-semibold text-sm text-foreground">Mentor</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Guide others</p>
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {isSignUp && (
+              <div>
+                <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Full Name</label>
+                <Input
+                  placeholder="Jane Doe"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                  className="font-body h-11"
+                />
+              </div>
+            )}
+            <div>
+              <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Email</label>
               <Input
-                placeholder="Full name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 className="font-body h-11"
               />
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as "mentee" | "mentor")}
-                className="w-full h-11 border border-input rounded-md px-3 font-body text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="mentee">I'm a Mentee</option>
-                <option value="mentor">I'm a Mentor</option>
-              </select>
-            </>
-          )}
-          <Input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="font-body h-11"
-          />
-          <Input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            className="font-body h-11"
-          />
-          <Button type="submit" className="w-full h-11 font-body sora-semibold" disabled={loading}>
-            {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
-          </Button>
-        </form>
+            </div>
+            <div>
+              <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Password</label>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                className="font-body h-11"
+              />
+            </div>
+            <Button type="submit" className="w-full h-11 font-body sora-semibold group" disabled={loading}>
+              {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
+              {!loading && <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-0.5" />}
+            </Button>
+          </form>
 
-        <p className="text-center font-body text-sm text-muted-foreground">
-          {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-background px-3 font-body text-xs text-muted-foreground">
+                {isSignUp ? "Already have an account?" : "New to Ascendency?"}
+              </span>
+            </div>
+          </div>
+
           <button
             onClick={() => setIsSignUp(!isSignUp)}
-            className="text-primary hover:underline font-medium"
+            className="w-full h-11 border border-border rounded-md font-body text-sm sora-medium text-foreground hover:bg-muted transition-colors"
           >
-            {isSignUp ? "Sign in" : "Sign up"}
+            {isSignUp ? "Sign in instead" : "Create an account"}
           </button>
-        </p>
+        </div>
       </div>
     </div>
   );
