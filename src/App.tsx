@@ -3,8 +3,17 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import MentorAuth from "./pages/MentorAuth.tsx";
+import MenteeAuth from "./pages/MenteeAuth.tsx";
+import Dashboard from "./pages/Dashboard.tsx";
+import Explore from "./pages/Explore.tsx";
+import Messages from "./pages/Messages.tsx";
+import Pairings from "./pages/Pairings.tsx";
+import Sessions from "./pages/Sessions.tsx";
+import Admin from "./pages/Admin.tsx";
 
 const queryClient = new QueryClient();
 
@@ -14,11 +23,21 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/mentor-auth" element={<MentorAuth />} />
+            <Route path="/mentee-auth" element={<MenteeAuth />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard/explore" element={<Explore />} />
+            <Route path="/dashboard/messages" element={<Messages />} />
+            <Route path="/dashboard/pairings" element={<Pairings />} />
+            <Route path="/dashboard/sessions" element={<Sessions />} />
+            <Route path="/dashboard/admin" element={<Admin />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

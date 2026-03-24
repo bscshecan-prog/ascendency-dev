@@ -1,0 +1,297 @@
+import { useAuth } from "@/hooks/useAuth";
+import { Navigate } from "react-router-dom";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Check, X, Sparkles, Shield, UserPlus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+const Admin = () => {
+  const { user, roles, loading } = useAuth();
+  const [pendingMentors, setPendingMentors] = useState<any[]>([]);
+  const [pendingPairings, setPendingPairings] = useState<any[]>([]);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
+  const [promoteEmail, setPromoteEmail] = useState("");
+
+  const isAdmin = roles.includes("admin");
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    fetchAll();
+  }, [user, roles]);
+
+  const fetchAll = async () => {
+    // Pending mentor approvals
+    const { data: mentors } = await supabase
+      .from("mentor_details")
+      .select("*")
+      .eq("approval_status", "pending");
+
+    if (mentors?.length) {
+      const userIds = mentors.map((m) => m.user_id);
+      const { data: profiles } = await supabase.from("profiles").select("*").in("user_id", userIds);
+      const profileMap = new Map(profiles?.map((p) => [p.user_id, p]) || []);
+      setPendingMentors(mentors.map((m) => ({ ...m, profile: profileMap.get(m.user_id) })));
+    }
+
+    // Pending pairings
+    const { data: pairings } = await supabase
+      .from("pairings")
+      .select("*")
+      .eq("admin_approved", false)
+      .eq("status", "pending");
+
+    if (pairings?.length) {
+      const allIds = [...new Set([...pairings.map((p) => p.mentor_id), ...pairings.map((p) => p.mentee_id)])];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", allIds);
+      const profileMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
+      setPendingPairings(pairings.map((p) => ({
+        ...p,
+        mentor_name: profileMap.get(p.mentor_id) || "Unknown",
+        mentee_name: profileMap.get(p.mentee_id) || "Unknown",
+      })));
+    }
+
+    // All users with roles
+    const { data: allProfiles } = await supabase.from("profiles").select("*");
+    const { data: allRoles } = await supabase.from("user_roles").select("*");
+    if (allProfiles) {
+      setAllUsers(allProfiles.map((p) => ({
+        ...p,
+        roles: (allRoles || []).filter((r) => r.user_id === p.user_id).map((r) => r.role),
+      })));
+    }
+  };
+
+  const approveMentor = async (userId: string) => {
+    await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
+    toast.success("Mentor approved!");
+    setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
+  };
+
+  const rejectMentor = async (userId: string) => {
+    await supabase.from("mentor_details").update({ approval_status: "rejected" }).eq("user_id", userId);
+    toast.success("Mentor rejected.");
+    setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
+  };
+
+  const approvePairing = async (pairingId: string) => {
+    await supabase.from("pairings").update({ admin_approved: true, status: "active" }).eq("id", pairingId);
+    toast.success("Pairing approved and activated!");
+    setPendingPairings((prev) => prev.filter((p) => p.id !== pairingId));
+  };
+
+  const rejectPairing = async (pairingId: string) => {
+    await supabase.from("pairings").update({ status: "cancelled" }).eq("id", pairingId);
+    toast.success("Pairing rejected.");
+    setPendingPairings((prev) => prev.filter((p) => p.id !== pairingId));
+  };
+
+  const runAiMatching = async () => {
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-match", {});
+      if (error) throw error;
+      setAiSuggestions(data?.suggestions || []);
+      toast.success(`AI generated ${data?.suggestions?.length || 0} match suggestions!`);
+    } catch (e: any) {
+      toast.error(e.message || "AI matching failed.");
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const acceptAiMatch = async (suggestion: any) => {
+    const { error } = await supabase.from("pairings").insert({
+      mentor_id: suggestion.mentor_id,
+      mentee_id: suggestion.mentee_id,
+      status: "active",
+      matched_by: "ai",
+      ai_match_score: suggestion.score,
+      ai_match_reason: suggestion.reason,
+      admin_approved: true,
+    });
+    if (error) {
+      if (error.code === "23505") toast.info("This pairing already exists.");
+      else toast.error("Failed to create pairing.");
+    } else {
+      toast.success("AI match approved and created!");
+      setAiSuggestions((prev) => prev.filter((s) => !(s.mentor_id === suggestion.mentor_id && s.mentee_id === suggestion.mentee_id)));
+    }
+  };
+
+  const promoteToAdmin = async () => {
+    if (!promoteEmail.trim()) return;
+    const targetUser = allUsers.find((u) => u.email === promoteEmail.trim());
+    if (!targetUser) { toast.error("User not found."); return; }
+
+    const { error } = await supabase.from("user_roles").insert({
+      user_id: targetUser.user_id,
+      role: "admin" as any,
+    });
+    if (error) {
+      if (error.code === "23505") toast.info("User is already an admin.");
+      else toast.error("Failed to promote user.");
+    } else {
+      toast.success(`${promoteEmail} promoted to admin!`);
+      setPromoteEmail("");
+      fetchAll();
+    }
+  };
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
+  if (!user) return <Navigate to="/mentee-auth" replace />;
+  if (!isAdmin) return <Navigate to="/dashboard" replace />;
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="font-display text-2xl font-bold">Admin Panel</h1>
+          <Button onClick={runAiMatching} disabled={aiLoading} className="font-body">
+            <Sparkles className="h-4 w-4 mr-2" />
+            {aiLoading ? "Running AI..." : "Run AI Matching"}
+          </Button>
+        </div>
+
+        <Tabs defaultValue="mentors">
+          <TabsList className="font-body">
+            <TabsTrigger value="mentors">Pending Mentors ({pendingMentors.length})</TabsTrigger>
+            <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
+            <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
+            <TabsTrigger value="users">All Users ({allUsers.length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="mentors" className="space-y-4 mt-4">
+            {pendingMentors.map((m) => (
+              <Card key={m.user_id} className="shadow-card">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-body font-semibold">{m.profile?.full_name || "Unknown"}</p>
+                    <p className="font-body text-sm text-muted-foreground">{m.profile?.email}</p>
+                    <div className="flex gap-1 mt-1">
+                      {m.specializations?.map((s: string) => (
+                        <Badge key={s} variant="secondary" className="font-body text-xs">{s}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => approveMentor(m.user_id)} className="font-body">
+                      <Check className="h-4 w-4 mr-1" /> Approve
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => rejectMentor(m.user_id)} className="font-body">
+                      <X className="h-4 w-4 mr-1" /> Reject
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {pendingMentors.length === 0 && <p className="font-body text-muted-foreground text-center py-8">No pending mentor approvals.</p>}
+          </TabsContent>
+
+          <TabsContent value="pairings" className="space-y-4 mt-4">
+            {pendingPairings.map((p) => (
+              <Card key={p.id} className="shadow-card">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-body text-sm">
+                      <span className="font-semibold">{p.mentee_name}</span>
+                      <span className="text-muted-foreground"> → </span>
+                      <span className="font-semibold">{p.mentor_name}</span>
+                    </p>
+                    <p className="font-body text-xs text-muted-foreground mt-1">Matched by: {p.matched_by}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => approvePairing(p.id)} className="font-body">
+                      <Check className="h-4 w-4 mr-1" /> Approve
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => rejectPairing(p.id)} className="font-body">
+                      <X className="h-4 w-4 mr-1" /> Reject
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {pendingPairings.length === 0 && <p className="font-body text-muted-foreground text-center py-8">No pending pairings.</p>}
+          </TabsContent>
+
+          <TabsContent value="ai" className="space-y-4 mt-4">
+            {aiSuggestions.map((s, i) => (
+              <Card key={i} className="shadow-card border-l-4 border-l-primary">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-body text-sm">
+                      <span className="font-semibold">{s.mentee_name}</span>
+                      <span className="text-muted-foreground"> ↔ </span>
+                      <span className="font-semibold">{s.mentor_name}</span>
+                    </p>
+                    <p className="font-body text-xs text-muted-foreground mt-1">
+                      Score: {s.score}% — {s.reason}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => acceptAiMatch(s)} className="font-body">
+                      <Check className="h-4 w-4 mr-1" /> Accept
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setAiSuggestions((prev) => prev.filter((_, idx) => idx !== i))} className="font-body">
+                      <X className="h-4 w-4 mr-1" /> Dismiss
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {aiSuggestions.length === 0 && (
+              <div className="text-center py-8">
+                <Sparkles className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+                <p className="font-body text-muted-foreground">Click "Run AI Matching" to generate suggestions.</p>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="users" className="space-y-4 mt-4">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base flex items-center gap-2">
+                  <UserPlus className="h-4 w-4" /> Promote User to Admin
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2">
+                  <Input placeholder="User email..." value={promoteEmail} onChange={(e) => setPromoteEmail(e.target.value)} className="font-body" />
+                  <Button onClick={promoteToAdmin} className="font-body">
+                    <Shield className="h-4 w-4 mr-1" /> Promote
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {allUsers.map((u) => (
+              <Card key={u.user_id} className="shadow-card">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-body font-medium">{u.full_name || "No name"}</p>
+                    <p className="font-body text-xs text-muted-foreground">{u.email}</p>
+                  </div>
+                  <div className="flex gap-1">
+                    {u.roles.map((r: string) => (
+                      <Badge key={r} variant="secondary" className="font-body text-xs">{r}</Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Admin;
