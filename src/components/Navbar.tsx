@@ -50,10 +50,10 @@ const Navbar = () => {
 
             {/* CTA */}
             <div className="hidden md:flex items-center gap-3">
-              <Link to="/mentor-auth">
-                <Button variant="ghost" size="sm" className="font-body sora-medium">Mentor Sign In</Button>
+              <Link to="/auth">
+                <Button variant="ghost" size="sm" className="font-body sora-medium">Sign In</Button>
               </Link>
-              <Link to="/mentee-auth">
+              <Link to="/auth">
                 <Button variant="default" size="sm" className="font-body sora-semibold">Get Started</Button>
               </Link>
             </div>
@@ -84,10 +84,10 @@ const Navbar = () => {
                 </a>
               ))}
               <div className="flex flex-col gap-2 pt-3 border-t border-border">
-                <Link to="/mentor-auth" onClick={() => setMobileOpen(false)}>
-                  <Button variant="ghost" className="w-full">Mentor Sign In</Button>
+                <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                  <Button variant="ghost" className="w-full">Sign In</Button>
                 </Link>
-                <Link to="/mentee-auth" onClick={() => setMobileOpen(false)}>
+                <Link to="/auth" onClick={() => setMobileOpen(false)}>
                   <Button variant="default" className="w-full">Get Started</Button>
                 </Link>
               </div>

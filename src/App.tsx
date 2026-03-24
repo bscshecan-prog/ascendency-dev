@@ -6,8 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
-import MentorAuth from "./pages/MentorAuth.tsx";
-import MenteeAuth from "./pages/MenteeAuth.tsx";
+import Auth from "./pages/Auth.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import Explore from "./pages/Explore.tsx";
 import Messages from "./pages/Messages.tsx";
@@ -26,15 +25,15 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/mentor-auth" element={<MentorAuth />} />
-            <Route path="/mentee-auth" element={<MenteeAuth />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/mentor-auth" element={<Auth />} />
+            <Route path="/mentee-auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard/explore" element={<Explore />} />
             <Route path="/dashboard/messages" element={<Messages />} />
             <Route path="/dashboard/pairings" element={<Pairings />} />
             <Route path="/dashboard/sessions" element={<Sessions />} />
             <Route path="/dashboard/admin" element={<Admin />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
