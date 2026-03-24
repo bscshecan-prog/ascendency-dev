@@ -84,10 +84,10 @@ const Navbar = () => {
                 </a>
               ))}
               <div className="flex flex-col gap-2 pt-3 border-t border-border">
-                <Link to="/mentor-auth" onClick={() => setMobileOpen(false)}>
-                  <Button variant="ghost" className="w-full">Mentor Sign In</Button>
+                <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                  <Button variant="ghost" className="w-full">Sign In</Button>
                 </Link>
-                <Link to="/mentee-auth" onClick={() => setMobileOpen(false)}>
+                <Link to="/auth" onClick={() => setMobileOpen(false)}>
                   <Button variant="default" className="w-full">Get Started</Button>
                 </Link>
               </div>
