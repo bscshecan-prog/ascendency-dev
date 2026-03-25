@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
 import { Search, Mail, Phone, Linkedin, MessageSquare, GraduationCap, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import PaywallDialog from "@/components/PaywallDialog";
 
 interface MockUser {
   user_id: string;
@@ -35,7 +36,7 @@ const mockUsers: MockUser[] = [
   { user_id: "8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", email: "david@example.com", phone: null, linkedin_url: null, expertise: null, interests: ["Web Development", "Internships", "Open Source"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
 ];
 
-const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof useNavigate> }) => (
+const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: ReturnType<typeof useNavigate>; onRequestMentor: () => void }) => (
   <Card className="shadow-card hover:shadow-elevated transition-shadow border-l-4" style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}>
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
@@ -76,7 +77,7 @@ const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof us
           <MessageSquare className="h-3.5 w-3.5 mr-1" /> Message
         </Button>
         {u.role === "mentor" && (
-          <Button size="sm" className="font-body flex-1">
+          <Button size="sm" className="font-body flex-1" onClick={onRequestMentor}>
             Request Mentor
           </Button>
         )}
@@ -86,10 +87,25 @@ const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof us
 );
 
 const Explore = () => {
-  const { user, loading } = useAuth();
+  const { user, profile, roles, loading } = useAuth();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const navigate = useNavigate();
+
+  const isMentee = roles.includes("mentee");
+  const hasSubscription = profile?.pathway_level && !["none", "curious"].includes(profile.pathway_level);
+
+  const handleRequestMentor = () => {
+    if (isMentee && !hasSubscription) {
+      setPaywallType("session");
+      setPaywallOpen(true);
+    } else {
+      // Would normally create a pairing request
+      navigate("/dashboard/pairings");
+    }
+  };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -142,7 +158,7 @@ const Explore = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((u) => (
-            <UserCard key={u.user_id} u={u} navigate={navigate} />
+            <UserCard key={u.user_id} u={u} navigate={navigate} onRequestMentor={handleRequestMentor} />
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full text-center py-12">
@@ -150,6 +166,13 @@ const Explore = () => {
             </div>
           )}
         </div>
+
+        <PaywallDialog
+          open={paywallOpen}
+          onOpenChange={setPaywallOpen}
+          feature="mentor requests"
+          type={paywallType}
+        />
       </div>
     </DashboardLayout>
   );

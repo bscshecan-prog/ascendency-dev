@@ -1,0 +1,199 @@
+import { useAuth } from "@/hooks/useAuth";
+import { Navigate, useSearchParams } from "react-router-dom";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Check, Sparkles, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+
+const plans = [
+  {
+    level: "curious",
+    title: "Curious",
+    subtitle: "Foundation Builder",
+    price: "GH₵20",
+    period: "/month",
+    description: "Build foundational skills, access curated learning resources, and get matched with mentors.",
+    features: [
+      "AI-powered mentor matching",
+      "Access to learning resource library",
+      "Curated Coursera & partner courses",
+      "Community forum access",
+      "1 mentor session per month",
+      "Freelance marketplace profile",
+    ],
+  },
+  {
+    level: "mentee",
+    title: "Mentee",
+    subtitle: "Acceleration",
+    price: "GH₵50",
+    period: "/month",
+    description: "Accelerate your growth with advanced resources, priority matching, and expanded mentorship.",
+    features: [
+      "Everything in Curious",
+      "Priority AI mentor matching",
+      "Advanced leadership courses",
+      "2 mentor sessions per month",
+      "Featured marketplace listing",
+      "Peer mastermind groups",
+      "Career transition coaching",
+    ],
+    highlighted: true,
+  },
+  {
+    level: "apprentsis",
+    title: "ApprentSis",
+    price: "GH₵99",
+    period: "/month",
+    description: "Refine your legacy, mentor the next generation, and access exclusive networks.",
+    features: [
+      "Everything in Mentee",
+      "Executive mentor network",
+      "Unlimited included sessions",
+      "Private leadership retreats",
+      "Become a paid mentor on the platform",
+      "Speaking & thought leadership opportunities",
+      "White-glove onboarding",
+    ],
+  },
+];
+
+const Subscribe = () => {
+  const { user, profile, loading, refreshProfile } = useAuth();
+  const [searchParams] = useSearchParams();
+  const selectedPlan = searchParams.get("plan");
+  const [subscribing, setSubscribing] = useState(false);
+  const navigate = useNavigate();
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
+  if (!user) return <Navigate to="/mentee-auth" replace />;
+
+  const currentLevel = profile?.pathway_level || "none";
+
+  const handleSubscribe = async (level: string) => {
+    setSubscribing(true);
+    // Mock: just update the pathway_level on the profile
+    const { error } = await supabase
+      .from("profiles")
+      .update({ pathway_level: level })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast.error("Something went wrong. Please try again.");
+    } else {
+      toast.success(`You're now on the ${level.charAt(0).toUpperCase() + level.slice(1)} pathway! (Mock — no payment charged)`);
+      await refreshProfile();
+    }
+    setSubscribing(false);
+  };
+
+  const handleOneOff = () => {
+    toast.success("One-off session booking coming soon! (Mock — no payment charged)");
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6 max-w-4xl mx-auto">
+        <div>
+          <Button variant="ghost" size="sm" className="font-body mb-2" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-4 w-4 mr-1" /> Back
+          </Button>
+          <h1 className="font-display text-2xl md:text-3xl font-bold">Choose Your Pathway</h1>
+          <p className="font-body text-muted-foreground mt-1">
+            Subscribe to unlock mentorship sessions, learning resources, and community features.
+          </p>
+          {currentLevel && currentLevel !== "none" && (
+            <Badge variant="outline" className="font-body mt-2">
+              Current: {currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}
+            </Badge>
+          )}
+        </div>
+
+        <div className="grid gap-4">
+          {plans.map((plan) => {
+            const isActive = currentLevel === plan.level;
+            return (
+              <Card
+                key={plan.level}
+                className={`relative transition-all ${
+                  plan.highlighted
+                    ? "border-primary shadow-elevated"
+                    : "shadow-card"
+                } ${isActive ? "ring-2 ring-primary" : ""} ${
+                  selectedPlan === plan.level ? "border-primary" : ""
+                }`}
+              >
+                {plan.highlighted && (
+                  <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-body font-semibold px-3 py-1 rounded-bl-md">
+                    <Sparkles className="h-3 w-3 inline mr-1" /> Most Popular
+                  </div>
+                )}
+                <CardContent className="p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-baseline gap-2">
+                        <h3 className="font-display text-xl font-bold text-accent">{plan.title}</h3>
+                        {plan.subtitle && (
+                          <span className="font-body text-sm text-primary">{plan.subtitle}</span>
+                        )}
+                        {isActive && <Badge className="font-body text-xs">Active</Badge>}
+                      </div>
+                      <p className="font-body text-sm text-muted-foreground mt-1">{plan.description}</p>
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-3">
+                        {plan.features.map((f) => (
+                          <li key={f} className="flex items-center gap-2 font-body text-sm text-foreground">
+                            <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="text-center sm:text-right shrink-0">
+                      <div className="mb-3">
+                        <span className="font-bold text-3xl text-accent">{plan.price}</span>
+                        <span className="font-body text-muted-foreground">{plan.period}</span>
+                      </div>
+                      <Button
+                        variant={plan.highlighted ? "default" : "secondary"}
+                        className="font-body w-full sm:w-auto"
+                        disabled={subscribing || isActive}
+                        onClick={() => handleSubscribe(plan.level)}
+                      >
+                        {isActive ? "Current Plan" : "Subscribe"}
+                      </Button>
+                      <p className="font-body text-xs text-muted-foreground mt-1">Cancel anytime</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* One-off option */}
+        <Card className="shadow-card">
+          <CardContent className="p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="font-display text-lg font-bold text-accent">Prefer a One-Off Session?</h3>
+                <p className="font-body text-sm text-muted-foreground mt-1">
+                  Book a single mentorship session with any mentor for a flat fee.
+                </p>
+              </div>
+              <Button variant="outline" className="font-body shrink-0" onClick={handleOneOff}>
+                Book a Session — from GH₵75
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Subscribe;
