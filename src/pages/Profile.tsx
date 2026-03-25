@@ -51,6 +51,20 @@ const Profile = () => {
   const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
 
   useEffect(() => {
+    if (!userId || !user) return;
+    // Check for active pairing with this user
+    const checkPairing = async () => {
+      const { count } = await supabase
+        .from("pairings")
+        .select("id", { count: "exact", head: true })
+        .or(`and(mentor_id.eq.${userId},mentee_id.eq.${user.id}),and(mentor_id.eq.${user.id},mentee_id.eq.${userId})`)
+        .eq("status", "active");
+      setHasActivePairing((count ?? 0) > 0);
+    };
+    checkPairing();
+  }, [userId, user]);
+
+  useEffect(() => {
     if (!userId) return;
 
     // Check mock data first
