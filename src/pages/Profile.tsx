@@ -254,6 +254,7 @@ const Profile = () => {
           onOpenChange={setPaywallOpen}
           feature="mentor pairing"
           type={paywallType}
+          mentorOnly={isCurrentUserMentor}
         />
       </div>
     </DashboardLayout>
