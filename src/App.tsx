@@ -39,6 +39,7 @@ const App = () => (
             <Route path="/dashboard/admin" element={<Admin />} />
             <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
+            <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

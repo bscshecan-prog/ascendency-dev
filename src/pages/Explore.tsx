@@ -7,9 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
-import { Search, Mail, Phone, Linkedin, MessageSquare, GraduationCap, Users } from "lucide-react";
+import { Search, GraduationCap, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import PaywallDialog from "@/components/PaywallDialog";
 
 interface MockUser {
   user_id: string;
