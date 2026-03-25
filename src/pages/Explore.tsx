@@ -140,12 +140,6 @@ const Explore = () => {
           )}
         </div>
 
-        <PaywallDialog
-          open={paywallOpen}
-          onOpenChange={setPaywallOpen}
-          feature="mentor requests"
-          type={paywallType}
-        />
       </div>
     </DashboardLayout>
   );
