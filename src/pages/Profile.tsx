@@ -45,6 +45,7 @@ const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
+  const [hasActivePairing, setHasActivePairing] = useState(false);
 
   const isMentee = roles.includes("mentee");
   const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
