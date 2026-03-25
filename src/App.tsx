@@ -13,6 +13,7 @@ import Messages from "./pages/Messages.tsx";
 import Pairings from "./pages/Pairings.tsx";
 import Sessions from "./pages/Sessions.tsx";
 import Admin from "./pages/Admin.tsx";
+import Settings from "./pages/Settings.tsx";
 
 const queryClient = new QueryClient();
 
