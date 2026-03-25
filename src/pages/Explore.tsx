@@ -36,7 +36,7 @@ const mockUsers: MockUser[] = [
   { user_id: "8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", email: "david@example.com", phone: null, linkedin_url: null, expertise: null, interests: ["Web Development", "Internships", "Open Source"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
 ];
 
-const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof useNavigate> }) => (
+const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: ReturnType<typeof useNavigate>; onRequestMentor: () => void }) => (
   <Card className="shadow-card hover:shadow-elevated transition-shadow border-l-4" style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}>
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
