@@ -189,7 +189,7 @@ const Subscribe = () => {
                 </p>
               </div>
               <Button variant="outline" className="font-body shrink-0" onClick={handleOneOff}>
-                Book a Session — from GH₵75
+                Browse Mentors — from GH₵75
               </Button>
             </div>
           </CardContent>
