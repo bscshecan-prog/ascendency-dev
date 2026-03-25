@@ -49,6 +49,7 @@ const Profile = () => {
 
   const isMentee = roles.includes("mentee");
   const isCurrentUserMentor = roles.includes("mentor");
+  const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
 
   useEffect(() => {
     if (!userId || !user) return;
