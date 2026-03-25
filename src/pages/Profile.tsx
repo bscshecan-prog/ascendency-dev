@@ -48,6 +48,7 @@ const Profile = () => {
   const [hasActivePairing, setHasActivePairing] = useState(false);
 
   const isMentee = roles.includes("mentee");
+  const isCurrentUserMentor = roles.includes("mentor");
   const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
 
   useEffect(() => {
@@ -254,6 +255,7 @@ const Profile = () => {
           onOpenChange={setPaywallOpen}
           feature="mentor pairing"
           type={paywallType}
+          mentorOnly={isCurrentUserMentor}
         />
       </div>
     </DashboardLayout>
