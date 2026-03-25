@@ -158,7 +158,7 @@ const Explore = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((u) => (
-            <UserCard key={u.user_id} u={u} navigate={navigate} />
+            <UserCard key={u.user_id} u={u} navigate={navigate} onRequestMentor={handleRequestMentor} />
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full text-center py-12">
@@ -166,6 +166,13 @@ const Explore = () => {
             </div>
           )}
         </div>
+
+        <PaywallDialog
+          open={paywallOpen}
+          onOpenChange={setPaywallOpen}
+          feature="mentor requests"
+          type={paywallType}
+        />
       </div>
     </DashboardLayout>
   );
