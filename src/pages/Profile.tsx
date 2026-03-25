@@ -45,9 +45,24 @@ const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
+  const [hasActivePairing, setHasActivePairing] = useState(false);
 
   const isMentee = roles.includes("mentee");
   const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
+
+  useEffect(() => {
+    if (!userId || !user) return;
+    // Check for active pairing with this user
+    const checkPairing = async () => {
+      const { count } = await supabase
+        .from("pairings")
+        .select("id", { count: "exact", head: true })
+        .or(`and(mentor_id.eq.${userId},mentee_id.eq.${user.id}),and(mentor_id.eq.${user.id},mentee_id.eq.${userId})`)
+        .eq("status", "active");
+      setHasActivePairing((count ?? 0) > 0);
+    };
+    checkPairing();
+  }, [userId, user]);
 
   useEffect(() => {
     if (!userId) return;
@@ -105,9 +120,12 @@ const Profile = () => {
     ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/${profileData.avatar_url}`
     : null;
 
+  // Mentees can only message mentors if they have a subscription OR an active pairing
+  const canMessageMentor = !isMentor || !isMentee || hasSubscription || hasActivePairing;
+
   const handleMessage = () => {
-    if (isMentee && !hasSubscription && isMentor) {
-      toast.error("You need to book a one-off session or subscribe to message mentors.");
+    if (!canMessageMentor) {
+      toast.error("Subscribe to a pathway or get paired with this mentor to send messages.");
       return;
     }
     navigate(`/dashboard/messages?to=${profileData.user_id}`);
@@ -213,10 +231,10 @@ const Profile = () => {
                   variant="outline"
                   className="font-body"
                   onClick={handleMessage}
-                  disabled={isMentee && !hasSubscription && isMentor}
+                  disabled={!canMessageMentor}
                 >
                   <MessageSquare className="h-4 w-4 mr-1.5" />
-                  {isMentee && !hasSubscription && isMentor ? "Subscribe to Message" : "Message"}
+                  {!canMessageMentor ? "Subscribe or Pair to Message" : "Message"}
                 </Button>
               </div>
             )}
