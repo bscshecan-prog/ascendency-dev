@@ -131,7 +131,7 @@ const Explore = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((u) => (
-            <UserCard key={u.user_id} u={u} navigate={navigate} onRequestMentor={handleRequestMentor} />
+            <UserCard key={u.user_id} u={u} navigate={navigate} />
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full text-center py-12">
