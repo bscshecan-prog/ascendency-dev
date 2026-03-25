@@ -21,6 +21,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
+    { label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard },
   ];
 
   if (isAdmin) {
