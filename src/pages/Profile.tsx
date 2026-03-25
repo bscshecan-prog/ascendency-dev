@@ -120,9 +120,12 @@ const Profile = () => {
     ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/${profileData.avatar_url}`
     : null;
 
+  // Mentees can only message mentors if they have a subscription OR an active pairing
+  const canMessageMentor = !isMentor || !isMentee || hasSubscription || hasActivePairing;
+
   const handleMessage = () => {
-    if (isMentee && !hasSubscription && isMentor) {
-      toast.error("You need to book a one-off session or subscribe to message mentors.");
+    if (!canMessageMentor) {
+      toast.error("Subscribe to a pathway or get paired with this mentor to send messages.");
       return;
     }
     navigate(`/dashboard/messages?to=${profileData.user_id}`);
