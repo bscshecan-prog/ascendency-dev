@@ -77,7 +77,7 @@ const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: Ret
           <MessageSquare className="h-3.5 w-3.5 mr-1" /> Message
         </Button>
         {u.role === "mentor" && (
-          <Button size="sm" className="font-body flex-1">
+          <Button size="sm" className="font-body flex-1" onClick={onRequestMentor}>
             Request Mentor
           </Button>
         )}
