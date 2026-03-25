@@ -231,10 +231,10 @@ const Profile = () => {
                   variant="outline"
                   className="font-body"
                   onClick={handleMessage}
-                  disabled={isMentee && !hasSubscription && isMentor}
+                  disabled={!canMessageMentor}
                 >
                   <MessageSquare className="h-4 w-4 mr-1.5" />
-                  {isMentee && !hasSubscription && isMentor ? "Subscribe to Message" : "Message"}
+                  {!canMessageMentor ? "Subscribe or Pair to Message" : "Message"}
                 </Button>
               </div>
             )}
