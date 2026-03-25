@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, Shield, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Target, Calendar, Shield, LogOut, Menu, X, Settings } from "lucide-react";
 import { useState } from "react";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
