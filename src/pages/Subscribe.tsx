@@ -64,20 +64,23 @@ const plans = [
 ];
 
 const Subscribe = () => {
-  const { user, profile, loading, refreshProfile } = useAuth();
+  const { user, profile, roles, loading, refreshProfile } = useAuth();
   const [searchParams] = useSearchParams();
   const selectedPlan = searchParams.get("plan");
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
 
+  const isMentor = roles.includes("mentor");
+
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
+  // Mentors don't have curated pathways — redirect to explore
+  if (isMentor) return <Navigate to="/dashboard/explore" replace />;
 
   const currentLevel = profile?.pathway_level || "none";
 
   const handleSubscribe = async (level: string) => {
     setSubscribing(true);
-    // Mock: just update the pathway_level on the profile
     const { error } = await supabase
       .from("profiles")
       .update({ pathway_level: level })
@@ -93,7 +96,7 @@ const Subscribe = () => {
   };
 
   const handleOneOff = () => {
-    toast.success("One-off session booking coming soon! (Mock — no payment charged)");
+    navigate("/dashboard/explore");
   };
 
   return (

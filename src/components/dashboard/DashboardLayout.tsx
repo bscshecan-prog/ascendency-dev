@@ -12,6 +12,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isMentor = roles.includes("mentor");
+  const isMentee = roles.includes("mentee");
   const isAdmin = roles.includes("admin");
 
   const navItems = [
@@ -21,7 +22,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
-    { label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard },
+    ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
 
   if (isAdmin) {
