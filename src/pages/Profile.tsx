@@ -48,7 +48,7 @@ const Profile = () => {
   const [hasActivePairing, setHasActivePairing] = useState(false);
 
   const isMentee = roles.includes("mentee");
-  const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
+  const isCurrentUserMentor = roles.includes("mentor");
 
   useEffect(() => {
     if (!userId || !user) return;
