@@ -9,6 +9,7 @@ interface PaywallDialogProps {
   onOpenChange: (open: boolean) => void;
   feature?: string;
   type?: "pathway" | "session";
+  mentorOnly?: boolean;
 }
 
 const pathways = [
