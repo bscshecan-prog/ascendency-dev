@@ -15,6 +15,7 @@ import Sessions from "./pages/Sessions.tsx";
 import Admin from "./pages/Admin.tsx";
 import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
+import Profile from "./pages/Profile.tsx";
 
 const queryClient = new QueryClient();
 
