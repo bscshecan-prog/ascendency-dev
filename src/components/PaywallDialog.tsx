@@ -1,0 +1,124 @@
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Check, Lock, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+interface PaywallDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  feature?: string;
+  type?: "pathway" | "session";
+}
+
+const pathways = [
+  {
+    level: "curious",
+    title: "Curious",
+    price: "GH₵20/mo",
+    features: ["AI mentor matching", "1 session/month", "Learning resources"],
+  },
+  {
+    level: "mentee",
+    title: "Mentee",
+    price: "GH₵50/mo",
+    features: ["2 sessions/month", "Priority matching", "Mastermind groups"],
+    highlighted: true,
+  },
+  {
+    level: "apprentsis",
+    title: "ApprentSis",
+    price: "GH₵99/mo",
+    features: ["Unlimited sessions", "Executive network", "Leadership retreats"],
+  },
+];
+
+const PaywallDialog = ({ open, onOpenChange, feature = "this feature", type = "pathway" }: PaywallDialogProps) => {
+  const navigate = useNavigate();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <div className="flex items-center gap-2 mb-1">
+            <Lock className="h-5 w-5 text-primary" />
+            <DialogTitle className="font-display text-xl">Upgrade to Access</DialogTitle>
+          </div>
+          <DialogDescription className="font-body">
+            {type === "session"
+              ? "Book a one-off mentorship session or subscribe to a pathway for better value."
+              : `A subscription is required to access ${feature}. Choose a pathway that fits your journey.`}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3 mt-2">
+          {pathways.map((p) => (
+            <div
+              key={p.level}
+              className={`relative rounded-lg border p-4 transition-all ${
+                p.highlighted
+                  ? "border-primary bg-primary/5 shadow-card"
+                  : "border-border bg-card"
+              }`}
+            >
+              {p.highlighted && (
+                <Badge className="absolute -top-2.5 right-3 font-body text-xs">
+                  <Sparkles className="h-3 w-3 mr-1" /> Most Popular
+                </Badge>
+              )}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-display font-bold text-foreground">{p.title}</h4>
+                  <span className="font-body text-sm font-semibold text-primary">{p.price}</span>
+                </div>
+                <Button
+                  size="sm"
+                  variant={p.highlighted ? "default" : "outline"}
+                  className="font-body"
+                  onClick={() => {
+                    onOpenChange(false);
+                    navigate(`/dashboard/subscribe?plan=${p.level}`);
+                  }}
+                >
+                  Choose
+                </Button>
+              </div>
+              <ul className="mt-2 space-y-1">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2 font-body text-xs text-muted-foreground">
+                    <Check className="h-3 w-3 text-primary shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {type === "session" && (
+          <div className="mt-3 rounded-lg border border-border p-4 bg-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-display font-bold text-foreground">One-Off Session</h4>
+                <span className="font-body text-sm text-muted-foreground">From GH₵75 per session</span>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="font-body"
+                onClick={() => {
+                  onOpenChange(false);
+                  navigate("/dashboard/subscribe?plan=one-off");
+                }}
+              >
+                Book
+              </Button>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default PaywallDialog;
