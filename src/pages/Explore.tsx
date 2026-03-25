@@ -87,10 +87,25 @@ const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: Ret
 );
 
 const Explore = () => {
-  const { user, loading } = useAuth();
+  const { user, profile, roles, loading } = useAuth();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const navigate = useNavigate();
+
+  const isMentee = roles.includes("mentee");
+  const hasSubscription = profile?.pathway_level && !["none", "curious"].includes(profile.pathway_level);
+
+  const handleRequestMentor = () => {
+    if (isMentee && !hasSubscription) {
+      setPaywallType("session");
+      setPaywallOpen(true);
+    } else {
+      // Would normally create a pairing request
+      navigate("/dashboard/pairings");
+    }
+  };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
