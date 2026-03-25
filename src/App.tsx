@@ -35,6 +35,7 @@ const App = () => (
             <Route path="/dashboard/pairings" element={<Pairings />} />
             <Route path="/dashboard/sessions" element={<Sessions />} />
             <Route path="/dashboard/admin" element={<Admin />} />
+            <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
