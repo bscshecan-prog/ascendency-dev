@@ -15,6 +15,7 @@ import Sessions from "./pages/Sessions.tsx";
 import Admin from "./pages/Admin.tsx";
 import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
+import Profile from "./pages/Profile.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/dashboard/admin" element={<Admin />} />
             <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
+            <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

@@ -2,14 +2,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
-import { Search, Mail, Phone, Linkedin, MessageSquare, GraduationCap, Users } from "lucide-react";
+import { Search, GraduationCap, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import PaywallDialog from "@/components/PaywallDialog";
 
 interface MockUser {
   user_id: string;
@@ -36,8 +34,12 @@ const mockUsers: MockUser[] = [
   { user_id: "8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", email: "david@example.com", phone: null, linkedin_url: null, expertise: null, interests: ["Web Development", "Internships", "Open Source"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
 ];
 
-const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: ReturnType<typeof useNavigate>; onRequestMentor: () => void }) => (
-  <Card className="shadow-card hover:shadow-elevated transition-shadow border-l-4" style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}>
+const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof useNavigate> }) => (
+  <Card
+    className="shadow-card hover:shadow-elevated transition-shadow border-l-4 cursor-pointer"
+    style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}
+    onClick={() => navigate(`/dashboard/profile/${u.user_id}`)}
+  >
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
         <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
@@ -66,22 +68,7 @@ const UserCard = ({ u, navigate, onRequestMentor }: { u: MockUser; navigate: Ret
         </div>
       ) : null}
 
-      <div className="flex items-center gap-3 mt-4 text-muted-foreground">
-        {u.email && <a href={`mailto:${u.email}`} title={u.email}><Mail className="h-4 w-4 hover:text-primary transition-colors" /></a>}
-        {u.phone && <a href={`tel:${u.phone}`} title={u.phone}><Phone className="h-4 w-4 hover:text-primary transition-colors" /></a>}
-        {u.linkedin_url && <a href={u.linkedin_url} target="_blank" rel="noopener noreferrer"><Linkedin className="h-4 w-4 hover:text-primary transition-colors" /></a>}
-      </div>
-
-      <div className="flex gap-2 mt-4">
-        <Button size="sm" variant="outline" className="font-body flex-1" onClick={() => navigate(`/dashboard/messages?to=${u.user_id}`)}>
-          <MessageSquare className="h-3.5 w-3.5 mr-1" /> Message
-        </Button>
-        {u.role === "mentor" && (
-          <Button size="sm" className="font-body flex-1" onClick={onRequestMentor}>
-            Request Mentor
-          </Button>
-        )}
-      </div>
+      <p className="font-body text-xs text-primary mt-3">View Profile →</p>
     </CardContent>
   </Card>
 );
@@ -90,22 +77,7 @@ const Explore = () => {
   const { user, profile, roles, loading } = useAuth();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
-  const [paywallOpen, setPaywallOpen] = useState(false);
-  const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const navigate = useNavigate();
-
-  const isMentee = roles.includes("mentee");
-  const hasSubscription = profile?.pathway_level && !["none", "curious"].includes(profile.pathway_level);
-
-  const handleRequestMentor = () => {
-    if (isMentee && !hasSubscription) {
-      setPaywallType("session");
-      setPaywallOpen(true);
-    } else {
-      // Would normally create a pairing request
-      navigate("/dashboard/pairings");
-    }
-  };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -158,7 +130,7 @@ const Explore = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((u) => (
-            <UserCard key={u.user_id} u={u} navigate={navigate} onRequestMentor={handleRequestMentor} />
+            <UserCard key={u.user_id} u={u} navigate={navigate} />
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full text-center py-12">
@@ -167,12 +139,6 @@ const Explore = () => {
           )}
         </div>
 
-        <PaywallDialog
-          open={paywallOpen}
-          onOpenChange={setPaywallOpen}
-          feature="mentor requests"
-          type={paywallType}
-        />
       </div>
     </DashboardLayout>
   );
