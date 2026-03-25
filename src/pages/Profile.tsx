@@ -181,16 +181,6 @@ const Profile = () => {
 
             {/* Contact */}
             <div className="flex items-center gap-4 mt-5 text-muted-foreground">
-              {profileData.email && (
-                <a href={`mailto:${profileData.email}`} className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors">
-                  <Mail className="h-4 w-4" /> {profileData.email}
-                </a>
-              )}
-              {profileData.phone && (
-                <a href={`tel:${profileData.phone}`} className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors">
-                  <Phone className="h-4 w-4" /> {profileData.phone}
-                </a>
-              )}
               {profileData.linkedin_url && (
                 <a href={profileData.linkedin_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors">
                   <Linkedin className="h-4 w-4" /> LinkedIn
