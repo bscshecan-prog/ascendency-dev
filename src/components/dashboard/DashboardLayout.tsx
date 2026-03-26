@@ -17,11 +17,11 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Courses", href: "/dashboard/courses", icon: GraduationCap },
     { label: "Explore", href: "/dashboard/explore", icon: Users },
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar },
-    { label: "Courses", href: "/dashboard/courses", icon: GraduationCap },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
