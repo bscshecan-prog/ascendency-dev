@@ -217,6 +217,13 @@ const Auth = () => {
           >
             {isSignUp ? "Sign in instead" : "Create an account"}
           </button>
+
+          <button
+            onClick={() => setRole(role === "mentee" ? "mentor" : "mentee")}
+            className="w-full font-body text-xs sora-medium text-muted-foreground hover:text-primary transition-colors"
+          >
+            {role === "mentee" ? "Switch to Mentor →" : "Switch to Mentee →"}
+          </button>
         </div>
       </div>
     </div>
