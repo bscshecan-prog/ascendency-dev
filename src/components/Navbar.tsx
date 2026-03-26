@@ -90,7 +90,8 @@ const Navbar = () => {
                           <p className="font-body text-sm sora-semibold text-foreground">Mentor</p>
                           <p className="font-body text-[11px] text-muted-foreground">Guide others</p>
                         </div>
-                      </Link>
+                    </Link>
+                      </div>
                     </div>
                   )}
                 </div>
