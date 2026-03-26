@@ -102,7 +102,14 @@ const Settings = () => {
       setFullName(profile.full_name || "");
       setBio(profile.bio || "");
       setEmail(profile.email || "");
-      setPhone(profile.phone || "");
+      const savedPhone = profile.phone || "";
+      const matchedCode = COUNTRY_CODES.find((c) => savedPhone.startsWith(c.code));
+      if (matchedCode) {
+        setCountryCode(matchedCode.code);
+        setPhone(savedPhone.slice(matchedCode.code.length).trim());
+      } else {
+        setPhone(savedPhone);
+      }
       setLinkedinUrl(profile.linkedin_url || "");
       setExpertise(profile.expertise || []);
       setInterests(profile.interests || []);
