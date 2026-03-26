@@ -29,6 +29,7 @@ const Admin = () => {
   useEffect(() => {
     if (!user || !isAdmin) return;
     fetchAll();
+    fetchCodes();
   }, [user, roles]);
 
   const fetchAll = async () => {
