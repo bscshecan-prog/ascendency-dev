@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2, ChevronDown } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket } from "lucide-react";
 import { toast } from "sonner";
+import { useActivation } from "@/hooks/useActivation";
+import DiscountCodeModal from "@/components/DiscountCodeModal";
 import {
   Select,
   SelectContent,
