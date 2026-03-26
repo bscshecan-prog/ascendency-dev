@@ -28,6 +28,7 @@ interface Contact {
 const Messages = () => {
   const { user, loading } = useAuth();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selectedContact, setSelectedContact] = useState<string | null>(searchParams.get("to"));
   const [messages, setMessages] = useState<Message[]>([]);
