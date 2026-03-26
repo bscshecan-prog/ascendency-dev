@@ -9,6 +9,8 @@ import { ArrowLeft, Linkedin, MessageSquare, GraduationCap, Users, CalendarClock
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import PaywallDialog from "@/components/PaywallDialog";
+import LockedFeaturePrompt from "@/components/LockedFeaturePrompt";
+import { useActivation } from "@/hooks/useActivation";
 import { toast } from "sonner";
 
 interface ProfileData {
