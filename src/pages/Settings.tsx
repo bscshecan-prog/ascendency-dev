@@ -255,6 +255,15 @@ const Settings = () => {
               />
               <p className="font-body text-xs text-muted-foreground mt-1">{bio.length}/500</p>
             </div>
+            <div>
+              <Label className="font-body">LinkedIn URL</Label>
+              <Input
+                value={linkedinUrl}
+                onChange={(e) => setLinkedinUrl(e.target.value)}
+                placeholder="https://linkedin.com/in/yourprofile"
+                className="font-body mt-1.5"
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -283,15 +292,6 @@ const Settings = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 (555) 123-4567"
-                className="font-body mt-1.5"
-              />
-            </div>
-            <div>
-              <Label className="font-body">LinkedIn URL</Label>
-              <Input
-                value={linkedinUrl}
-                onChange={(e) => setLinkedinUrl(e.target.value)}
-                placeholder="https://linkedin.com/in/yourprofile"
                 className="font-body mt-1.5"
               />
             </div>
