@@ -290,25 +290,54 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        {/* Skills / Expertise */}
+        {/* Technical Skills */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-body text-lg">
-              {isMentor ? "Expertise" : "Skills & Interests"}
-            </CardTitle>
+            <CardTitle className="font-body text-lg">Technical Skills</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              Select up to 6 technical skills ({expertise.length}/6).
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">{isMentor ? "Expertise" : "Skills"}</Label>
-              <div className="flex gap-2 mt-1.5">
+              <div className="flex gap-2">
+                <Select
+                  value=""
+                  onValueChange={(value) => {
+                    if (expertise.length < 6 && !expertise.includes(value)) {
+                      setExpertise([...expertise, value]);
+                    } else if (expertise.length >= 6) {
+                      toast.error("Maximum of 6 technical skills allowed.");
+                    }
+                  }}
+                >
+                  <SelectTrigger className="font-body">
+                    <SelectValue placeholder="Choose from list..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TECHNICAL_SKILLS.filter((s) => !expertise.includes(s)).map((skill) => (
+                      <SelectItem key={skill} value={skill} className="font-body">
+                        {skill}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 mt-2">
                 <Input
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                  placeholder={isMentor ? "e.g. Leadership, Strategy" : "e.g. Web Development, Data Analysis"}
+                  placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button type="button" size="icon" variant="outline" onClick={addSkill}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={addSkill}
+                  disabled={expertise.length >= 6}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -322,19 +351,47 @@ const Settings = () => {
                   </Badge>
                 ))}
                 {expertise.length === 0 && (
-                  <p className="font-body text-sm text-muted-foreground">No skills added yet.</p>
+                  <p className="font-body text-sm text-muted-foreground">No technical skills added yet.</p>
                 )}
               </div>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Soft Skills */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-body text-lg">Soft Skills</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">Interests</Label>
-              <div className="flex gap-2 mt-1.5">
+              <div className="flex gap-2">
+                <Select
+                  value=""
+                  onValueChange={(value) => {
+                    if (!interests.includes(value)) {
+                      setInterests([...interests, value]);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="font-body">
+                    <SelectValue placeholder="Choose from list..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SOFT_SKILLS.filter((s) => !interests.includes(s)).map((skill) => (
+                      <SelectItem key={skill} value={skill} className="font-body">
+                        {skill}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 mt-2">
                 <Input
                   value={newInterest}
                   onChange={(e) => setNewInterest(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addInterest())}
-                  placeholder="e.g. AI/ML, Startups, Social Impact"
+                  placeholder="Or type a custom skill..."
                   className="font-body"
                 />
                 <Button type="button" size="icon" variant="outline" onClick={addInterest}>
@@ -351,7 +408,7 @@ const Settings = () => {
                   </Badge>
                 ))}
                 {interests.length === 0 && (
-                  <p className="font-body text-sm text-muted-foreground">No interests added yet.</p>
+                  <p className="font-body text-sm text-muted-foreground">No soft skills added yet.</p>
                 )}
               </div>
             </div>
