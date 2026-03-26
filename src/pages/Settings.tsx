@@ -196,7 +196,7 @@ const Settings = () => {
         full_name: fullName.trim(),
         bio: bio.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
         linkedin_url: linkedinUrl.trim(),
         expertise,
         interests,
