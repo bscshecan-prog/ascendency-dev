@@ -10,8 +10,45 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2 } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const TECHNICAL_SKILLS = [
+  "Agile Methodologies", "Android Development", "Angular", "API Design",
+  "Artificial Intelligence", "AWS", "Azure", "Blockchain",
+  "Business Analysis", "C++", "Cloud Architecture", "Cybersecurity",
+  "Data Analysis", "Data Engineering", "Data Science", "Database Management",
+  "DevOps", "Django", "Docker", "Embedded Systems",
+  "Financial Modeling", "Flutter", "Go", "Google Cloud",
+  "GraphQL", "HTML/CSS", "iOS Development", "Java",
+  "JavaScript", "Kotlin", "Kubernetes", "Machine Learning",
+  "Marketing Analytics", "MATLAB", "Microservices", "MongoDB",
+  "Natural Language Processing", "Node.js", "NoSQL", "PHP",
+  "PostgreSQL", "Product Management", "Python", "R",
+  "React", "React Native", "REST APIs", "Ruby",
+  "Rust", "Salesforce", "Scala", "Scrum",
+  "SQL", "Swift", "Tableau", "TensorFlow",
+  "TypeScript", "UI/UX Design", "Unity", "Vue.js",
+  "Web Development",
+].sort();
+
+const SOFT_SKILLS = [
+  "Adaptability", "Coaching", "Communication", "Conflict Resolution",
+  "Creative Thinking", "Critical Thinking", "Decision Making", "Delegation",
+  "Emotional Intelligence", "Empathy", "Entrepreneurship", "Facilitation",
+  "Giving Feedback", "Goal Setting", "Innovation", "Leadership",
+  "Mentoring", "Negotiation", "Networking", "Organizational Skills",
+  "Presentation Skills", "Problem Solving", "Project Management",
+  "Public Speaking", "Resilience", "Self-Motivation", "Strategic Thinking",
+  "Teamwork", "Time Management", "Work-Life Balance",
+].sort();
 
 const Settings = () => {
   const { user, profile, roles, loading, refreshProfile } = useAuth();
@@ -86,6 +123,10 @@ const Settings = () => {
 
   const addSkill = () => {
     const trimmed = newSkill.trim();
+    if (expertise.length >= 6) {
+      toast.error("Maximum of 6 technical skills allowed.");
+      return;
+    }
     if (trimmed && !expertise.includes(trimmed)) {
       setExpertise([...expertise, trimmed]);
       setNewSkill("");
@@ -138,7 +179,7 @@ const Settings = () => {
         <div>
           <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
           <p className="font-body text-muted-foreground mt-1">
-            Update your profile information visible to other community members.
+            Manage your profile details. Your name, bio, and skills are visible to other community members.
           </p>
         </div>
 
@@ -214,9 +255,12 @@ const Settings = () => {
         </Card>
 
         {/* Contact */}
-        <Card>
+         <Card>
           <CardHeader>
             <CardTitle className="font-body text-lg">Contact Details</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              This information is private and will not be displayed on your public profile.
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -250,25 +294,54 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        {/* Skills / Expertise */}
+        {/* Technical Skills */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-body text-lg">
-              {isMentor ? "Expertise" : "Skills & Interests"}
-            </CardTitle>
+            <CardTitle className="font-body text-lg">Technical Skills</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              Select up to 6 technical skills ({expertise.length}/6).
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">{isMentor ? "Expertise" : "Skills"}</Label>
-              <div className="flex gap-2 mt-1.5">
+              <div className="flex gap-2">
+                <Select
+                  value=""
+                  onValueChange={(value) => {
+                    if (expertise.length < 6 && !expertise.includes(value)) {
+                      setExpertise([...expertise, value]);
+                    } else if (expertise.length >= 6) {
+                      toast.error("Maximum of 6 technical skills allowed.");
+                    }
+                  }}
+                >
+                  <SelectTrigger className="font-body">
+                    <SelectValue placeholder="Choose from list..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TECHNICAL_SKILLS.filter((s) => !expertise.includes(s)).map((skill) => (
+                      <SelectItem key={skill} value={skill} className="font-body">
+                        {skill}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 mt-2">
                 <Input
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                  placeholder={isMentor ? "e.g. Leadership, Strategy" : "e.g. Web Development, Data Analysis"}
+                  placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button type="button" size="icon" variant="outline" onClick={addSkill}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={addSkill}
+                  disabled={expertise.length >= 6}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -282,19 +355,47 @@ const Settings = () => {
                   </Badge>
                 ))}
                 {expertise.length === 0 && (
-                  <p className="font-body text-sm text-muted-foreground">No skills added yet.</p>
+                  <p className="font-body text-sm text-muted-foreground">No technical skills added yet.</p>
                 )}
               </div>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Soft Skills */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-body text-lg">Soft Skills</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">Interests</Label>
-              <div className="flex gap-2 mt-1.5">
+              <div className="flex gap-2">
+                <Select
+                  value=""
+                  onValueChange={(value) => {
+                    if (!interests.includes(value)) {
+                      setInterests([...interests, value]);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="font-body">
+                    <SelectValue placeholder="Choose from list..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SOFT_SKILLS.filter((s) => !interests.includes(s)).map((skill) => (
+                      <SelectItem key={skill} value={skill} className="font-body">
+                        {skill}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 mt-2">
                 <Input
                   value={newInterest}
                   onChange={(e) => setNewInterest(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addInterest())}
-                  placeholder="e.g. AI/ML, Startups, Social Impact"
+                  placeholder="Or type a custom skill..."
                   className="font-body"
                 />
                 <Button type="button" size="icon" variant="outline" onClick={addInterest}>
@@ -311,7 +412,7 @@ const Settings = () => {
                   </Badge>
                 ))}
                 {interests.length === 0 && (
-                  <p className="font-body text-sm text-muted-foreground">No interests added yet.</p>
+                  <p className="font-body text-sm text-muted-foreground">No soft skills added yet.</p>
                 )}
               </div>
             </div>
