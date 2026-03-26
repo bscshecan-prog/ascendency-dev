@@ -139,6 +139,10 @@ const Settings = () => {
 
   const addInterest = () => {
     const trimmed = newInterest.trim();
+    if (interests.length >= 6) {
+      toast.error("Maximum of 6 soft skills allowed.");
+      return;
+    }
     if (trimmed && !interests.includes(trimmed)) {
       setInterests([...interests, trimmed]);
       setNewInterest("");
