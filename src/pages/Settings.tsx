@@ -373,8 +373,10 @@ const Settings = () => {
                 <Select
                   value=""
                   onValueChange={(value) => {
-                    if (!interests.includes(value)) {
+                    if (interests.length < 6 && !interests.includes(value)) {
                       setInterests([...interests, value]);
+                    } else if (interests.length >= 6) {
+                      toast.error("Maximum of 6 soft skills allowed.");
                     }
                   }}
                 >
