@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -160,17 +160,28 @@ const MenteeCourseProgress = ({ courseProgress }: { courseProgress: Record<strin
 };
 
 const MentorPairingCard = ({ pairing, isNew }: { pairing: PairingWithProfile; isNew: boolean }) => {
+  const navigate = useNavigate();
+
+  const handleNameClick = () => {
+    navigate(`/dashboard/messages?to=${pairing.mentee_id}`);
+  };
+
   return (
     <Card className="shadow-card">
       <CardContent className="p-5 space-y-4">
         {/* Header - Avatar, Name, Status */}
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-lg sora-semibold shrink-0">
+          <button
+            onClick={handleNameClick}
+            className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-lg sora-semibold shrink-0 hover:opacity-80 transition-opacity cursor-pointer"
+          >
             {pairing.partner_name[0]?.toUpperCase()}
-          </div>
+          </button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-body text-base sora-semibold truncate">{pairing.partner_name}</h3>
+              <button onClick={handleNameClick} className="font-body text-base sora-semibold truncate hover:text-primary transition-colors cursor-pointer text-left">
+                {pairing.partner_name}
+              </button>
               {isNew && (
                 <Badge className="bg-purple-100 text-purple-800 font-body text-[10px]">New</Badge>
               )}

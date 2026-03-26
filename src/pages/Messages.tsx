@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ interface Contact {
 const Messages = () => {
   const { user, loading } = useAuth();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selectedContact, setSelectedContact] = useState<string | null>(searchParams.get("to"));
   const [messages, setMessages] = useState<Message[]>([]);
@@ -177,12 +178,12 @@ const Messages = () => {
           </CardHeader>
           <CardContent className="flex-1 overflow-y-auto p-0">
             {contacts.map((c) => (
-              <button
+              <div
                 key={c.user_id}
-                onClick={() => setSelectedContact(c.user_id)}
-                className={`w-full text-left px-4 py-3 border-b border-border hover:bg-muted transition-colors ${
+                className={`w-full text-left px-4 py-3 border-b border-border hover:bg-muted transition-colors cursor-pointer ${
                   selectedContact === c.user_id ? "bg-muted" : ""
                 }`}
+                onClick={() => setSelectedContact(c.user_id)}
               >
                 <div className="flex items-center justify-between">
                   <p className="font-body text-sm font-medium truncate">{c.full_name}</p>
@@ -193,7 +194,7 @@ const Messages = () => {
                   )}
                 </div>
                 <p className="font-body text-xs text-muted-foreground truncate mt-0.5">{c.lastMessage}</p>
-              </button>
+              </div>
             ))}
             {contacts.length === 0 && (
               <p className="font-body text-sm text-muted-foreground text-center py-8 px-4">
@@ -208,7 +209,12 @@ const Messages = () => {
           {selectedContact ? (
             <>
               <CardHeader className="pb-3 border-b border-border">
-                <CardTitle className="font-body text-base">{contactName}</CardTitle>
+                <CardTitle
+                  className="font-body text-base hover:text-primary transition-colors cursor-pointer"
+                  onClick={() => navigate(`/dashboard/profile/${selectedContact}`)}
+                >
+                  {contactName}
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto p-4 space-y-3">
                 {messages.map((m) => (
