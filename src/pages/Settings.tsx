@@ -175,7 +175,7 @@ const Settings = () => {
         <div>
           <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
           <p className="font-body text-muted-foreground mt-1">
-            Update your profile information visible to other community members.
+            Manage your profile details. Your name, bio, and skills are visible to other community members.
           </p>
         </div>
 
