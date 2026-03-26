@@ -265,6 +265,13 @@ const Subscribe = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <DiscountCodeModal
+        open={showDiscountModal}
+        onOpenChange={setShowDiscountModal}
+        onActivated={() => window.location.reload()}
+        onSkip={() => setShowDiscountModal(false)}
+      />
     </DashboardLayout>
   );
 };
