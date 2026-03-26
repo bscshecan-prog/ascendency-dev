@@ -70,17 +70,16 @@ const Subscribe = () => {
   const selectedPlan = searchParams.get("plan");
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const isMentor = roles.includes("mentor");
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
-  // Mentors don't have curated pathways — redirect to explore
   if (isMentor) return <Navigate to="/dashboard/explore" replace />;
 
   const currentLevel = profile?.pathway_level || "none";
-
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const hasActiveSubscription = currentLevel !== "none";
 
   const handleSubscribe = async (level: string) => {
     setSubscribing(true);
