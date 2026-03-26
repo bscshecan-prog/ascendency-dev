@@ -19,6 +19,10 @@ const Admin = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
   const [promoteEmail, setPromoteEmail] = useState("");
+  const [discountCodes, setDiscountCodes] = useState<any[]>([]);
+  const [codeStats, setCodeStats] = useState({ total: 0, redeemed: 0, remaining: 0 });
+  const [generatingCodes, setGeneratingCodes] = useState(false);
+  const [codeCount, setCodeCount] = useState("10");
 
   const isAdmin = roles.includes("admin");
 
