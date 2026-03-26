@@ -176,6 +176,9 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
 
   const isMentor = roles.includes("mentor");
+  const isMentee = roles.includes("mentee");
+  const { isActivated, codeUsed, activatedAt, loading: activationLoading } = useActivation();
+  const [showCodeModal, setShowCodeModal] = useState(false);
 
   useEffect(() => {
     if (profile) {
