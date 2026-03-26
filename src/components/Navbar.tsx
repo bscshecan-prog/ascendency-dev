@@ -57,7 +57,7 @@ const Navbar = () => {
                 </Link>
               ) : (
                 <div
-                  className="relative"
+                  className="relative pb-2"
                   onMouseEnter={() => setHoverOpen(true)}
                   onMouseLeave={() => setHoverOpen(false)}
                 >
@@ -66,31 +66,31 @@ const Navbar = () => {
                   </Button>
 
                   {hoverOpen && (
-                    <div className="absolute right-0 top-full pt-1 w-48 z-50">
+                    <div className="absolute right-0 top-full w-48 z-50">
                       <div className="bg-card rounded-lg border border-border shadow-elevated overflow-hidden">
-                      <Link
-                        to="/auth?role=mentee"
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
-                        onClick={() => setHoverOpen(false)}
-                      >
-                        <Users className="h-4 w-4 text-primary" />
-                        <div>
-                          <p className="font-body text-sm sora-semibold text-foreground">Mentee</p>
-                          <p className="font-body text-[11px] text-muted-foreground">Find a mentor</p>
-                        </div>
-                      </Link>
-                      <div className="border-t border-border" />
-                      <Link
-                        to="/auth?role=mentor"
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
-                        onClick={() => setHoverOpen(false)}
-                      >
-                        <Sparkles className="h-4 w-4 text-primary" />
-                        <div>
-                          <p className="font-body text-sm sora-semibold text-foreground">Mentor</p>
-                          <p className="font-body text-[11px] text-muted-foreground">Guide others</p>
-                        </div>
-                    </Link>
+                        <Link
+                          to="/auth?role=mentee"
+                          className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
+                          onClick={() => setHoverOpen(false)}
+                        >
+                          <Users className="h-4 w-4 text-primary" />
+                          <div>
+                            <p className="font-body text-sm sora-semibold text-foreground">Mentee</p>
+                            <p className="font-body text-[11px] text-muted-foreground">Find a mentor</p>
+                          </div>
+                        </Link>
+                        <div className="border-t border-border" />
+                        <Link
+                          to="/auth?role=mentor"
+                          className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
+                          onClick={() => setHoverOpen(false)}
+                        >
+                          <Sparkles className="h-4 w-4 text-primary" />
+                          <div>
+                            <p className="font-body text-sm sora-semibold text-foreground">Mentor</p>
+                            <p className="font-body text-[11px] text-muted-foreground">Guide others</p>
+                          </div>
+                        </Link>
                       </div>
                     </div>
                   )}
