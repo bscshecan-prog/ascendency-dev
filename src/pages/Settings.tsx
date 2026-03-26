@@ -20,6 +20,33 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const COUNTRY_CODES = [
+  { code: "+1", label: "🇺🇸 +1", country: "US" },
+  { code: "+44", label: "🇬🇧 +44", country: "UK" },
+  { code: "+91", label: "🇮🇳 +91", country: "IN" },
+  { code: "+61", label: "🇦🇺 +61", country: "AU" },
+  { code: "+49", label: "🇩🇪 +49", country: "DE" },
+  { code: "+33", label: "🇫🇷 +33", country: "FR" },
+  { code: "+81", label: "🇯🇵 +81", country: "JP" },
+  { code: "+86", label: "🇨🇳 +86", country: "CN" },
+  { code: "+55", label: "🇧🇷 +55", country: "BR" },
+  { code: "+52", label: "🇲🇽 +52", country: "MX" },
+  { code: "+234", label: "🇳🇬 +234", country: "NG" },
+  { code: "+27", label: "🇿🇦 +27", country: "ZA" },
+  { code: "+254", label: "🇰🇪 +254", country: "KE" },
+  { code: "+971", label: "🇦🇪 +971", country: "AE" },
+  { code: "+65", label: "🇸🇬 +65", country: "SG" },
+  { code: "+82", label: "🇰🇷 +82", country: "KR" },
+  { code: "+39", label: "🇮🇹 +39", country: "IT" },
+  { code: "+34", label: "🇪🇸 +34", country: "ES" },
+  { code: "+31", label: "🇳🇱 +31", country: "NL" },
+  { code: "+46", label: "🇸🇪 +46", country: "SE" },
+  { code: "+41", label: "🇨🇭 +41", country: "CH" },
+  { code: "+353", label: "🇮🇪 +353", country: "IE" },
+  { code: "+64", label: "🇳🇿 +64", country: "NZ" },
+  { code: "+233", label: "🇬🇭 +233", country: "GH" },
+].sort((a, b) => a.country.localeCompare(b.country));
+
 const TECHNICAL_SKILLS = [
   "Agile Methodologies", "Android Development", "Angular", "API Design",
   "Artificial Intelligence", "AWS", "Azure", "Blockchain",
@@ -57,6 +84,7 @@ const Settings = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [email, setEmail] = useState("");
+  const [countryCode, setCountryCode] = useState("+1");
   const [phone, setPhone] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [expertise, setExpertise] = useState<string[]>([]);
@@ -74,7 +102,14 @@ const Settings = () => {
       setFullName(profile.full_name || "");
       setBio(profile.bio || "");
       setEmail(profile.email || "");
-      setPhone(profile.phone || "");
+      const savedPhone = profile.phone || "";
+      const matchedCode = COUNTRY_CODES.find((c) => savedPhone.startsWith(c.code));
+      if (matchedCode) {
+        setCountryCode(matchedCode.code);
+        setPhone(savedPhone.slice(matchedCode.code.length).trim());
+      } else {
+        setPhone(savedPhone);
+      }
       setLinkedinUrl(profile.linkedin_url || "");
       setExpertise(profile.expertise || []);
       setInterests(profile.interests || []);
@@ -161,7 +196,7 @@ const Settings = () => {
         full_name: fullName.trim(),
         bio: bio.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
         linkedin_url: linkedinUrl.trim(),
         expertise,
         interests,
@@ -288,12 +323,26 @@ const Settings = () => {
             </div>
             <div>
               <Label className="font-body">Phone</Label>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 (555) 123-4567"
-                className="font-body mt-1.5"
-              />
+              <div className="flex gap-2 mt-1.5">
+                <Select value={countryCode} onValueChange={setCountryCode}>
+                  <SelectTrigger className="font-body w-[110px] shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COUNTRY_CODES.map((c) => (
+                      <SelectItem key={c.code} value={c.code} className="font-body">
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="(555) 123-4567"
+                  className="font-body"
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
