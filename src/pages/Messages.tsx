@@ -209,7 +209,12 @@ const Messages = () => {
           {selectedContact ? (
             <>
               <CardHeader className="pb-3 border-b border-border">
-                <CardTitle className="font-body text-base">{contactName}</CardTitle>
+                <CardTitle
+                  className="font-body text-base hover:text-primary transition-colors cursor-pointer"
+                  onClick={() => navigate(`/dashboard/profile/${selectedContact}`)}
+                >
+                  {contactName}
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto p-4 space-y-3">
                 {messages.map((m) => (
