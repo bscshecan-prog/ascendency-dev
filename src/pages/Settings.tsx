@@ -10,8 +10,45 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2 } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const TECHNICAL_SKILLS = [
+  "Agile Methodologies", "Android Development", "Angular", "API Design",
+  "Artificial Intelligence", "AWS", "Azure", "Blockchain",
+  "Business Analysis", "C++", "Cloud Architecture", "Cybersecurity",
+  "Data Analysis", "Data Engineering", "Data Science", "Database Management",
+  "DevOps", "Django", "Docker", "Embedded Systems",
+  "Financial Modeling", "Flutter", "Go", "Google Cloud",
+  "GraphQL", "HTML/CSS", "iOS Development", "Java",
+  "JavaScript", "Kotlin", "Kubernetes", "Machine Learning",
+  "Marketing Analytics", "MATLAB", "Microservices", "MongoDB",
+  "Natural Language Processing", "Node.js", "NoSQL", "PHP",
+  "PostgreSQL", "Product Management", "Python", "R",
+  "React", "React Native", "REST APIs", "Ruby",
+  "Rust", "Salesforce", "Scala", "Scrum",
+  "SQL", "Swift", "Tableau", "TensorFlow",
+  "TypeScript", "UI/UX Design", "Unity", "Vue.js",
+  "Web Development",
+].sort();
+
+const SOFT_SKILLS = [
+  "Adaptability", "Coaching", "Communication", "Conflict Resolution",
+  "Creative Thinking", "Critical Thinking", "Decision Making", "Delegation",
+  "Emotional Intelligence", "Empathy", "Entrepreneurship", "Facilitation",
+  "Giving Feedback", "Goal Setting", "Innovation", "Leadership",
+  "Mentoring", "Negotiation", "Networking", "Organizational Skills",
+  "Presentation Skills", "Problem Solving", "Project Management",
+  "Public Speaking", "Resilience", "Self-Motivation", "Strategic Thinking",
+  "Teamwork", "Time Management", "Work-Life Balance",
+].sort();
 
 const Settings = () => {
   const { user, profile, roles, loading, refreshProfile } = useAuth();
