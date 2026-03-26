@@ -95,6 +95,8 @@ const Subscribe = () => {
     } else {
       toast.success(`You're now on the ${level.charAt(0).toUpperCase() + level.slice(1)} pathway! (Mock — no payment charged)`);
       await refreshProfile();
+      // Show discount code modal after subscribing
+      setShowDiscountModal(true);
     }
     setSubscribing(false);
   };
