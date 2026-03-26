@@ -102,13 +102,27 @@ const Auth = () => {
           </div>
 
           <div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-body sora-semibold ${
+                role === "mentor"
+                  ? "bg-primary/10 text-primary"
+                  : "bg-accent/10 text-accent"
+              }`}>
+                {role === "mentor" ? (
+                  <Sparkles className="h-3.5 w-3.5" />
+                ) : (
+                  <Users className="h-3.5 w-3.5" />
+                )}
+                {role === "mentor" ? "Mentor" : "Mentee"}
+              </div>
+            </div>
             <h2 className="font-body text-2xl sora-bold text-foreground">
               {isSignUp ? "Create your account" : "Welcome back"}
             </h2>
             <p className="font-body text-sm text-muted-foreground mt-1.5">
               {isSignUp
-                ? "Join as a mentor or mentee to get started."
-                : "Sign in to continue your mentorship journey."}
+                ? `Join as a ${role} to get started.`
+                : `Sign in to continue as a ${role}.`}
             </p>
           </div>
 
