@@ -178,12 +178,12 @@ const Messages = () => {
           </CardHeader>
           <CardContent className="flex-1 overflow-y-auto p-0">
             {contacts.map((c) => (
-              <button
+              <div
                 key={c.user_id}
-                onClick={() => setSelectedContact(c.user_id)}
-                className={`w-full text-left px-4 py-3 border-b border-border hover:bg-muted transition-colors ${
+                className={`w-full text-left px-4 py-3 border-b border-border hover:bg-muted transition-colors cursor-pointer ${
                   selectedContact === c.user_id ? "bg-muted" : ""
                 }`}
+                onClick={() => setSelectedContact(c.user_id)}
               >
                 <div className="flex items-center justify-between">
                   <p className="font-body text-sm font-medium truncate">{c.full_name}</p>
