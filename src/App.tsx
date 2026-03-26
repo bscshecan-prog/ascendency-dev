@@ -16,6 +16,7 @@ import Admin from "./pages/Admin.tsx";
 import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";
+import Courses from "./pages/Courses.tsx";
 
 const queryClient = new QueryClient();
 
