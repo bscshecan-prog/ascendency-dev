@@ -126,10 +126,16 @@ const Profile = () => {
     ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/${profileData.avatar_url}`
     : null;
 
-  // Mentees can only message mentors if they have a subscription OR an active pairing
-  const canMessageMentor = !isMentor || !isMentee || hasSubscription || hasActivePairing;
+  // Mentees need activation to access mentor features
+  const canAccessMentorFeatures = !isMentee || isActivated;
+  const canMessageMentor = !isMentor || !isMentee || (isActivated && (hasSubscription || hasActivePairing));
 
   const handleMessage = () => {
+    if (isMentor && isMentee && !isActivated) {
+      setLockedFeature("message a mentor");
+      setLockedPromptOpen(true);
+      return;
+    }
     if (!canMessageMentor) {
       toast.error("Subscribe to a pathway or get paired with this mentor to send messages.");
       return;
@@ -138,16 +144,25 @@ const Profile = () => {
   };
 
   const handleBookSession = () => {
+    if (isMentee && !isActivated) {
+      setLockedFeature("book a session with a mentor");
+      setLockedPromptOpen(true);
+      return;
+    }
     setPaywallType("session");
     setPaywallOpen(true);
   };
 
   const handleRequestPairing = () => {
+    if (isMentee && !isActivated) {
+      setLockedFeature("request a pairing with a mentor");
+      setLockedPromptOpen(true);
+      return;
+    }
     if (!hasSubscription) {
       setPaywallType("pathway");
       setPaywallOpen(true);
     } else {
-      // Mock: would create a pairing request
       toast.success("Pairing request sent! An admin will review it shortly.");
     }
   };
