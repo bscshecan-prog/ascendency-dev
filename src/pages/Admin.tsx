@@ -210,6 +210,9 @@ const Admin = () => {
             <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
             <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
             <TabsTrigger value="users">All Users ({allUsers.length})</TabsTrigger>
+            <TabsTrigger value="codes">
+              <Ticket className="h-4 w-4 mr-1" /> Codes ({codeStats.total})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
