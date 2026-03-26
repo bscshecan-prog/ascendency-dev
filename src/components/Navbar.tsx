@@ -66,7 +66,8 @@ const Navbar = () => {
                   </Button>
 
                   {hoverOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-48 bg-card rounded-lg border border-border shadow-elevated overflow-hidden z-50">
+                    <div className="absolute right-0 top-full pt-1 w-48 z-50">
+                      <div className="bg-card rounded-lg border border-border shadow-elevated overflow-hidden">
                       <Link
                         to="/auth?role=mentee"
                         className="flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors"
@@ -89,7 +90,8 @@ const Navbar = () => {
                           <p className="font-body text-sm sora-semibold text-foreground">Mentor</p>
                           <p className="font-body text-[11px] text-muted-foreground">Guide others</p>
                         </div>
-                      </Link>
+                    </Link>
+                      </div>
                     </div>
                   )}
                 </div>
