@@ -323,12 +323,26 @@ const Settings = () => {
             </div>
             <div>
               <Label className="font-body">Phone</Label>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 (555) 123-4567"
-                className="font-body mt-1.5"
-              />
+              <div className="flex gap-2 mt-1.5">
+                <Select value={countryCode} onValueChange={setCountryCode}>
+                  <SelectTrigger className="font-body w-[110px] shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COUNTRY_CODES.map((c) => (
+                      <SelectItem key={c.code} value={c.code} className="font-body">
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="(555) 123-4567"
+                  className="font-body"
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
