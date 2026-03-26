@@ -123,6 +123,10 @@ const Settings = () => {
 
   const addSkill = () => {
     const trimmed = newSkill.trim();
+    if (expertise.length >= 6) {
+      toast.error("Maximum of 6 technical skills allowed.");
+      return;
+    }
     if (trimmed && !expertise.includes(trimmed)) {
       setExpertise([...expertise, trimmed]);
       setNewSkill("");
