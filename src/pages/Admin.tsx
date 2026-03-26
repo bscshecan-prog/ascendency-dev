@@ -75,6 +75,44 @@ const Admin = () => {
     }
   };
 
+  const fetchCodes = async () => {
+    const { data: codes } = await supabase
+      .from("discount_codes")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const allCodes = codes || [];
+    setDiscountCodes(allCodes);
+    const redeemed = allCodes.filter((c: any) => c.redeemed_by).length;
+    setCodeStats({ total: allCodes.length, redeemed, remaining: allCodes.length - redeemed });
+  };
+
+  const generateCodes = async () => {
+    const count = parseInt(codeCount);
+    if (isNaN(count) || count < 1 || count > 100) {
+      toast.error("Enter a number between 1 and 100.");
+      return;
+    }
+    setGeneratingCodes(true);
+    const newCodes = Array.from({ length: count }, () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const segment = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `ASC-${segment()}-${segment()}`;
+    });
+
+    const { error } = await supabase
+      .from("discount_codes")
+      .insert(newCodes.map((code) => ({ code })));
+
+    if (error) {
+      toast.error("Failed to generate codes.");
+    } else {
+      toast.success(`${count} codes generated!`);
+      await fetchCodes();
+    }
+    setGeneratingCodes(false);
+  };
+
   const approveMentor = async (userId: string) => {
     await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
     toast.success("Mentor approved!");
