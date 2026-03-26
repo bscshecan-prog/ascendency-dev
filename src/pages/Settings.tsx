@@ -139,6 +139,10 @@ const Settings = () => {
 
   const addInterest = () => {
     const trimmed = newInterest.trim();
+    if (interests.length >= 6) {
+      toast.error("Maximum of 6 soft skills allowed.");
+      return;
+    }
     if (trimmed && !interests.includes(trimmed)) {
       setInterests([...interests, trimmed]);
       setNewInterest("");
@@ -366,6 +370,9 @@ const Settings = () => {
         <Card>
           <CardHeader>
             <CardTitle className="font-body text-lg">Soft Skills</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              Select up to 6 soft skills ({interests.length}/6).
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -373,8 +380,10 @@ const Settings = () => {
                 <Select
                   value=""
                   onValueChange={(value) => {
-                    if (!interests.includes(value)) {
+                    if (interests.length < 6 && !interests.includes(value)) {
                       setInterests([...interests, value]);
+                    } else if (interests.length >= 6) {
+                      toast.error("Maximum of 6 soft skills allowed.");
                     }
                   }}
                 >
@@ -398,7 +407,7 @@ const Settings = () => {
                   placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button type="button" size="icon" variant="outline" onClick={addInterest}>
+                <Button type="button" size="icon" variant="outline" onClick={addInterest} disabled={interests.length >= 6}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
