@@ -334,6 +334,111 @@ const Admin = () => {
               </Card>
             ))}
           </TabsContent>
+
+          <TabsContent value="codes" className="space-y-4 mt-4">
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { label: "Total Generated", value: codeStats.total },
+                { label: "Redeemed", value: codeStats.redeemed },
+                { label: "Remaining", value: codeStats.remaining },
+              ].map((s) => (
+                <Card key={s.label} className="shadow-card">
+                  <CardContent className="p-4 text-center">
+                    <p className="font-body text-sm text-muted-foreground">{s.label}</p>
+                    <p className="font-display text-2xl font-bold mt-1">{s.value}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Generate */}
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base flex items-center gap-2">
+                  <Ticket className="h-4 w-4" /> Generate Discount Codes
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={codeCount}
+                    onChange={(e) => setCodeCount(e.target.value)}
+                    placeholder="Number of codes..."
+                    className="font-body w-32"
+                  />
+                  <Button onClick={generateCodes} disabled={generatingCodes} className="font-body">
+                    {generatingCodes ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Ticket className="h-4 w-4 mr-1" />}
+                    Generate
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Activated mentees */}
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base">Activated Mentees</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {discountCodes
+                  .filter((c: any) => c.redeemed_by)
+                  .map((c: any) => {
+                    const mentee = allUsers.find((u) => u.user_id === c.redeemed_by);
+                    return (
+                      <div key={c.id} className="flex items-center justify-between p-2 rounded-md bg-muted/30">
+                        <div>
+                          <p className="font-body text-sm font-medium">{mentee?.full_name || "Unknown user"}</p>
+                          <p className="font-body text-xs text-muted-foreground">
+                            Code: {c.code} · {c.redeemed_at ? new Date(c.redeemed_at).toLocaleDateString() : "—"}
+                          </p>
+                        </div>
+                        <Badge className="font-body text-xs">Activated</Badge>
+                      </div>
+                    );
+                  })}
+                {discountCodes.filter((c: any) => c.redeemed_by).length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-4">No codes redeemed yet.</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* All codes list */}
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base">All Codes</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1 max-h-64 overflow-y-auto">
+                {discountCodes.map((c: any) => (
+                  <div key={c.id} className="flex items-center justify-between p-2 rounded-md hover:bg-muted/30">
+                    <code className="font-mono text-sm">{c.code}</code>
+                    <div className="flex items-center gap-2">
+                      {c.redeemed_by ? (
+                        <Badge variant="secondary" className="font-body text-xs">Used</Badge>
+                      ) : (
+                        <Badge variant="outline" className="font-body text-xs">Available</Badge>
+                      )}
+                      <button
+                        className="text-muted-foreground hover:text-foreground"
+                        onClick={() => {
+                          navigator.clipboard.writeText(c.code);
+                          toast.success("Code copied!");
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {discountCodes.length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-4">No codes generated yet.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </DashboardLayout>
