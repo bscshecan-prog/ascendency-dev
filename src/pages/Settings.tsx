@@ -20,6 +20,33 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const COUNTRY_CODES = [
+  { code: "+1", label: "🇺🇸 +1", country: "US" },
+  { code: "+44", label: "🇬🇧 +44", country: "UK" },
+  { code: "+91", label: "🇮🇳 +91", country: "IN" },
+  { code: "+61", label: "🇦🇺 +61", country: "AU" },
+  { code: "+49", label: "🇩🇪 +49", country: "DE" },
+  { code: "+33", label: "🇫🇷 +33", country: "FR" },
+  { code: "+81", label: "🇯🇵 +81", country: "JP" },
+  { code: "+86", label: "🇨🇳 +86", country: "CN" },
+  { code: "+55", label: "🇧🇷 +55", country: "BR" },
+  { code: "+52", label: "🇲🇽 +52", country: "MX" },
+  { code: "+234", label: "🇳🇬 +234", country: "NG" },
+  { code: "+27", label: "🇿🇦 +27", country: "ZA" },
+  { code: "+254", label: "🇰🇪 +254", country: "KE" },
+  { code: "+971", label: "🇦🇪 +971", country: "AE" },
+  { code: "+65", label: "🇸🇬 +65", country: "SG" },
+  { code: "+82", label: "🇰🇷 +82", country: "KR" },
+  { code: "+39", label: "🇮🇹 +39", country: "IT" },
+  { code: "+34", label: "🇪🇸 +34", country: "ES" },
+  { code: "+31", label: "🇳🇱 +31", country: "NL" },
+  { code: "+46", label: "🇸🇪 +46", country: "SE" },
+  { code: "+41", label: "🇨🇭 +41", country: "CH" },
+  { code: "+353", label: "🇮🇪 +353", country: "IE" },
+  { code: "+64", label: "🇳🇿 +64", country: "NZ" },
+  { code: "+233", label: "🇬🇭 +233", country: "GH" },
+].sort((a, b) => a.country.localeCompare(b.country));
+
 const TECHNICAL_SKILLS = [
   "Agile Methodologies", "Android Development", "Angular", "API Design",
   "Artificial Intelligence", "AWS", "Azure", "Blockchain",
