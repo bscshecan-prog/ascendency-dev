@@ -72,6 +72,7 @@ const Subscribe = () => {
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
 
   const isMentor = roles.includes("mentor");
 
