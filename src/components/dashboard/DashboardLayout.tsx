@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, Shield, LogOut, Menu, X, Settings, CreditCard } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Target, Calendar, Shield, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
 import { useState } from "react";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
@@ -21,6 +21,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar },
+    { label: "Courses", href: "/dashboard/courses", icon: GraduationCap },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
