@@ -213,7 +213,54 @@ const Subscribe = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Cancel subscription */}
+        {hasActiveSubscription && (
+          <Card className="shadow-card border-destructive/30">
+            <CardContent className="p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-destructive">Cancel Subscription</h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    You'll lose access to your {currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)} pathway benefits at the end of your billing period.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="font-body shrink-0 border-destructive/50 text-destructive hover:bg-destructive/10"
+                  onClick={() => setShowCancelConfirm(true)}
+                >
+                  Cancel Plan
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
+
+      <AlertDialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              Cancel your subscription?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="font-body">
+              You're about to cancel the <strong>{currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}</strong> pathway. You'll lose access to mentor sessions, courses, and community features at the end of your current billing period.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="font-body">Keep Subscription</AlertDialogCancel>
+            <AlertDialogAction
+              className="font-body bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={subscribing}
+              onClick={handleCancel}
+            >
+              {subscribing ? "Cancelling..." : "Yes, Cancel"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardLayout>
   );
 };
