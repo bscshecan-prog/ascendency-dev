@@ -251,9 +251,12 @@ const Settings = () => {
         </Card>
 
         {/* Contact */}
-        <Card>
+         <Card>
           <CardHeader>
             <CardTitle className="font-body text-lg">Contact Details</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              This information is private and will not be displayed on your public profile.
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
