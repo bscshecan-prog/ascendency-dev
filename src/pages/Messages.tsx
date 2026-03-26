@@ -194,7 +194,7 @@ const Messages = () => {
                   )}
                 </div>
                 <p className="font-body text-xs text-muted-foreground truncate mt-0.5">{c.lastMessage}</p>
-              </button>
+              </div>
             ))}
             {contacts.length === 0 && (
               <p className="font-body text-sm text-muted-foreground text-center py-8 px-4">
