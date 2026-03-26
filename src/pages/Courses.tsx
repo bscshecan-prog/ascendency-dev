@@ -2,21 +2,27 @@ import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import CourseCard from "@/components/courses/CourseCard";
+import ModuleView from "@/components/courses/ModuleView";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
-import { COURSES } from "@/lib/courseData";
+import { COURSES, getCourseById } from "@/lib/courseData";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Info } from "lucide-react";
 
+interface ActiveModule {
+  courseId: string;
+  moduleId: string;
+}
+
 const Courses = () => {
   const { user, roles, loading } = useAuth();
   const [progressMap, setProgressMap] = useState<Record<string, string[]>>({});
+  const [activeModule, setActiveModule] = useState<ActiveModule | null>(null);
 
   const isMentor = roles.includes("mentor");
   const isAdmin = roles.includes("admin");
 
-  // Determine which courses to show
   const visibleCourses = isAdmin
     ? []
     : isMentor
@@ -38,10 +44,8 @@ const Courses = () => {
       map[row.course_id] = row.completed_modules || [];
     });
 
-    // Set defaults for demo if no data exists
     if (!data || data.length === 0) {
       if (isMentor) {
-        // Mentor default: Course 3 at 40% (2/5)
         const mentorDefaults: Record<string, string[]> = {
           "effective-mentorship": ["em-1", "em-2"],
         };
@@ -54,7 +58,6 @@ const Courses = () => {
           map[courseId] = modules;
         }
       } else if (!isAdmin) {
-        // Mentee default: Course 1 at 67% (4/6), Course 2 at 0%
         const menteeDefaults: Record<string, string[]> = {
           "professional-networking": ["pn-1", "pn-2", "pn-3", "pn-4"],
           "career-clarity": [],
@@ -77,13 +80,24 @@ const Courses = () => {
     if (user && !isAdmin) fetchProgress();
   }, [user, isAdmin, fetchProgress]);
 
-  const handleToggleModule = async (courseId: string, moduleId: string) => {
-    if (!user) return;
+  const handleOpenModule = (courseId: string, moduleId: string) => {
+    setActiveModule({ courseId, moduleId });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
+  const handleMarkComplete = async () => {
+    if (!user || !activeModule) return;
+
+    const { courseId, moduleId } = activeModule;
     const current = progressMap[courseId] || [];
-    const updated = current.includes(moduleId)
-      ? current.filter((m) => m !== moduleId)
-      : [...current, moduleId];
+
+    if (current.includes(moduleId)) {
+      // Already completed, just go back
+      setActiveModule(null);
+      return;
+    }
+
+    const updated = [...current, moduleId];
 
     // Optimistic update
     setProgressMap((prev) => ({ ...prev, [courseId]: updated }));
@@ -98,11 +112,35 @@ const Courses = () => {
     if (error) {
       toast.error("Failed to save progress");
       setProgressMap((prev) => ({ ...prev, [courseId]: current }));
+    } else {
+      toast.success("Module completed!");
     }
+
+    setActiveModule(null);
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/auth" replace />;
+
+  // Module view
+  if (activeModule) {
+    const course = getCourseById(activeModule.courseId);
+    const mod = course?.modules.find((m) => m.id === activeModule.moduleId);
+    if (course && mod) {
+      const isCompleted = (progressMap[course.id] || []).includes(mod.id);
+      return (
+        <DashboardLayout>
+          <ModuleView
+            course={course}
+            module={mod}
+            isCompleted={isCompleted}
+            onBack={() => setActiveModule(null)}
+            onMarkComplete={handleMarkComplete}
+          />
+        </DashboardLayout>
+      );
+    }
+  }
 
   return (
     <DashboardLayout>
@@ -128,7 +166,7 @@ const Courses = () => {
                 key={course.id}
                 course={course}
                 completedModules={progressMap[course.id] || []}
-                onToggleModule={handleToggleModule}
+                onOpenModule={handleOpenModule}
               />
             ))}
           </div>

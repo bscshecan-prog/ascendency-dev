@@ -2,15 +2,15 @@ import { Course, ACCENT_COLORS } from "@/lib/courseData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, BookOpen } from "lucide-react";
+import { CheckCircle2, Circle, Clock, BookOpen, ChevronRight } from "lucide-react";
 
 interface CourseCardProps {
   course: Course;
   completedModules: string[];
-  onToggleModule: (courseId: string, moduleId: string) => void;
+  onOpenModule: (courseId: string, moduleId: string) => void;
 }
 
-const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProps) => {
+const CourseCard = ({ course, completedModules, onOpenModule }: CourseCardProps) => {
   const colors = ACCENT_COLORS[course.accent];
   const completedCount = completedModules.length;
   const progress = Math.round((completedCount / course.modules.length) * 100);
@@ -28,7 +28,6 @@ const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProp
       ? colors.badge
       : "bg-muted text-muted-foreground";
 
-  // Find the first incomplete module for the "Up next" badge
   const nextModuleId = course.modules.find((m) => !completedModules.includes(m.id))?.id;
 
   return (
@@ -55,7 +54,6 @@ const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProp
           </Badge>
         </div>
 
-        {/* Progress bar */}
         <div className="mt-4">
           <div className="flex justify-between items-center mb-1">
             <span className="font-body text-xs sora-medium text-foreground/70">Progress</span>
@@ -78,7 +76,7 @@ const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProp
           return (
             <button
               key={mod.id}
-              onClick={() => onToggleModule(course.id, mod.id)}
+              onClick={() => onOpenModule(course.id, mod.id)}
               className="flex items-center gap-3 w-full text-left p-2 rounded-md hover:bg-muted transition-colors group"
             >
               {isCompleted ? (
@@ -98,6 +96,7 @@ const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProp
                   Up next
                 </Badge>
               )}
+              <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
             </button>
           );
         })}
@@ -107,7 +106,7 @@ const CourseCard = ({ course, completedModules, onToggleModule }: CourseCardProp
             className="w-full font-body sora-semibold"
             variant={status === "Completed" ? "outline" : "default"}
             onClick={() => {
-              if (nextModuleId) onToggleModule(course.id, nextModuleId);
+              if (nextModuleId) onOpenModule(course.id, nextModuleId);
             }}
             disabled={status === "Completed"}
           >
