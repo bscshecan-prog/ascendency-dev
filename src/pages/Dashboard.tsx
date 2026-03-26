@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, MessageSquare, Target, Calendar } from "lucide-react";
+import ActivationBanner from "@/components/ActivationBanner";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -40,6 +41,7 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <ActivationBanner />
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">
             Welcome back, {profile?.full_name || "there"}!

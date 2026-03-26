@@ -10,6 +10,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import DiscountCodeModal from "@/components/DiscountCodeModal";
 
 const plans = [
   {
@@ -71,6 +72,7 @@ const Subscribe = () => {
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
 
   const isMentor = roles.includes("mentor");
 
@@ -93,6 +95,8 @@ const Subscribe = () => {
     } else {
       toast.success(`You're now on the ${level.charAt(0).toUpperCase() + level.slice(1)} pathway! (Mock — no payment charged)`);
       await refreshProfile();
+      // Show discount code modal after subscribing
+      setShowDiscountModal(true);
     }
     setSubscribing(false);
   };
@@ -261,6 +265,13 @@ const Subscribe = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <DiscountCodeModal
+        open={showDiscountModal}
+        onOpenChange={setShowDiscountModal}
+        onActivated={() => window.location.reload()}
+        onSkip={() => setShowDiscountModal(false)}
+      />
     </DashboardLayout>
   );
 };

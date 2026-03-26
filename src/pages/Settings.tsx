@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2, ChevronDown } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket } from "lucide-react";
 import { toast } from "sonner";
+import { useActivation } from "@/hooks/useActivation";
+import DiscountCodeModal from "@/components/DiscountCodeModal";
 import {
   Select,
   SelectContent,
@@ -174,6 +176,9 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
 
   const isMentor = roles.includes("mentor");
+  const isMentee = roles.includes("mentee");
+  const { isActivated, codeUsed, activatedAt, loading: activationLoading } = useActivation();
+  const [showCodeModal, setShowCodeModal] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -555,6 +560,43 @@ const Settings = () => {
           </CardContent>
         </Card>
 
+        {/* Access Code (mentees only) */}
+        {isMentee && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-body text-lg flex items-center gap-2">
+                <Ticket className="h-5 w-5" /> Access Code
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {activationLoading ? (
+                <p className="font-body text-sm text-muted-foreground">Checking activation status…</p>
+              ) : isActivated ? (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Badge className="font-body">Activated</Badge>
+                    <span className="font-body text-sm text-muted-foreground">Code: {codeUsed}</span>
+                  </div>
+                  {activatedAt && (
+                    <p className="font-body text-xs text-muted-foreground">
+                      Activated on {new Date(activatedAt).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="font-body text-sm text-muted-foreground">
+                    Enter a discount code to unlock full mentor access — pairing, sessions, and direct messaging.
+                  </p>
+                  <Button variant="outline" className="font-body" onClick={() => setShowCodeModal(true)}>
+                    <Ticket className="h-4 w-4 mr-2" /> Enter Access Code
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Save */}
         <div className="flex justify-end pb-8">
           <Button onClick={handleSave} disabled={saving} className="font-body px-8">
@@ -562,6 +604,12 @@ const Settings = () => {
             Save Changes
           </Button>
         </div>
+
+        <DiscountCodeModal
+          open={showCodeModal}
+          onOpenChange={setShowCodeModal}
+          onActivated={() => window.location.reload()}
+        />
       </div>
     </DashboardLayout>
   );
