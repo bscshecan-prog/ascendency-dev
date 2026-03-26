@@ -404,7 +404,7 @@ const Settings = () => {
                   placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button type="button" size="icon" variant="outline" onClick={addInterest}>
+                <Button type="button" size="icon" variant="outline" onClick={addInterest} disabled={interests.length >= 6}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
