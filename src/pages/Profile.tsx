@@ -277,6 +277,12 @@ const Profile = () => {
           type={paywallType}
           mentorOnly={isCurrentUserMentor}
         />
+
+        <LockedFeaturePrompt
+          open={lockedPromptOpen}
+          onOpenChange={setLockedPromptOpen}
+          feature={lockedFeature}
+        />
       </div>
     </DashboardLayout>
   );
