@@ -48,8 +48,11 @@ const Profile = () => {
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const [hasActivePairing, setHasActivePairing] = useState(false);
+  const [lockedPromptOpen, setLockedPromptOpen] = useState(false);
+  const [lockedFeature, setLockedFeature] = useState("");
 
   const isMentee = roles.includes("mentee");
+  const { isActivated } = useActivation();
   const isCurrentUserMentor = roles.includes("mentor");
   const hasSubscription = myProfile?.pathway_level && !["none", "curious"].includes(myProfile.pathway_level);
 
