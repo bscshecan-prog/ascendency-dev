@@ -79,6 +79,8 @@ const Subscribe = () => {
 
   const currentLevel = profile?.pathway_level || "none";
 
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
   const handleSubscribe = async (level: string) => {
     setSubscribing(true);
     const { error } = await supabase
@@ -92,6 +94,23 @@ const Subscribe = () => {
       toast.success(`You're now on the ${level.charAt(0).toUpperCase() + level.slice(1)} pathway! (Mock — no payment charged)`);
       await refreshProfile();
     }
+    setSubscribing(false);
+  };
+
+  const handleCancel = async () => {
+    setSubscribing(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ pathway_level: "none" })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast.error("Something went wrong. Please try again.");
+    } else {
+      toast.success("Your subscription has been cancelled. (Mock — no real cancellation)");
+      await refreshProfile();
+    }
+    setShowCancelConfirm(false);
     setSubscribing(false);
   };
 
