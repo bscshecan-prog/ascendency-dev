@@ -370,6 +370,9 @@ const Settings = () => {
         <Card>
           <CardHeader>
             <CardTitle className="font-body text-lg">Soft Skills</CardTitle>
+            <p className="font-body text-sm text-muted-foreground">
+              Select up to 6 soft skills ({interests.length}/6).
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
