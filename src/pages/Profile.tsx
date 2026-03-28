@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import PaywallDialog from "@/components/PaywallDialog";
 import LockedFeaturePrompt from "@/components/LockedFeaturePrompt";
+import SessionBookingDialog from "@/components/SessionBookingDialog";
 import { useActivation } from "@/hooks/useActivation";
 import { toast } from "sonner";
 
@@ -47,6 +48,7 @@ const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
+  const [sessionBookingOpen, setSessionBookingOpen] = useState(false);
   const [hasActivePairing, setHasActivePairing] = useState(false);
   const [lockedPromptOpen, setLockedPromptOpen] = useState(false);
   const [lockedFeature, setLockedFeature] = useState("");
@@ -149,8 +151,8 @@ const Profile = () => {
       setLockedPromptOpen(true);
       return;
     }
-    setPaywallType("session");
-    setPaywallOpen(true);
+    // Activated mentees and mentors go straight to booking dialog
+    setSessionBookingOpen(true);
   };
 
   const handleRequestPairing = () => {
@@ -282,6 +284,13 @@ const Profile = () => {
           open={lockedPromptOpen}
           onOpenChange={setLockedPromptOpen}
           feature={lockedFeature}
+        />
+
+        <SessionBookingDialog
+          open={sessionBookingOpen}
+          onOpenChange={setSessionBookingOpen}
+          mentorId={profileData.user_id}
+          mentorName={profileData.full_name}
         />
       </div>
     </DashboardLayout>
