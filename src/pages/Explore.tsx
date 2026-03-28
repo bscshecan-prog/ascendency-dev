@@ -22,40 +22,15 @@ interface ExploreUser {
   isMock?: boolean;
 }
 
-const MOCK_MENTORS: ExploreUser[] = [
-  {
-    user_id: "mock-1",
-    full_name: "Amara Okafor",
-    bio: "Senior product manager with 10+ years in fintech. Passionate about helping women break into leadership roles in tech.",
-    expertise: ["Product Management", "Fintech", "Leadership"],
-    interests: null,
-    pathway_level: null,
-    avatar_url: null,
-    role: "mentor",
-    isMock: true,
-  },
-  {
-    user_id: "mock-2",
-    full_name: "Priya Sharma",
-    bio: "Founder & CEO of a healthtech startup. Previously at McKinsey. I mentor on entrepreneurship, fundraising, and career pivots.",
-    expertise: ["Entrepreneurship", "Fundraising", "Strategy"],
-    interests: null,
-    pathway_level: null,
-    avatar_url: null,
-    role: "mentor",
-    isMock: true,
-  },
-  {
-    user_id: "mock-3",
-    full_name: "Fatima Al-Rashid",
-    bio: "Engineering director at a Fortune 500 company. I love coaching early-career engineers on technical growth and navigating corporate culture.",
-    expertise: ["Software Engineering", "Career Growth", "Engineering Management"],
-    interests: null,
-    pathway_level: null,
-    avatar_url: null,
-    role: "mentor",
-    isMock: true,
-  },
+const MOCK_USERS: ExploreUser[] = [
+  { user_id: "mock-1", full_name: "Dr. Sarah Chen", bio: "15+ years in leadership development and executive coaching. Passionate about helping emerging leaders find their voice.", expertise: ["Leadership", "Executive Coaching", "Strategy", "Public Speaking"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor", isMock: true },
+  { user_id: "mock-2", full_name: "Marcus Johnson", bio: "Serial entrepreneur with exits in fintech and edtech. Love mentoring the next generation of founders.", expertise: ["Entrepreneurship", "Fintech", "Fundraising", "Business Strategy"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor", isMock: true },
+  { user_id: "mock-3", full_name: "Priya Patel", bio: "Product leader at a Fortune 500 company. Specializing in AI/ML product strategy.", expertise: ["Product Management", "AI/ML", "Data Strategy", "User Research"], interests: null, pathway_level: "Intermediate", avatar_url: null, role: "mentor", isMock: true },
+  { user_id: "mock-4", full_name: "Elena Volkov", bio: "Data scientist with 8 years of experience at top tech companies. Happy to guide aspiring analysts and ML engineers.", expertise: ["Data Science", "Machine Learning", "Python", "NLP"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor", isMock: true },
+  { user_id: "mock-5", full_name: "James Okonkwo", bio: "Recent graduate eager to break into the tech industry. Looking for guidance on career paths and building a strong portfolio.", expertise: null, interests: ["Software Engineering", "Career Growth", "Networking", "Open Source"], pathway_level: "Beginner", avatar_url: null, role: "mentee", isMock: true },
+  { user_id: "mock-6", full_name: "Aisha Rahman", bio: "Mid-career professional transitioning from finance to product management. Looking for mentors who have made similar career pivots.", expertise: null, interests: ["Product Management", "Career Transition", "Finance", "UX Design"], pathway_level: "Intermediate", avatar_url: null, role: "mentee", isMock: true },
+  { user_id: "mock-7", full_name: "Carlos Rivera", bio: "Aspiring entrepreneur working on a social impact startup focused on education access in underserved communities.", expertise: null, interests: ["Social Impact", "Fundraising", "Startups", "Education"], pathway_level: "Beginner", avatar_url: null, role: "mentee", isMock: true },
+  { user_id: "mock-8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", expertise: null, interests: ["Web Development", "Internships", "Open Source", "React"], pathway_level: "Beginner", avatar_url: null, role: "mentee", isMock: true },
 ];
 
 const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof useNavigate> }) => (
