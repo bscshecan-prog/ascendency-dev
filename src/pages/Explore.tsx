@@ -19,7 +19,44 @@ interface ExploreUser {
   pathway_level: string | null;
   avatar_url: string | null;
   role: "mentor" | "mentee";
+  isMock?: boolean;
 }
+
+const MOCK_MENTORS: ExploreUser[] = [
+  {
+    user_id: "mock-1",
+    full_name: "Amara Okafor",
+    bio: "Senior product manager with 10+ years in fintech. Passionate about helping women break into leadership roles in tech.",
+    expertise: ["Product Management", "Fintech", "Leadership"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+  {
+    user_id: "mock-2",
+    full_name: "Priya Sharma",
+    bio: "Founder & CEO of a healthtech startup. Previously at McKinsey. I mentor on entrepreneurship, fundraising, and career pivots.",
+    expertise: ["Entrepreneurship", "Fundraising", "Strategy"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+  {
+    user_id: "mock-3",
+    full_name: "Fatima Al-Rashid",
+    bio: "Engineering director at a Fortune 500 company. I love coaching early-career engineers on technical growth and navigating corporate culture.",
+    expertise: ["Software Engineering", "Career Growth", "Engineering Management"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+];
 
 const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof useNavigate> }) => (
   <Card
