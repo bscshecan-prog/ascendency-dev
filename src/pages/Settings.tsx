@@ -168,6 +168,7 @@ const Settings = () => {
   const [countryCode, setCountryCode] = useState("+1");
   const [phone, setPhone] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
   const [expertise, setExpertise] = useState<string[]>([]);
   const [interests, setInterests] = useState<string[]>([]);
   const [newSkill, setNewSkill] = useState("");
@@ -175,6 +176,7 @@ const Settings = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
