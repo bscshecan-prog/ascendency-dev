@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
@@ -159,6 +159,7 @@ const SOFT_SKILLS = [
 
 const Settings = () => {
   const { user, profile, roles, loading, refreshProfile } = useAuth();
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [fullName, setFullName] = useState("");
@@ -298,11 +299,21 @@ const Settings = () => {
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
-          <p className="font-body text-muted-foreground mt-1">
-            Manage your profile details. Your name, bio, and skills are visible to other community members.
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
+            <p className="font-body text-muted-foreground mt-1">
+              Manage your profile details. Your name, bio, and skills are visible to other community members.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="font-body shrink-0"
+            onClick={() => navigate("/dashboard/profile/preview")}
+          >
+            <Eye className="h-4 w-4 mr-1.5" /> Preview my profile
+          </Button>
         </div>
 
         {/* Avatar */}
