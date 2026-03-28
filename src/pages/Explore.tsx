@@ -37,7 +37,7 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
   <Card
     className="shadow-card hover:shadow-elevated transition-shadow border-l-4 cursor-pointer"
     style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}
-    onClick={() => !u.isMock && navigate(`/dashboard/profile/${u.user_id}`)}
+    onClick={() => navigate(`/dashboard/profile/${u.user_id}`)}
   >
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
@@ -71,7 +71,7 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
         </div>
       ) : null}
 
-      <p className="font-body text-xs text-primary mt-3">{u.isMock ? "Sample profile" : "View Profile →"}</p>
+      <p className="font-body text-xs text-primary mt-3">View Profile →</p>
     </CardContent>
   </Card>
 );
