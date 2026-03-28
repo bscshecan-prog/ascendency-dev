@@ -138,6 +138,7 @@ const Explore = () => {
   });
 
   const mentorCount = users.filter((u) => u.role === "mentor").length;
+  const menteeCount = users.filter((u) => u.role === "mentee").length;
 
   return (
     <DashboardLayout>
