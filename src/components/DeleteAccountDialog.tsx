@@ -36,6 +36,15 @@ const DeleteAccountDialog = ({ open, onOpenChange, activePairings = 0 }: DeleteA
         email_blocked: false,
       } as any);
 
+      // Send self-deletion confirmation email to the user
+      supabase.functions.invoke("handle-admin-email", {
+        body: {
+          action: "account-self-deleted",
+          recipientEmail: userEmail,
+          name: profile?.full_name?.split(" ")[0] || "",
+        },
+      }).catch(console.error);
+
       // Notify admin via server-side email function
       supabase.functions.invoke("handle-admin-email", {
         body: {
