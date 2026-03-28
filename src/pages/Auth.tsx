@@ -28,6 +28,14 @@ const Auth = () => {
 
     try {
       if (isSignUp) {
+        // Check if email is blocked
+        const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
+        if (isBlocked) {
+          toast.error("We are unable to create an account with this email address. Please contact mentorship@becauseshecan.tech if you believe this is a mistake.");
+          setLoading(false);
+          return;
+        }
+
         const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,

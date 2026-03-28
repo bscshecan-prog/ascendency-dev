@@ -12,9 +12,11 @@ export interface TemplateEntry {
 import { template as mentorWelcome } from './mentor-welcome.tsx'
 import { template as mentorApproved } from './mentor-approved.tsx'
 import { template as mentorRejected } from './mentor-rejected.tsx'
+import { template as accountDeleted } from './account-deleted.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'mentor-welcome': mentorWelcome,
   'mentor-approved': mentorApproved,
   'mentor-rejected': mentorRejected,
+  'account-deleted': accountDeleted,
 }
