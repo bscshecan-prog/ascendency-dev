@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, MessageSquare, Target, Calendar } from "lucide-react";
 import ActivationBanner from "@/components/ActivationBanner";
+import MentorStatusBanner from "@/components/MentorStatusBanner";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
