@@ -4,13 +4,14 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Sparkles, ArrowLeft, AlertTriangle } from "lucide-react";
+import { Check, Sparkles, ArrowLeft, AlertTriangle, ShieldCheck, Clock } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
+import { useActivation } from "@/hooks/useActivation";
 
 const plans = [
   {
@@ -75,6 +76,18 @@ const Subscribe = () => {
   const [showDiscountModal, setShowDiscountModal] = useState(false);
 
   const isMentor = roles.includes("mentor");
+  const { isActivated, activatedAt, codeUsed } = useActivation();
+
+  // Calculate 6-month expiry
+  const getCodeExpiry = () => {
+    if (!activatedAt) return null;
+    const expiry = new Date(activatedAt);
+    expiry.setMonth(expiry.getMonth() + 6);
+    return expiry;
+  };
+  const codeExpiry = getCodeExpiry();
+  const isCodeExpired = codeExpiry ? new Date() > codeExpiry : false;
+  const daysRemaining = codeExpiry ? Math.max(0, Math.ceil((codeExpiry.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -139,6 +152,56 @@ const Subscribe = () => {
             </Badge>
           )}
         </div>
+
+        {/* Access Code Status */}
+        {isActivated && !isCodeExpired && (
+          <Card className="shadow-card border-primary/30 bg-primary/5">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-accent">Access Code Active</h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    You used your one-time access code <span className="font-mono font-semibold text-foreground">{codeUsed}</span> on{" "}
+                    {new Date(activatedAt!).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+                    This grants you full platform access for <strong>6 months</strong>.
+                  </p>
+                  <div className="flex items-center gap-2 mt-3">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-body text-sm text-muted-foreground">
+                      Expires {codeExpiry!.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · <strong className="text-foreground">{daysRemaining} days remaining</strong>
+                    </span>
+                  </div>
+                  <p className="font-body text-xs text-muted-foreground mt-2">
+                    If you cancel before your code expires, you'll need to subscribe to a paid plan to regain access.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {isActivated && isCodeExpired && (
+          <Card className="shadow-card border-destructive/30 bg-destructive/5">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-destructive">Access Code Expired</h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    Your one-time access code <span className="font-mono font-semibold text-foreground">{codeUsed}</span> expired on{" "}
+                    {codeExpiry!.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+                    Please subscribe to a paid plan below to continue accessing mentorship features.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid gap-4">
           {plans.map((plan) => {
@@ -249,8 +312,15 @@ const Subscribe = () => {
               <AlertTriangle className="h-5 w-5 text-destructive" />
               Cancel your subscription?
             </AlertDialogTitle>
-            <AlertDialogDescription className="font-body">
-              You're about to cancel the <strong>{currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}</strong> pathway. You'll lose access to mentor sessions, courses, and community features at the end of your current billing period.
+            <AlertDialogDescription className="font-body space-y-2">
+              <p>
+                You're about to cancel the <strong>{currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}</strong> pathway. You'll lose access to mentor sessions, courses, and community features at the end of your current billing period.
+              </p>
+              {isActivated && !isCodeExpired && (
+                <p className="text-destructive font-semibold">
+                  ⚠️ Your access code still has {daysRemaining} days remaining. If you cancel now, your code cannot be reused and you'll need to subscribe to a paid plan to regain access.
+                </p>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
