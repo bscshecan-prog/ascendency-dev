@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle } from "lucide-react";
+import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -15,6 +15,7 @@ interface FormData {
   email: string;
   phone: string;
   linkedin_url: string;
+  portfolio_url: string;
   expertise: string[];
   interests: string[];
   avatar_url: string | null;
@@ -35,6 +36,7 @@ const ProfilePreview = () => {
         full_name: formData.full_name,
         bio: formData.bio,
         linkedin_url: formData.linkedin_url,
+        portfolio_url: formData.portfolio_url,
         expertise: formData.expertise,
         interests: formData.interests,
         avatar_url: formData.avatar_url,
@@ -44,6 +46,7 @@ const ProfilePreview = () => {
         full_name: profile.full_name,
         bio: profile.bio,
         linkedin_url: profile.linkedin_url,
+        portfolio_url: (profile as any).portfolio_url,
         expertise: profile.expertise,
         interests: profile.interests,
         avatar_url: profile.avatar_url,
@@ -160,13 +163,19 @@ const ProfilePreview = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-4 mt-5 text-muted-foreground">
+            <div className="flex items-center gap-4 mt-5 text-muted-foreground flex-wrap">
               {displayData.linkedin_url ? (
                 <span className="flex items-center gap-1.5 font-body text-sm">
                   <Linkedin className="h-4 w-4" /> LinkedIn
                 </span>
-              ) : (
-                <span className="font-body text-sm italic">No LinkedIn profile added.</span>
+              ) : null}
+              {displayData.portfolio_url ? (
+                <span className="flex items-center gap-1.5 font-body text-sm">
+                  <Globe className="h-4 w-4" /> Portfolio
+                </span>
+              ) : null}
+              {!displayData.linkedin_url && !displayData.portfolio_url && (
+                <span className="font-body text-sm italic">No links added yet.</span>
               )}
             </div>
           </CardContent>

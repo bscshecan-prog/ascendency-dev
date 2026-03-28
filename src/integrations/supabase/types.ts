@@ -325,6 +325,7 @@ export type Database = {
           linkedin_url: string | null
           pathway_level: string | null
           phone: string | null
+          portfolio_url: string | null
           updated_at: string
           user_id: string
         }
@@ -340,6 +341,7 @@ export type Database = {
           linkedin_url?: string | null
           pathway_level?: string | null
           phone?: string | null
+          portfolio_url?: string | null
           updated_at?: string
           user_id: string
         }
@@ -355,6 +357,7 @@ export type Database = {
           linkedin_url?: string | null
           pathway_level?: string | null
           phone?: string | null
+          portfolio_url?: string | null
           updated_at?: string
           user_id?: string
         }

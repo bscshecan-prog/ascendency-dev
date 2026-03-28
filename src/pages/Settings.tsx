@@ -168,6 +168,7 @@ const Settings = () => {
   const [countryCode, setCountryCode] = useState("+1");
   const [phone, setPhone] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
   const [expertise, setExpertise] = useState<string[]>([]);
   const [interests, setInterests] = useState<string[]>([]);
   const [newSkill, setNewSkill] = useState("");
@@ -175,6 +176,7 @@ const Settings = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
@@ -195,6 +197,7 @@ const Settings = () => {
         setPhone(savedPhone);
       }
       setLinkedinUrl(profile.linkedin_url || "");
+      setPortfolioUrl((profile as any).portfolio_url || "");
       setExpertise(profile.expertise || []);
       setInterests(profile.interests || []);
       setAvatarUrl(profile.avatar_url || null);
@@ -272,7 +275,62 @@ const Settings = () => {
     setInterests(interests.filter((i) => i !== interest));
   };
 
+  const isValidUrl = (url: string): boolean => {
+    if (!url.trim()) return true; // optional fields
+    try {
+      const parsed = new URL(url.startsWith("http") ? url : `https://${url}`);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  };
+
+  const isValidLinkedin = (url: string): boolean => {
+    if (!url.trim()) return true;
+    const normalized = url.startsWith("http") ? url : `https://${url}`;
+    try {
+      const parsed = new URL(normalized);
+      return parsed.hostname.includes("linkedin.com");
+    } catch {
+      return false;
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!fullName.trim()) {
+      newErrors.fullName = "Full name is required.";
+    } else if (fullName.trim().length > 100) {
+      newErrors.fullName = "Name must be under 100 characters.";
+    }
+
+    if (bio.length > 500) {
+      newErrors.bio = "Bio must be under 500 characters.";
+    }
+
+    if (linkedinUrl.trim() && !isValidLinkedin(linkedinUrl)) {
+      newErrors.linkedinUrl = "Please enter a valid LinkedIn URL (e.g. linkedin.com/in/yourprofile).";
+    }
+
+    if (portfolioUrl.trim() && !isValidUrl(portfolioUrl)) {
+      newErrors.portfolioUrl = "Please enter a valid URL.";
+    }
+
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = async () => {
+    if (!validateForm()) {
+      toast.error("Please fix the errors before saving.");
+      return;
+    }
+
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
@@ -282,9 +340,10 @@ const Settings = () => {
         email: email.trim(),
         phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
         linkedin_url: linkedinUrl.trim(),
+        portfolio_url: portfolioUrl.trim(),
         expertise,
         interests,
-      })
+      } as any)
       .eq("user_id", user.id);
 
     if (error) {
@@ -318,6 +377,7 @@ const Settings = () => {
                   email,
                   phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
                   linkedin_url: linkedinUrl,
+                  portfolio_url: portfolioUrl,
                   expertise,
                   interests,
                   avatar_url: avatarUrl,
@@ -378,13 +438,14 @@ const Settings = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">Full Name</Label>
+              <Label className="font-body">Full Name <span className="text-destructive">*</span></Label>
               <Input
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => { setFullName(e.target.value); setErrors((p) => ({ ...p, fullName: "" })); }}
                 placeholder="Your full name"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.fullName ? "border-destructive" : ""}`}
               />
+              {errors.fullName && <p className="font-body text-xs text-destructive mt-1">{errors.fullName}</p>}
             </div>
             <div>
               <Label className="font-body">Bio</Label>
@@ -401,10 +462,21 @@ const Settings = () => {
               <Label className="font-body">LinkedIn URL</Label>
               <Input
                 value={linkedinUrl}
-                onChange={(e) => setLinkedinUrl(e.target.value)}
+                onChange={(e) => { setLinkedinUrl(e.target.value); setErrors((p) => ({ ...p, linkedinUrl: "" })); }}
                 placeholder="https://linkedin.com/in/yourprofile"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.linkedinUrl ? "border-destructive" : ""}`}
               />
+              {errors.linkedinUrl && <p className="font-body text-xs text-destructive mt-1">{errors.linkedinUrl}</p>}
+            </div>
+            <div>
+              <Label className="font-body">Portfolio / Website</Label>
+              <Input
+                value={portfolioUrl}
+                onChange={(e) => { setPortfolioUrl(e.target.value); setErrors((p) => ({ ...p, portfolioUrl: "" })); }}
+                placeholder="https://yourwebsite.com"
+                className={`font-body mt-1.5 ${errors.portfolioUrl ? "border-destructive" : ""}`}
+              />
+              {errors.portfolioUrl && <p className="font-body text-xs text-destructive mt-1">{errors.portfolioUrl}</p>}
             </div>
           </CardContent>
         </Card>
@@ -423,10 +495,11 @@ const Settings = () => {
               <Input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: "" })); }}
                 placeholder="your@email.com"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.email ? "border-destructive" : ""}`}
               />
+              {errors.email && <p className="font-body text-xs text-destructive mt-1">{errors.email}</p>}
             </div>
             <div>
               <Label className="font-body">Phone</Label>
