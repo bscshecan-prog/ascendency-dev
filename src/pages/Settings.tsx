@@ -197,6 +197,7 @@ const Settings = () => {
         setPhone(savedPhone);
       }
       setLinkedinUrl(profile.linkedin_url || "");
+      setPortfolioUrl((profile as any).portfolio_url || "");
       setExpertise(profile.expertise || []);
       setInterests(profile.interests || []);
       setAvatarUrl(profile.avatar_url || null);
