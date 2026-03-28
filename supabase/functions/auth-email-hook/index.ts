@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "bscascend"
+const SITE_NAME = "BSC Ascendency"
 const SENDER_DOMAIN = "mentorship.becauseshecan.tech"
 const ROOT_DOMAIN = "becauseshecan.tech"
 const FROM_DOMAIN = "becauseshecan.tech" // Domain shown in From address (may be root or sender subdomain)
