@@ -285,6 +285,13 @@ const Profile = () => {
           onOpenChange={setLockedPromptOpen}
           feature={lockedFeature}
         />
+
+        <SessionBookingDialog
+          open={sessionBookingOpen}
+          onOpenChange={setSessionBookingOpen}
+          mentorId={profileData.user_id}
+          mentorName={profileData.full_name}
+        />
       </div>
     </DashboardLayout>
   );
