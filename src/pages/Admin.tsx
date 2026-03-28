@@ -8,8 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2 } from "lucide-react";
+import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
