@@ -146,7 +146,7 @@ const Explore = () => {
         <div>
           <h1 className="font-display text-2xl font-bold">Explore the Community</h1>
           <p className="font-body text-muted-foreground mt-1">
-            Browse approved mentors in the Ascendency community.
+            Browse mentors and mentees in the Ascendency community.
           </p>
         </div>
 
