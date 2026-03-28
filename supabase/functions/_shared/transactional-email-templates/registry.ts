@@ -13,6 +13,7 @@ import { template as mentorWelcome } from './mentor-welcome.tsx'
 import { template as mentorApproved } from './mentor-approved.tsx'
 import { template as mentorRejected } from './mentor-rejected.tsx'
 import { template as accountDeleted } from './account-deleted.tsx'
+import { template as accountSelfDeleted } from './account-self-deleted.tsx'
 import { template as adminDeletionNotice } from './admin-deletion-notice.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
@@ -20,5 +21,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'mentor-approved': mentorApproved,
   'mentor-rejected': mentorRejected,
   'account-deleted': accountDeleted,
+  'account-self-deleted': accountSelfDeleted,
   'admin-deletion-notice': adminDeletionNotice,
 }
