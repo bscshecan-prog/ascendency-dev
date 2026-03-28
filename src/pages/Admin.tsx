@@ -56,6 +56,7 @@ const Admin = () => {
     setRecentSelfDeletions(logs.filter((l: any) => l.initiated_by === "self" && l.created_at > oneDayAgo).length);
   };
 
+  const fetchAll = async () => {
     // Pending mentor approvals
     const { data: mentors } = await supabase
       .from("mentor_details")
