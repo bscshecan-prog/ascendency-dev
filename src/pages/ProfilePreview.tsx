@@ -163,13 +163,19 @@ const ProfilePreview = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-4 mt-5 text-muted-foreground">
+            <div className="flex items-center gap-4 mt-5 text-muted-foreground flex-wrap">
               {displayData.linkedin_url ? (
                 <span className="flex items-center gap-1.5 font-body text-sm">
                   <Linkedin className="h-4 w-4" /> LinkedIn
                 </span>
-              ) : (
-                <span className="font-body text-sm italic">No LinkedIn profile added.</span>
+              ) : null}
+              {displayData.portfolio_url ? (
+                <span className="flex items-center gap-1.5 font-body text-sm">
+                  <Globe className="h-4 w-4" /> Portfolio
+                </span>
+              ) : null}
+              {!displayData.linkedin_url && !displayData.portfolio_url && (
+                <span className="font-body text-sm italic">No links added yet.</span>
               )}
             </div>
           </CardContent>
