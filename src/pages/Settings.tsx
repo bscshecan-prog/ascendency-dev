@@ -275,7 +275,62 @@ const Settings = () => {
     setInterests(interests.filter((i) => i !== interest));
   };
 
+  const isValidUrl = (url: string): boolean => {
+    if (!url.trim()) return true; // optional fields
+    try {
+      const parsed = new URL(url.startsWith("http") ? url : `https://${url}`);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  };
+
+  const isValidLinkedin = (url: string): boolean => {
+    if (!url.trim()) return true;
+    const normalized = url.startsWith("http") ? url : `https://${url}`;
+    try {
+      const parsed = new URL(normalized);
+      return parsed.hostname.includes("linkedin.com");
+    } catch {
+      return false;
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!fullName.trim()) {
+      newErrors.fullName = "Full name is required.";
+    } else if (fullName.trim().length > 100) {
+      newErrors.fullName = "Name must be under 100 characters.";
+    }
+
+    if (bio.length > 500) {
+      newErrors.bio = "Bio must be under 500 characters.";
+    }
+
+    if (linkedinUrl.trim() && !isValidLinkedin(linkedinUrl)) {
+      newErrors.linkedinUrl = "Please enter a valid LinkedIn URL (e.g. linkedin.com/in/yourprofile).";
+    }
+
+    if (portfolioUrl.trim() && !isValidUrl(portfolioUrl)) {
+      newErrors.portfolioUrl = "Please enter a valid URL.";
+    }
+
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = async () => {
+    if (!validateForm()) {
+      toast.error("Please fix the errors before saving.");
+      return;
+    }
+
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
@@ -285,9 +340,10 @@ const Settings = () => {
         email: email.trim(),
         phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
         linkedin_url: linkedinUrl.trim(),
+        portfolio_url: portfolioUrl.trim(),
         expertise,
         interests,
-      })
+      } as any)
       .eq("user_id", user.id);
 
     if (error) {
