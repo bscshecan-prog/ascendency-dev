@@ -45,14 +45,14 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
       const adminUser = (await supabase.auth.getUser()).data.user;
       const userRole = user.roles.includes("mentor") ? "mentor" : "mentee";
 
-      // Send account deletion email before deleting
+      // Send account deletion email via server-side function before deleting
       if (user.email) {
-        await supabase.functions.invoke("send-transactional-email", {
+        await supabase.functions.invoke("handle-admin-email", {
           body: {
-            templateName: "account-deleted",
+            action: "account-deleted",
             recipientEmail: user.email,
-            idempotencyKey: `account-deleted-${user.user_id}`,
-            templateData: { name: user.full_name?.split(" ")[0] || "" },
+            targetUserId: user.user_id,
+            name: user.full_name?.split(" ")[0] || "",
           },
         }).catch(console.error);
       }
