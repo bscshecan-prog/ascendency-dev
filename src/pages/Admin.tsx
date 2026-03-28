@@ -361,10 +361,18 @@ const Admin = () => {
                     <p className="font-body font-medium">{u.full_name || "No name"}</p>
                     <p className="font-body text-xs text-muted-foreground">{u.email}</p>
                   </div>
-                  <div className="flex gap-1">
+                  <div className="flex items-center gap-2">
                     {u.roles.map((r: string) => (
                       <Badge key={r} variant="secondary" className="font-body text-xs">{r}</Badge>
                     ))}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      onClick={() => setDeleteUser(u)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
