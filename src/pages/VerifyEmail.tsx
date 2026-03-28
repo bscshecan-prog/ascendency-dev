@@ -76,8 +76,8 @@ const VerifyEmail = () => {
           </h1>
           <p className="font-body text-sm text-muted-foreground leading-relaxed">
             We've sent a verification link to{" "}
-            {email ? (
-              <span className="font-semibold text-foreground">{email}</span>
+            {maskedEmail ? (
+              <span className="font-semibold text-foreground">{maskedEmail}</span>
             ) : (
               "your email address"
             )}
