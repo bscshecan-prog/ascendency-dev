@@ -246,6 +246,9 @@ const Admin = () => {
             <TabsTrigger value="codes">
               <Ticket className="h-4 w-4 mr-1" /> Codes ({codeStats.total})
             </TabsTrigger>
+            <TabsTrigger value="blocked">
+              <Ban className="h-4 w-4 mr-1" /> Blocked ({blockedEmails.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
