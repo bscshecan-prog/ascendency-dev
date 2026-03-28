@@ -438,13 +438,14 @@ const Settings = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">Full Name</Label>
+              <Label className="font-body">Full Name <span className="text-destructive">*</span></Label>
               <Input
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => { setFullName(e.target.value); setErrors((p) => ({ ...p, fullName: "" })); }}
                 placeholder="Your full name"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.fullName ? "border-destructive" : ""}`}
               />
+              {errors.fullName && <p className="font-body text-xs text-destructive mt-1">{errors.fullName}</p>}
             </div>
             <div>
               <Label className="font-body">Bio</Label>
@@ -461,10 +462,21 @@ const Settings = () => {
               <Label className="font-body">LinkedIn URL</Label>
               <Input
                 value={linkedinUrl}
-                onChange={(e) => setLinkedinUrl(e.target.value)}
+                onChange={(e) => { setLinkedinUrl(e.target.value); setErrors((p) => ({ ...p, linkedinUrl: "" })); }}
                 placeholder="https://linkedin.com/in/yourprofile"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.linkedinUrl ? "border-destructive" : ""}`}
               />
+              {errors.linkedinUrl && <p className="font-body text-xs text-destructive mt-1">{errors.linkedinUrl}</p>}
+            </div>
+            <div>
+              <Label className="font-body">Portfolio / Website</Label>
+              <Input
+                value={portfolioUrl}
+                onChange={(e) => { setPortfolioUrl(e.target.value); setErrors((p) => ({ ...p, portfolioUrl: "" })); }}
+                placeholder="https://yourwebsite.com"
+                className={`font-body mt-1.5 ${errors.portfolioUrl ? "border-destructive" : ""}`}
+              />
+              {errors.portfolioUrl && <p className="font-body text-xs text-destructive mt-1">{errors.portfolioUrl}</p>}
             </div>
           </CardContent>
         </Card>
