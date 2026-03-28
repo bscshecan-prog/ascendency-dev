@@ -217,6 +217,12 @@ async function handleWebhook(req: Request): Promise<Response> {
     )
   }
 
+  // Extract user metadata for role-aware templates
+  const userMetadata = payload.data.user_metadata || {}
+  const fullName = userMetadata.full_name || ''
+  const firstName = fullName ? fullName.split(' ')[0] : undefined
+  const role = userMetadata.role || undefined
+
   // Build template props from payload.data (HookData structure)
   const templateProps = {
     siteName: SITE_NAME,
@@ -226,6 +232,8 @@ async function handleWebhook(req: Request): Promise<Response> {
     token: payload.data.token,
     email: payload.data.email,
     newEmail: payload.data.new_email,
+    firstName,
+    role,
   }
 
   // Render React Email to HTML and plain text
