@@ -150,6 +150,15 @@ Deno.serve(async (req) => {
       }
       break
 
+    case 'account-self-deleted':
+      emailBody = {
+        templateName: 'account-self-deleted',
+        recipientEmail: body.recipientEmail,
+        idempotencyKey: `account-self-deleted-${userId}`,
+        templateData: { name: body.name || '' },
+      }
+      break
+
     default:
       return new Response(JSON.stringify({ error: `Unknown action: ${action}` }), {
         status: 400,
