@@ -36,10 +36,7 @@ const Admin = () => {
 
   useEffect(() => {
     if (!user || !isAdmin) return;
-    fetchAll();
-    fetchCodes();
-    fetchBlockedEmails();
-    fetchDeletionLog();
+    Promise.all([fetchAll(), fetchCodes(), fetchBlockedEmails(), fetchDeletionLog()]);
   }, [user, roles]);
 
   const fetchBlockedEmails = async () => {
@@ -57,40 +54,41 @@ const Admin = () => {
   };
 
   const fetchAll = async () => {
-    // Pending mentor approvals
-    const { data: mentors } = await supabase
-      .from("mentor_details")
-      .select("*")
-      .eq("approval_status", "pending");
+    // Fire all initial queries in parallel
+    const [mentorsRes, pairingsRes, allProfilesRes, allRolesRes] = await Promise.all([
+      supabase.from("mentor_details").select("*").eq("approval_status", "pending"),
+      supabase.from("pairings").select("*").eq("admin_approved", false).eq("status", "pending"),
+      supabase.from("profiles").select("*"),
+      supabase.from("user_roles").select("*"),
+    ]);
 
+    const mentors = mentorsRes.data;
+    const pairings = pairingsRes.data;
+    const allProfiles = allProfilesRes.data;
+    const allRoles = allRolesRes.data;
+
+    // Build a profile map from all profiles for mentor/pairing lookups
+    const allProfileMap = new Map(allProfiles?.map((p) => [p.user_id, p]) || []);
+
+    // Pending mentors — enrich with profile data
     if (mentors?.length) {
-      const userIds = mentors.map((m) => m.user_id);
-      const { data: profiles } = await supabase.from("profiles").select("*").in("user_id", userIds);
-      const profileMap = new Map(profiles?.map((p) => [p.user_id, p]) || []);
-      setPendingMentors(mentors.map((m) => ({ ...m, profile: profileMap.get(m.user_id) })));
+      setPendingMentors(mentors.map((m) => ({ ...m, profile: allProfileMap.get(m.user_id) })));
+    } else {
+      setPendingMentors([]);
     }
 
-    // Pending pairings
-    const { data: pairings } = await supabase
-      .from("pairings")
-      .select("*")
-      .eq("admin_approved", false)
-      .eq("status", "pending");
-
+    // Pending pairings — enrich with names
     if (pairings?.length) {
-      const allIds = [...new Set([...pairings.map((p) => p.mentor_id), ...pairings.map((p) => p.mentee_id)])];
-      const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", allIds);
-      const profileMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
       setPendingPairings(pairings.map((p) => ({
         ...p,
-        mentor_name: profileMap.get(p.mentor_id) || "Unknown",
-        mentee_name: profileMap.get(p.mentee_id) || "Unknown",
+        mentor_name: allProfileMap.get(p.mentor_id)?.full_name || "Unknown",
+        mentee_name: allProfileMap.get(p.mentee_id)?.full_name || "Unknown",
       })));
+    } else {
+      setPendingPairings([]);
     }
 
     // All users with roles
-    const { data: allProfiles } = await supabase.from("profiles").select("*");
-    const { data: allRoles } = await supabase.from("user_roles").select("*");
     if (allProfiles) {
       setAllUsers(allProfiles.map((p) => ({
         ...p,
