@@ -483,7 +483,52 @@ const Admin = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="blocked" className="space-y-4 mt-4">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base flex items-center gap-2">
+                  <Ban className="h-4 w-4" /> Blocked Email Addresses
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {blockedEmails.map((b: any) => (
+                  <div key={b.id} className="flex items-center justify-between p-2 rounded-md bg-muted/30">
+                    <div>
+                      <p className="font-body text-sm font-medium">{b.email}</p>
+                      <p className="font-body text-xs text-muted-foreground">
+                        Blocked {new Date(b.created_at).toLocaleDateString()}
+                        {b.reason ? ` · ${b.reason}` : ""}
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="font-body text-xs"
+                      onClick={async () => {
+                        await supabase.from("blocked_emails").delete().eq("id", b.id);
+                        toast.success("Email unblocked.");
+                        fetchBlockedEmails();
+                      }}
+                    >
+                      Unblock
+                    </Button>
+                  </div>
+                ))}
+                {blockedEmails.length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-4">No blocked emails.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
+
+        <AdminDeleteUserDialog
+          open={!!deleteUser}
+          onOpenChange={(open) => { if (!open) setDeleteUser(null); }}
+          user={deleteUser}
+          onDeleted={() => { fetchAll(); fetchBlockedEmails(); }}
+        />
       </div>
     </AdminLayout>
   );
