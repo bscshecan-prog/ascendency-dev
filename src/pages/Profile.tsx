@@ -151,8 +151,8 @@ const Profile = () => {
       setLockedPromptOpen(true);
       return;
     }
-    setPaywallType("session");
-    setPaywallOpen(true);
+    // Activated mentees and mentors go straight to booking dialog
+    setSessionBookingOpen(true);
   };
 
   const handleRequestPairing = () => {
