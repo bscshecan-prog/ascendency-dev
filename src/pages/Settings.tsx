@@ -10,10 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye } from "lucide-react";
+import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
+import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import {
   Select,
   SelectContent,
@@ -182,7 +183,8 @@ const Settings = () => {
   const isMentee = roles.includes("mentee");
   const { isActivated, codeUsed, activatedAt, loading: activationLoading } = useActivation();
   const [showCodeModal, setShowCodeModal] = useState(false);
-
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [activePairings, setActivePairings] = useState(0);
   useEffect(() => {
     if (profile) {
       setFullName(profile.full_name || "");
@@ -203,6 +205,17 @@ const Settings = () => {
       setAvatarUrl(profile.avatar_url || null);
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (user) {
+      supabase
+        .from("pairings")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "active")
+        .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`)
+        .then(({ count }) => setActivePairings(count || 0));
+    }
+  }, [user]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -702,10 +715,39 @@ const Settings = () => {
           </Button>
         </div>
 
+        {/* Delete Account */}
+        <Card className="border-destructive/30">
+          <CardHeader>
+            <CardTitle className="font-body text-lg text-destructive flex items-center gap-2">
+              <Trash2 className="h-5 w-5" /> Delete Account
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="font-body text-sm text-muted-foreground">
+              Permanently delete your account and all associated data. This action cannot be undone.
+            </p>
+            <Button
+              variant="destructive"
+              size="sm"
+              className="font-body"
+              onClick={() => setShowDeleteDialog(true)}
+            >
+              Delete my account
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div className="pb-8" />
+
         <DiscountCodeModal
           open={showCodeModal}
           onOpenChange={setShowCodeModal}
           onActivated={() => window.location.reload()}
+        />
+        <DeleteAccountDialog
+          open={showDeleteDialog}
+          onOpenChange={setShowDeleteDialog}
+          activePairings={activePairings}
         />
       </div>
     </DashboardLayout>

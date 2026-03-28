@@ -1,0 +1,163 @@
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { AlertTriangle, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface AdminDeleteUserDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: { user_id: string; full_name: string; email: string; roles: string[] } | null;
+  onDeleted: () => void;
+}
+
+const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDeleteUserDialogProps) => {
+  const [confirmText, setConfirmText] = useState("");
+  const [blockEmail, setBlockEmail] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [activePairings, setActivePairings] = useState(0);
+
+  useEffect(() => {
+    if (!open || !user) return;
+    setConfirmText("");
+    setBlockEmail(false);
+
+    supabase
+      .from("pairings")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "active")
+      .or(`mentor_id.eq.${user.user_id},mentee_id.eq.${user.user_id}`)
+      .then(({ count }) => setActivePairings(count || 0));
+  }, [open, user]);
+
+  const handleDelete = async () => {
+    if (!user || confirmText !== user.email) return;
+    setDeleting(true);
+
+    try {
+      // Send account deletion email before deleting
+      if (user.email) {
+        await supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "account-deleted",
+            recipientEmail: user.email,
+            idempotencyKey: `account-deleted-${user.user_id}`,
+            templateData: { name: user.full_name?.split(" ")[0] || "" },
+          },
+        }).catch(console.error);
+      }
+
+      // Block email if requested
+      if (blockEmail) {
+        await supabase.from("blocked_emails").insert({
+          email: user.email.toLowerCase(),
+          blocked_by: (await supabase.auth.getUser()).data.user?.id || "",
+          reason: "Blocked by admin on account deletion",
+        } as any);
+      }
+
+      const { error } = await supabase.rpc("delete_user_account", {
+        target_user_id: user.user_id,
+      });
+      if (error) throw error;
+
+      toast.success(`${user.full_name || "User"}'s account has been deleted.`);
+      onOpenChange(false);
+      onDeleted();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete account.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  if (!user) return null;
+
+  const isAdmin = user.roles.includes("admin");
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-body flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-5 w-5" /> Delete User Account
+          </DialogTitle>
+          <DialogDescription className="font-body">
+            Permanently delete <strong>{user.full_name || user.email}</strong>'s account.
+          </DialogDescription>
+        </DialogHeader>
+
+        {isAdmin ? (
+          <div className="font-body text-sm text-muted-foreground p-3 rounded-md bg-muted">
+            Admin accounts cannot be deleted from the admin panel to prevent accidental loss of admin access.
+          </div>
+        ) : (
+          <div className="space-y-3 font-body text-sm text-muted-foreground">
+            {activePairings > 0 && (
+              <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
+                <strong>Warning:</strong> This user has {activePairings} active pairing{activePairings > 1 ? "s" : ""}. Their partner(s) will lose access to the pairing.
+              </div>
+            )}
+
+            <p>The following data will be permanently removed:</p>
+            <ul className="list-disc pl-5 space-y-1 text-xs">
+              <li>Profile and account credentials</li>
+              <li>All messages sent and received</li>
+              <li>All pairings, goals, and session logs</li>
+              <li>Course progress</li>
+              <li>Role assignments</li>
+            </ul>
+
+            <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
+
+            <div className="flex items-center space-x-2 pt-2">
+              <Checkbox
+                id="block-email"
+                checked={blockEmail}
+                onCheckedChange={(checked) => setBlockEmail(checked === true)}
+              />
+              <Label htmlFor="block-email" className="font-body text-sm cursor-pointer">
+                Prevent this email from creating a new account
+              </Label>
+            </div>
+
+            <div className="pt-2">
+              <p className="font-body text-sm text-foreground mb-2">
+                Type <strong>{user.email}</strong> to confirm:
+              </p>
+              <Input
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder={user.email}
+                className="font-body"
+              />
+            </div>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="font-body">
+            Cancel
+          </Button>
+          {!isAdmin && (
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={confirmText !== user.email || deleting}
+              className="font-body"
+            >
+              {deleting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              Delete account
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default AdminDeleteUserDialog;

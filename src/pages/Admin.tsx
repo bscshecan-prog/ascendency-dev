@@ -8,8 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2 } from "lucide-react";
+import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -23,6 +24,8 @@ const Admin = () => {
   const [codeStats, setCodeStats] = useState({ total: 0, redeemed: 0, remaining: 0 });
   const [generatingCodes, setGeneratingCodes] = useState(false);
   const [codeCount, setCodeCount] = useState("10");
+  const [deleteUser, setDeleteUser] = useState<any>(null);
+  const [blockedEmails, setBlockedEmails] = useState<any[]>([]);
 
   const isAdmin = roles.includes("admin");
 
@@ -30,7 +33,13 @@ const Admin = () => {
     if (!user || !isAdmin) return;
     fetchAll();
     fetchCodes();
+    fetchBlockedEmails();
   }, [user, roles]);
+
+  const fetchBlockedEmails = async () => {
+    const { data } = await supabase.from("blocked_emails").select("*").order("created_at", { ascending: false });
+    setBlockedEmails(data || []);
+  };
 
   const fetchAll = async () => {
     // Pending mentor approvals
@@ -237,6 +246,9 @@ const Admin = () => {
             <TabsTrigger value="codes">
               <Ticket className="h-4 w-4 mr-1" /> Codes ({codeStats.total})
             </TabsTrigger>
+            <TabsTrigger value="blocked">
+              <Ban className="h-4 w-4 mr-1" /> Blocked ({blockedEmails.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
@@ -349,10 +361,18 @@ const Admin = () => {
                     <p className="font-body font-medium">{u.full_name || "No name"}</p>
                     <p className="font-body text-xs text-muted-foreground">{u.email}</p>
                   </div>
-                  <div className="flex gap-1">
+                  <div className="flex items-center gap-2">
                     {u.roles.map((r: string) => (
                       <Badge key={r} variant="secondary" className="font-body text-xs">{r}</Badge>
                     ))}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      onClick={() => setDeleteUser(u)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -463,7 +483,52 @@ const Admin = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="blocked" className="space-y-4 mt-4">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="font-body text-base flex items-center gap-2">
+                  <Ban className="h-4 w-4" /> Blocked Email Addresses
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {blockedEmails.map((b: any) => (
+                  <div key={b.id} className="flex items-center justify-between p-2 rounded-md bg-muted/30">
+                    <div>
+                      <p className="font-body text-sm font-medium">{b.email}</p>
+                      <p className="font-body text-xs text-muted-foreground">
+                        Blocked {new Date(b.created_at).toLocaleDateString()}
+                        {b.reason ? ` · ${b.reason}` : ""}
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="font-body text-xs"
+                      onClick={async () => {
+                        await supabase.from("blocked_emails").delete().eq("id", b.id);
+                        toast.success("Email unblocked.");
+                        fetchBlockedEmails();
+                      }}
+                    >
+                      Unblock
+                    </Button>
+                  </div>
+                ))}
+                {blockedEmails.length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-4">No blocked emails.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
+
+        <AdminDeleteUserDialog
+          open={!!deleteUser}
+          onOpenChange={(open) => { if (!open) setDeleteUser(null); }}
+          user={deleteUser}
+          onDeleted={() => { fetchAll(); fetchBlockedEmails(); }}
+        />
       </div>
     </AdminLayout>
   );
