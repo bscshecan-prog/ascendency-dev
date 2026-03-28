@@ -21,7 +21,8 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
 
-    try {
+      // Clear any admin session flag
+      sessionStorage.removeItem("admin_session");
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email,
