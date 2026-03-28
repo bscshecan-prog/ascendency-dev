@@ -289,6 +289,9 @@ const Admin = () => {
                 </span>
               )}
             </TabsTrigger>
+            <TabsTrigger value="messages">
+              <MessageSquare className="h-4 w-4 mr-1" /> Messages
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
