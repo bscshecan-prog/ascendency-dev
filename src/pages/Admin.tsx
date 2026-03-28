@@ -176,14 +176,14 @@ const Admin = () => {
     toast.success("Mentor rejected.");
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
 
-    // Send rejection email
+    // Send rejection email via server-side function
     if (mentor?.profile?.email) {
-      const { error: emailError } = await supabase.functions.invoke("send-transactional-email", {
+      const { error: emailError } = await supabase.functions.invoke("handle-admin-email", {
         body: {
-          templateName: "mentor-rejected",
+          action: "mentor-rejected",
           recipientEmail: mentor.profile.email,
-          idempotencyKey: `mentor-rejected-${userId}`,
-          templateData: { name: mentor.profile.full_name?.split(" ")[0] || "" },
+          mentorUserId: userId,
+          name: mentor.profile.full_name?.split(" ")[0] || "",
         },
       });
       if (emailError) {
