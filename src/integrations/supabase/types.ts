@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletions_log: {
+        Row: {
+          created_at: string
+          deleted_email: string
+          deleted_user_role: string
+          email_blocked: boolean
+          id: string
+          initiated_by: string
+          initiated_by_admin_id: string | null
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string
+          deleted_email: string
+          deleted_user_role: string
+          email_blocked?: boolean
+          id?: string
+          initiated_by?: string
+          initiated_by_admin_id?: string | null
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string
+          deleted_email?: string
+          deleted_user_role?: string
+          email_blocked?: boolean
+          id?: string
+          initiated_by?: string
+          initiated_by_admin_id?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       blocked_emails: {
         Row: {
           blocked_by: string
