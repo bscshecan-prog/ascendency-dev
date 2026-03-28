@@ -5,9 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Mail, RefreshCw, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
+const maskEmail = (email: string): string => {
+  if (!email) return "";
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  const visibleStart = local.slice(0, 2);
+  const visibleEnd = local.length > 3 ? local.slice(-1) : "";
+  const masked = visibleStart + "•••" + visibleEnd;
+  const [domainName, tld] = domain.split(".");
+  const maskedDomain = domainName.slice(0, 2) + "•••" + (tld ? "." + tld : "");
+  return masked + "@" + maskedDomain;
+};
+
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") || "";
+  const maskedEmail = maskEmail(email);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const navigate = useNavigate();
