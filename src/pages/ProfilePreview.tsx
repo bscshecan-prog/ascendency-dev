@@ -15,6 +15,7 @@ interface FormData {
   email: string;
   phone: string;
   linkedin_url: string;
+  portfolio_url: string;
   expertise: string[];
   interests: string[];
   avatar_url: string | null;
