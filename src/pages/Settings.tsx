@@ -377,6 +377,7 @@ const Settings = () => {
                   email,
                   phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
                   linkedin_url: linkedinUrl,
+                  portfolio_url: portfolioUrl,
                   expertise,
                   interests,
                   avatar_url: avatarUrl,
