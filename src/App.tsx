@@ -13,6 +13,8 @@ import Messages from "./pages/Messages.tsx";
 import Pairings from "./pages/Pairings.tsx";
 import Sessions from "./pages/Sessions.tsx";
 import Admin from "./pages/Admin.tsx";
+import AdminLogin from "./pages/AdminLogin.tsx";
+import AdminRouteGuard from "./components/admin/AdminRouteGuard.tsx";
 import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";

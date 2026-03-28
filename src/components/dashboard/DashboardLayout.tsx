@@ -26,9 +26,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
 
-  if (isAdmin) {
-    navItems.push({ label: "Admin", href: "/dashboard/admin", icon: Shield });
-  }
 
   const handleSignOut = async () => {
     await signOut();
