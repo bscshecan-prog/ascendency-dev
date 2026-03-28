@@ -19,13 +19,50 @@ interface ExploreUser {
   pathway_level: string | null;
   avatar_url: string | null;
   role: "mentor" | "mentee";
+  isMock?: boolean;
 }
+
+const MOCK_MENTORS: ExploreUser[] = [
+  {
+    user_id: "mock-1",
+    full_name: "Amara Okafor",
+    bio: "Senior product manager with 10+ years in fintech. Passionate about helping women break into leadership roles in tech.",
+    expertise: ["Product Management", "Fintech", "Leadership"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+  {
+    user_id: "mock-2",
+    full_name: "Priya Sharma",
+    bio: "Founder & CEO of a healthtech startup. Previously at McKinsey. I mentor on entrepreneurship, fundraising, and career pivots.",
+    expertise: ["Entrepreneurship", "Fundraising", "Strategy"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+  {
+    user_id: "mock-3",
+    full_name: "Fatima Al-Rashid",
+    bio: "Engineering director at a Fortune 500 company. I love coaching early-career engineers on technical growth and navigating corporate culture.",
+    expertise: ["Software Engineering", "Career Growth", "Engineering Management"],
+    interests: null,
+    pathway_level: null,
+    avatar_url: null,
+    role: "mentor",
+    isMock: true,
+  },
+];
 
 const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof useNavigate> }) => (
   <Card
     className="shadow-card hover:shadow-elevated transition-shadow border-l-4 cursor-pointer"
     style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}
-    onClick={() => navigate(`/dashboard/profile/${u.user_id}`)}
+    onClick={() => !u.isMock && navigate(`/dashboard/profile/${u.user_id}`)}
   >
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
@@ -59,7 +96,8 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
         </div>
       ) : null}
 
-      <p className="font-body text-xs text-primary mt-3">View Profile →</p>
+      {!u.isMock && <p className="font-body text-xs text-primary mt-3">View Profile →</p>}
+      {u.isMock && <p className="font-body text-xs text-muted-foreground mt-3 italic">Sample profile</p>}
     </CardContent>
   </Card>
 );
@@ -104,7 +142,7 @@ const Explore = () => {
       // Exclude current user from results
       results = results.filter((u) => u.user_id !== user.id);
 
-      setUsers(results);
+      setUsers([...MOCK_MENTORS, ...results]);
       setFetching(false);
     };
 
