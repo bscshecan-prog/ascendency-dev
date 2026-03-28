@@ -8,10 +8,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban, ClipboardList } from "lucide-react";
+import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban, ClipboardList, MessageSquare } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
+import AdminMessaging from "@/components/admin/AdminMessaging";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -287,6 +288,9 @@ const Admin = () => {
                   {recentSelfDeletions}
                 </span>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="messages">
+              <MessageSquare className="h-4 w-4 mr-1" /> Messages
             </TabsTrigger>
           </TabsList>
 
@@ -617,6 +621,10 @@ const Admin = () => {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="messages" className="mt-4">
+            <AdminMessaging allUsers={allUsers} />
           </TabsContent>
         </Tabs>
 
