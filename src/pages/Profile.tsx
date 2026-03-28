@@ -48,6 +48,7 @@ const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
+  const [sessionBookingOpen, setSessionBookingOpen] = useState(false);
   const [hasActivePairing, setHasActivePairing] = useState(false);
   const [lockedPromptOpen, setLockedPromptOpen] = useState(false);
   const [lockedFeature, setLockedFeature] = useState("");
