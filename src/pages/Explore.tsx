@@ -157,6 +157,9 @@ const Explore = () => {
               <TabsTrigger value="mentor" className="font-body">
                 <GraduationCap className="h-4 w-4 mr-1.5" /> Mentors ({mentorCount})
               </TabsTrigger>
+              <TabsTrigger value="mentee" className="font-body">
+                <Users className="h-4 w-4 mr-1.5" /> Mentees ({menteeCount})
+              </TabsTrigger>
             </TabsList>
           </Tabs>
 
