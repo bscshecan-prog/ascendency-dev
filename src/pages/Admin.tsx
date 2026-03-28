@@ -33,7 +33,13 @@ const Admin = () => {
     if (!user || !isAdmin) return;
     fetchAll();
     fetchCodes();
+    fetchBlockedEmails();
   }, [user, roles]);
+
+  const fetchBlockedEmails = async () => {
+    const { data } = await supabase.from("blocked_emails").select("*").order("created_at", { ascending: false });
+    setBlockedEmails(data || []);
+  };
 
   const fetchAll = async () => {
     // Pending mentor approvals
