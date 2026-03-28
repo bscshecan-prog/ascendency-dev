@@ -153,6 +153,56 @@ const Subscribe = () => {
           )}
         </div>
 
+        {/* Access Code Status */}
+        {isActivated && !isCodeExpired && (
+          <Card className="shadow-card border-primary/30 bg-primary/5">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-accent">Access Code Active</h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    You used your one-time access code <span className="font-mono font-semibold text-foreground">{codeUsed}</span> on{" "}
+                    {new Date(activatedAt!).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+                    This grants you full platform access for <strong>6 months</strong>.
+                  </p>
+                  <div className="flex items-center gap-2 mt-3">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-body text-sm text-muted-foreground">
+                      Expires {codeExpiry!.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · <strong className="text-foreground">{daysRemaining} days remaining</strong>
+                    </span>
+                  </div>
+                  <p className="font-body text-xs text-muted-foreground mt-2">
+                    If you cancel before your code expires, you'll need to subscribe to a paid plan to regain access.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {isActivated && isCodeExpired && (
+          <Card className="shadow-card border-destructive/30 bg-destructive/5">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-destructive">Access Code Expired</h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    Your one-time access code <span className="font-mono font-semibold text-foreground">{codeUsed}</span> expired on{" "}
+                    {codeExpiry!.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+                    Please subscribe to a paid plan below to continue accessing mentorship features.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid gap-4">
           {plans.map((plan) => {
             const isActive = currentLevel === plan.level;
