@@ -71,7 +71,7 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
         </div>
       ) : null}
 
-      <p className="font-body text-xs text-primary mt-3">{u.isMock ? "Sample profile" : "View Profile →"}</p>
+      <p className="font-body text-xs text-primary mt-3">View Profile →</p>
     </CardContent>
   </Card>
 );
