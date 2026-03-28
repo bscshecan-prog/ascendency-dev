@@ -159,6 +159,7 @@ const SOFT_SKILLS = [
 
 const Settings = () => {
   const { user, profile, roles, loading, refreshProfile } = useAuth();
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [fullName, setFullName] = useState("");
