@@ -58,7 +58,7 @@ const Auth = () => {
           }).catch(console.error);
         }
 
-        toast.success("Account created! Check your email to confirm.");
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
