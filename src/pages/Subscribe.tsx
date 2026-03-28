@@ -312,8 +312,15 @@ const Subscribe = () => {
               <AlertTriangle className="h-5 w-5 text-destructive" />
               Cancel your subscription?
             </AlertDialogTitle>
-            <AlertDialogDescription className="font-body">
-              You're about to cancel the <strong>{currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}</strong> pathway. You'll lose access to mentor sessions, courses, and community features at the end of your current billing period.
+            <AlertDialogDescription className="font-body space-y-2">
+              <p>
+                You're about to cancel the <strong>{currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1)}</strong> pathway. You'll lose access to mentor sessions, courses, and community features at the end of your current billing period.
+              </p>
+              {isActivated && !isCodeExpired && (
+                <p className="text-destructive font-semibold">
+                  ⚠️ Your access code still has {daysRemaining} days remaining. If you cancel now, your code cannot be reused and you'll need to subscribe to a paid plan to regain access.
+                </p>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
