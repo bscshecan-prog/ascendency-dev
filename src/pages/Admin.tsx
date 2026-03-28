@@ -148,14 +148,14 @@ const Admin = () => {
     toast.success("Mentor approved!");
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
 
-    // Send approval email
+    // Send approval email via server-side function
     if (mentor?.profile?.email) {
-      const { error: emailError } = await supabase.functions.invoke("send-transactional-email", {
+      const { error: emailError } = await supabase.functions.invoke("handle-admin-email", {
         body: {
-          templateName: "mentor-approved",
+          action: "mentor-approved",
           recipientEmail: mentor.profile.email,
-          idempotencyKey: `mentor-approved-${userId}`,
-          templateData: { name: mentor.profile.full_name?.split(" ")[0] || "" },
+          mentorUserId: userId,
+          name: mentor.profile.full_name?.split(" ")[0] || "",
         },
       });
       if (emailError) {
