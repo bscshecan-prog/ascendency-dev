@@ -13,7 +13,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
-  const isAdmin = roles.includes("admin");
 
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
