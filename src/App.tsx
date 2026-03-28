@@ -20,6 +20,7 @@ import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";
 import Courses from "./pages/Courses.tsx";
 import ProfilePreview from "./pages/ProfilePreview.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 
 const queryClient = new QueryClient();
 
