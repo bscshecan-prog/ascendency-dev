@@ -183,7 +183,8 @@ const Settings = () => {
   const isMentee = roles.includes("mentee");
   const { isActivated, codeUsed, activatedAt, loading: activationLoading } = useActivation();
   const [showCodeModal, setShowCodeModal] = useState(false);
-
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [activePairings, setActivePairings] = useState(0);
   useEffect(() => {
     if (profile) {
       setFullName(profile.full_name || "");
