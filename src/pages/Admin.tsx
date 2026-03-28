@@ -622,6 +622,10 @@ const Admin = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="messages" className="mt-4">
+            <AdminMessaging allUsers={allUsers} />
+          </TabsContent>
         </Tabs>
 
         <AdminDeleteUserDialog
