@@ -139,20 +139,29 @@ const Admin = () => {
 
   const approveMentor = async (userId: string) => {
     const mentor = pendingMentors.find((m) => m.user_id === userId);
-    await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
+    const { error: updateError } = await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
+    if (updateError) {
+      toast.error("Failed to approve mentor. Please try again.");
+      console.error("Mentor approval update failed:", updateError);
+      return;
+    }
     toast.success("Mentor approved!");
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
 
     // Send approval email
     if (mentor?.profile?.email) {
-      supabase.functions.invoke("send-transactional-email", {
+      const { error: emailError } = await supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "mentor-approved",
           recipientEmail: mentor.profile.email,
           idempotencyKey: `mentor-approved-${userId}`,
           templateData: { name: mentor.profile.full_name?.split(" ")[0] || "" },
         },
-      }).catch(console.error);
+      });
+      if (emailError) {
+        toast.error("Mentor approved but approval email failed to send. You may need to resend it manually.");
+        console.error("Approval email failed:", emailError);
+      }
     }
   };
 
