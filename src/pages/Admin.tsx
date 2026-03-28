@@ -36,10 +36,7 @@ const Admin = () => {
 
   useEffect(() => {
     if (!user || !isAdmin) return;
-    fetchAll();
-    fetchCodes();
-    fetchBlockedEmails();
-    fetchDeletionLog();
+    Promise.all([fetchAll(), fetchCodes(), fetchBlockedEmails(), fetchDeletionLog()]);
   }, [user, roles]);
 
   const fetchBlockedEmails = async () => {
