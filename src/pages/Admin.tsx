@@ -27,6 +27,10 @@ const Admin = () => {
   const [codeCount, setCodeCount] = useState("10");
   const [deleteUser, setDeleteUser] = useState<any>(null);
   const [blockedEmails, setBlockedEmails] = useState<any[]>([]);
+  const [deletionLog, setDeletionLog] = useState<any[]>([]);
+  const [deletionFilter, setDeletionFilter] = useState("all");
+  const [deletionTypeFilter, setDeletionTypeFilter] = useState("all");
+  const [recentSelfDeletions, setRecentSelfDeletions] = useState(0);
 
   const isAdmin = roles.includes("admin");
 
