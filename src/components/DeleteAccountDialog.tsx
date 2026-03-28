@@ -18,13 +18,38 @@ const DeleteAccountDialog = ({ open, onOpenChange, activePairings = 0 }: DeleteA
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, profile, roles, signOut } = useAuth();
 
   const handleDelete = async () => {
     if (confirmText !== "delete" || !user) return;
     setDeleting(true);
 
     try {
+      const userEmail = profile?.email || user.email || "";
+      const userRole = roles.includes("mentor") ? "mentor" : "mentee";
+
+      // Log the deletion before wiping data
+      await supabase.from("account_deletions_log").insert({
+        deleted_email: userEmail,
+        deleted_user_role: userRole,
+        initiated_by: "self",
+        email_blocked: false,
+      } as any);
+
+      // Notify admin via email
+      supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "admin-deletion-notice",
+          recipientEmail: "mentorship@becauseshecan.tech",
+          idempotencyKey: `admin-deletion-notice-${user.id}`,
+          templateData: {
+            deletedEmail: userEmail,
+            deletedRole: userRole,
+            deletedAt: new Date().toISOString(),
+          },
+        },
+      }).catch(console.error);
+
       const { error } = await supabase.rpc("delete_user_account", {
         target_user_id: user.id,
       });

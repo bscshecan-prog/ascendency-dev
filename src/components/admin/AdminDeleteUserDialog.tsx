@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -18,6 +19,7 @@ interface AdminDeleteUserDialogProps {
 const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDeleteUserDialogProps) => {
   const [confirmText, setConfirmText] = useState("");
   const [blockEmail, setBlockEmail] = useState(false);
+  const [reason, setReason] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [activePairings, setActivePairings] = useState(0);
 
@@ -25,6 +27,7 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
     if (!open || !user) return;
     setConfirmText("");
     setBlockEmail(false);
+    setReason("");
 
     supabase
       .from("pairings")
@@ -39,6 +42,9 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
     setDeleting(true);
 
     try {
+      const adminUser = (await supabase.auth.getUser()).data.user;
+      const userRole = user.roles.includes("mentor") ? "mentor" : "mentee";
+
       // Send account deletion email before deleting
       if (user.email) {
         await supabase.functions.invoke("send-transactional-email", {
@@ -55,10 +61,20 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
       if (blockEmail) {
         await supabase.from("blocked_emails").insert({
           email: user.email.toLowerCase(),
-          blocked_by: (await supabase.auth.getUser()).data.user?.id || "",
-          reason: "Blocked by admin on account deletion",
+          blocked_by: adminUser?.id || "",
+          reason: reason.trim() || "Blocked by admin on account deletion",
         } as any);
       }
+
+      // Log the deletion
+      await supabase.from("account_deletions_log").insert({
+        deleted_email: user.email,
+        deleted_user_role: userRole,
+        initiated_by: "admin",
+        initiated_by_admin_id: adminUser?.id || null,
+        reason: reason.trim() || null,
+        email_blocked: blockEmail,
+      } as any);
 
       const { error } = await supabase.rpc("delete_user_account", {
         target_user_id: user.user_id,
@@ -114,7 +130,18 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
 
             <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
 
-            <div className="flex items-center space-x-2 pt-2">
+            <div>
+              <Label className="font-body text-sm">Reason for deletion (optional)</Label>
+              <Textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Formal data deletion request..."
+                className="font-body mt-1.5 min-h-[60px]"
+                maxLength={500}
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
               <Checkbox
                 id="block-email"
                 checked={blockEmail}

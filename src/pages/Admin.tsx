@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban } from "lucide-react";
+import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban, ClipboardList } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 
@@ -26,6 +27,10 @@ const Admin = () => {
   const [codeCount, setCodeCount] = useState("10");
   const [deleteUser, setDeleteUser] = useState<any>(null);
   const [blockedEmails, setBlockedEmails] = useState<any[]>([]);
+  const [deletionLog, setDeletionLog] = useState<any[]>([]);
+  const [deletionFilter, setDeletionFilter] = useState("all");
+  const [deletionTypeFilter, setDeletionTypeFilter] = useState("all");
+  const [recentSelfDeletions, setRecentSelfDeletions] = useState(0);
 
   const isAdmin = roles.includes("admin");
 
@@ -34,11 +39,21 @@ const Admin = () => {
     fetchAll();
     fetchCodes();
     fetchBlockedEmails();
+    fetchDeletionLog();
   }, [user, roles]);
 
   const fetchBlockedEmails = async () => {
     const { data } = await supabase.from("blocked_emails").select("*").order("created_at", { ascending: false });
     setBlockedEmails(data || []);
+  };
+
+  const fetchDeletionLog = async () => {
+    const { data } = await supabase.from("account_deletions_log").select("*").order("created_at", { ascending: false });
+    const logs = (data || []) as any[];
+    setDeletionLog(logs);
+    // Count self-deletions in the last 24 hours for notification badge
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    setRecentSelfDeletions(logs.filter((l: any) => l.initiated_by === "self" && l.created_at > oneDayAgo).length);
   };
 
   const fetchAll = async () => {
@@ -248,6 +263,14 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="blocked">
               <Ban className="h-4 w-4 mr-1" /> Blocked ({blockedEmails.length})
+            </TabsTrigger>
+            <TabsTrigger value="deletions" className="relative">
+              <ClipboardList className="h-4 w-4 mr-1" /> Deletions
+              {recentSelfDeletions > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center px-1">
+                  {recentSelfDeletions}
+                </span>
+              )}
             </TabsTrigger>
           </TabsList>
 
@@ -521,13 +544,71 @@ const Admin = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="deletions" className="space-y-4 mt-4">
+            <div className="flex gap-2 flex-wrap">
+              <Select value={deletionFilter} onValueChange={setDeletionFilter}>
+                <SelectTrigger className="font-body w-[140px]">
+                  <SelectValue placeholder="Filter by role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All roles</SelectItem>
+                  <SelectItem value="mentor">Mentors</SelectItem>
+                  <SelectItem value="mentee">Mentees</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={deletionTypeFilter} onValueChange={setDeletionTypeFilter}>
+                <SelectTrigger className="font-body w-[160px]">
+                  <SelectValue placeholder="Filter by type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All types</SelectItem>
+                  <SelectItem value="self">Self-deleted</SelectItem>
+                  <SelectItem value="admin">Admin-deleted</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Card className="shadow-card">
+              <CardContent className="space-y-2 p-4">
+                {deletionLog
+                  .filter((l: any) => deletionFilter === "all" || l.deleted_user_role === deletionFilter)
+                  .filter((l: any) => deletionTypeFilter === "all" || l.initiated_by === deletionTypeFilter)
+                  .map((l: any) => (
+                    <div key={l.id} className="flex items-start justify-between p-3 rounded-md bg-muted/30 gap-4">
+                      <div className="min-w-0">
+                        <p className="font-body text-sm font-medium truncate">{l.deleted_email}</p>
+                        <div className="flex flex-wrap gap-1.5 mt-1">
+                          <Badge variant="secondary" className="font-body text-xs">{l.deleted_user_role}</Badge>
+                          <Badge variant={l.initiated_by === "self" ? "outline" : "default"} className="font-body text-xs">
+                            {l.initiated_by === "self" ? "Self-deleted" : "Admin-deleted"}
+                          </Badge>
+                          {l.email_blocked && (
+                            <Badge variant="destructive" className="font-body text-xs">Blocked</Badge>
+                          )}
+                        </div>
+                        {l.reason && (
+                          <p className="font-body text-xs text-muted-foreground mt-1">Reason: {l.reason}</p>
+                        )}
+                      </div>
+                      <p className="font-body text-xs text-muted-foreground shrink-0">
+                        {new Date(l.created_at).toLocaleDateString()} {new Date(l.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </p>
+                    </div>
+                  ))}
+                {deletionLog.length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-8">No account deletions recorded.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
 
         <AdminDeleteUserDialog
           open={!!deleteUser}
           onOpenChange={(open) => { if (!open) setDeleteUser(null); }}
           user={deleteUser}
-          onDeleted={() => { fetchAll(); fetchBlockedEmails(); }}
+          onDeleted={() => { fetchAll(); fetchBlockedEmails(); fetchDeletionLog(); }}
         />
       </div>
     </AdminLayout>
