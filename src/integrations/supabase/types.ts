@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocked_emails: {
+        Row: {
+          blocked_by: string
+          created_at: string
+          email: string
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          blocked_by: string
+          created_at?: string
+          email: string
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          blocked_by?: string
+          created_at?: string
+          email?: string
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
       course_progress: {
         Row: {
           completed_modules: string[]
@@ -452,6 +476,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      delete_user_account: {
+        Args: { target_user_id: string }
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -463,6 +491,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_email_blocked: { Args: { check_email: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
