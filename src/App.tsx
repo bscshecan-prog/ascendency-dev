@@ -13,6 +13,8 @@ import Messages from "./pages/Messages.tsx";
 import Pairings from "./pages/Pairings.tsx";
 import Sessions from "./pages/Sessions.tsx";
 import Admin from "./pages/Admin.tsx";
+import AdminLogin from "./pages/AdminLogin.tsx";
+import AdminRouteGuard from "./components/admin/AdminRouteGuard.tsx";
 import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";
@@ -37,7 +39,8 @@ const App = () => (
             <Route path="/dashboard/messages" element={<Messages />} />
             <Route path="/dashboard/pairings" element={<Pairings />} />
             <Route path="/dashboard/sessions" element={<Sessions />} />
-            <Route path="/dashboard/admin" element={<Admin />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/dashboard" element={<AdminRouteGuard><Admin /></AdminRouteGuard>} />
             <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
             <Route path="/dashboard/courses" element={<Courses />} />

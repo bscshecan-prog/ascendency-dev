@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
+
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -190,8 +190,6 @@ const Admin = () => {
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
-  if (!user) return <Navigate to="/mentee-auth" replace />;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   return (
     <DashboardLayout>

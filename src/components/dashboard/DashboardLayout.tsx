@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, Shield, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
 import { useState } from "react";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
@@ -13,7 +13,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
-  const isAdmin = roles.includes("admin");
 
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -26,9 +25,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
 
-  if (isAdmin) {
-    navItems.push({ label: "Admin", href: "/dashboard/admin", icon: Shield });
-  }
 
   const handleSignOut = async () => {
     await signOut();
