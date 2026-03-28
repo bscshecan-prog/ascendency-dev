@@ -21,6 +21,7 @@ import Profile from "./pages/Profile.tsx";
 import Courses from "./pages/Courses.tsx";
 import ProfilePreview from "./pages/ProfilePreview.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
+import VerifyEmail from "./pages/VerifyEmail.tsx";
 
 const queryClient = new QueryClient();
 
