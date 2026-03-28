@@ -46,17 +46,7 @@ const Auth = () => {
         });
         if (error) throw error;
 
-        // Send welcome email for mentors
-        if (role === "mentor" && signUpData.user) {
-          supabase.functions.invoke("send-transactional-email", {
-            body: {
-              templateName: "mentor-welcome",
-              recipientEmail: email,
-              idempotencyKey: `mentor-welcome-${signUpData.user.id}`,
-              templateData: { name: fullName },
-            },
-          }).catch(console.error);
-        }
+        // Mentor welcome is now combined into the auth verification email
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {

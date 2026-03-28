@@ -54,6 +54,8 @@ const SAMPLE_DATA: Record<string, object> = {
     siteUrl: SAMPLE_PROJECT_URL,
     recipient: SAMPLE_EMAIL,
     confirmationUrl: SAMPLE_PROJECT_URL,
+    firstName: 'Sarah',
+    role: 'mentor',
   },
   magiclink: {
     siteName: SITE_NAME,
