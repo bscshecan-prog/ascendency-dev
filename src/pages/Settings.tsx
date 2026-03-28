@@ -299,11 +299,21 @@ const Settings = () => {
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
-          <p className="font-body text-muted-foreground mt-1">
-            Manage your profile details. Your name, bio, and skills are visible to other community members.
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-display text-2xl font-bold">Profile Settings</h1>
+            <p className="font-body text-muted-foreground mt-1">
+              Manage your profile details. Your name, bio, and skills are visible to other community members.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="font-body shrink-0"
+            onClick={() => navigate("/dashboard/profile/preview")}
+          >
+            <Eye className="h-4 w-4 mr-1.5" /> Preview my profile
+          </Button>
         </div>
 
         {/* Avatar */}
