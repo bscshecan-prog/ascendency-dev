@@ -206,6 +206,17 @@ const Settings = () => {
     }
   }, [profile]);
 
+  useEffect(() => {
+    if (user) {
+      supabase
+        .from("pairings")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "active")
+        .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`)
+        .then(({ count }) => setActivePairings(count || 0));
+    }
+  }, [user]);
+
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
 
