@@ -36,17 +36,13 @@ const DeleteAccountDialog = ({ open, onOpenChange, activePairings = 0 }: DeleteA
         email_blocked: false,
       } as any);
 
-      // Notify admin via email
-      supabase.functions.invoke("send-transactional-email", {
+      // Notify admin via server-side email function
+      supabase.functions.invoke("handle-admin-email", {
         body: {
-          templateName: "admin-deletion-notice",
-          recipientEmail: "mentorship@becauseshecan.tech",
-          idempotencyKey: `admin-deletion-notice-${user.id}`,
-          templateData: {
-            deletedEmail: userEmail,
-            deletedRole: userRole,
-            deletedAt: new Date().toISOString(),
-          },
+          action: "admin-deletion-notice-self",
+          userId: user.id,
+          deletedEmail: userEmail,
+          deletedRole: userRole,
         },
       }).catch(console.error);
 
