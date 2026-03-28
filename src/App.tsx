@@ -50,6 +50,7 @@ const App = () => (
             <Route path="/dashboard/profile/preview" element={<ProfilePreview />} />
             <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
