@@ -4,18 +4,16 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState, useEffect } from "react";
 import { Search, GraduationCap, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
-interface MockUser {
+interface ExploreUser {
   user_id: string;
   full_name: string;
   bio: string | null;
-  email: string | null;
-  phone: string | null;
-  linkedin_url: string | null;
   expertise: string[] | null;
   interests: string[] | null;
   pathway_level: string | null;
@@ -23,18 +21,7 @@ interface MockUser {
   role: "mentor" | "mentee";
 }
 
-const mockUsers: MockUser[] = [
-  { user_id: "1", full_name: "Dr. Sarah Chen", bio: "15+ years in leadership development and executive coaching. Passionate about helping emerging leaders find their voice.", email: "sarah@example.com", phone: null, linkedin_url: "https://linkedin.com", expertise: ["Leadership", "Executive Coaching", "Strategy"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor" },
-  { user_id: "2", full_name: "Marcus Johnson", bio: "Serial entrepreneur with exits in fintech and edtech. Love mentoring the next generation of founders.", email: "marcus@example.com", phone: "+1234567890", linkedin_url: "https://linkedin.com", expertise: ["Entrepreneurship", "Fintech", "Fundraising"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor" },
-  { user_id: "3", full_name: "Priya Patel", bio: "Product leader at a Fortune 500 company. Specializing in AI/ML product strategy.", email: null, phone: null, linkedin_url: "https://linkedin.com", expertise: ["Product Management", "AI/ML", "Data Strategy"], interests: null, pathway_level: "Intermediate", avatar_url: null, role: "mentor" },
-  { user_id: "4", full_name: "James Okonkwo", bio: "Recent graduate eager to break into the tech industry. Looking for guidance on career paths.", email: "james@example.com", phone: null, linkedin_url: null, expertise: null, interests: ["Software Engineering", "Career Growth", "Networking"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
-  { user_id: "5", full_name: "Aisha Rahman", bio: "Mid-career professional transitioning from finance to product management.", email: "aisha@example.com", phone: null, linkedin_url: "https://linkedin.com", expertise: null, interests: ["Product Management", "Career Transition", "Finance"], pathway_level: "Intermediate", avatar_url: null, role: "mentee" },
-  { user_id: "6", full_name: "Carlos Rivera", bio: "Aspiring entrepreneur working on a social impact startup. Seeking mentorship in fundraising.", email: null, phone: "+1987654321", linkedin_url: null, expertise: null, interests: ["Social Impact", "Fundraising", "Startups"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
-  { user_id: "7", full_name: "Elena Volkov", bio: "Data scientist with 8 years of experience. Happy to guide aspiring analysts and ML engineers.", email: "elena@example.com", phone: null, linkedin_url: "https://linkedin.com", expertise: ["Data Science", "Machine Learning", "Python"], interests: null, pathway_level: "Advanced", avatar_url: null, role: "mentor" },
-  { user_id: "8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", email: "david@example.com", phone: null, linkedin_url: null, expertise: null, interests: ["Web Development", "Internships", "Open Source"], pathway_level: "Beginner", avatar_url: null, role: "mentee" },
-];
-
-const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof useNavigate> }) => (
+const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof useNavigate> }) => (
   <Card
     className="shadow-card hover:shadow-elevated transition-shadow border-l-4 cursor-pointer"
     style={{ borderLeftColor: u.role === "mentor" ? "hsl(var(--primary))" : "hsl(var(--secondary))" }}
@@ -43,7 +30,11 @@ const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof us
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
         <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
-          {u.full_name?.[0]?.toUpperCase() || "?"}
+          {u.avatar_url ? (
+            <img src={u.avatar_url} alt={u.full_name} className="w-12 h-12 rounded-full object-cover" />
+          ) : (
+            u.full_name?.[0]?.toUpperCase() || "?"
+          )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
@@ -74,25 +65,67 @@ const UserCard = ({ u, navigate }: { u: MockUser; navigate: ReturnType<typeof us
 );
 
 const Explore = () => {
-  const { user, profile, roles, loading } = useAuth();
+  const { user, loading } = useAuth();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
+  const [users, setUsers] = useState<ExploreUser[]>([]);
+  const [fetching, setFetching] = useState(true);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchUsers = async () => {
+      setFetching(true);
+
+      // Fetch only approved mentors by joining mentor_details (RLS already enforces approved-only for non-owners/non-admins)
+      const { data: mentorRows } = await supabase
+        .from("mentor_details")
+        .select("user_id")
+        .eq("approval_status", "approved");
+
+      const approvedMentorIds = (mentorRows || []).map((r) => r.user_id);
+
+      // Fetch profiles for approved mentors
+      let results: ExploreUser[] = [];
+
+      if (approvedMentorIds.length > 0) {
+        const { data: mentorProfiles } = await supabase
+          .from("profiles")
+          .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url")
+          .in("user_id", approvedMentorIds);
+
+        results = (mentorProfiles || []).map((p) => ({
+          ...p,
+          role: "mentor" as const,
+        }));
+      }
+
+      // Exclude current user from results
+      results = results.filter((u) => u.user_id !== user.id);
+
+      setUsers(results);
+      setFetching(false);
+    };
+
+    fetchUsers();
+  }, [user]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
 
-  const filtered = mockUsers.filter((u) => {
+  const filtered = users.filter((u) => {
+    const q = search.toLowerCase();
     const matchesSearch =
-      u.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      u.expertise?.some((e) => e.toLowerCase().includes(search.toLowerCase())) ||
-      u.interests?.some((i) => i.toLowerCase().includes(search.toLowerCase()));
+      !q ||
+      u.full_name.toLowerCase().includes(q) ||
+      u.expertise?.some((e) => e.toLowerCase().includes(q)) ||
+      u.interests?.some((i) => i.toLowerCase().includes(q));
     const matchesTab = tab === "all" || u.role === tab;
     return matchesSearch && matchesTab;
   });
 
-  const mentorCount = mockUsers.filter((u) => u.role === "mentor").length;
-  const menteeCount = mockUsers.filter((u) => u.role === "mentor" ? false : true).length;
+  const mentorCount = users.filter((u) => u.role === "mentor").length;
 
   return (
     <DashboardLayout>
@@ -100,19 +133,16 @@ const Explore = () => {
         <div>
           <h1 className="font-display text-2xl font-bold">Explore the Community</h1>
           <p className="font-body text-muted-foreground mt-1">
-            Browse mentors and mentees in the Ascendency community.
+            Browse approved mentors in the Ascendency community.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
-              <TabsTrigger value="all" className="font-body">All ({mockUsers.length})</TabsTrigger>
+              <TabsTrigger value="all" className="font-body">All ({users.length})</TabsTrigger>
               <TabsTrigger value="mentor" className="font-body">
                 <GraduationCap className="h-4 w-4 mr-1.5" /> Mentors ({mentorCount})
-              </TabsTrigger>
-              <TabsTrigger value="mentee" className="font-body">
-                <Users className="h-4 w-4 mr-1.5" /> Mentees ({menteeCount})
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -128,17 +158,22 @@ const Explore = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((u) => (
-            <UserCard key={u.user_id} u={u} navigate={navigate} />
-          ))}
-          {filtered.length === 0 && (
-            <div className="col-span-full text-center py-12">
-              <p className="font-body text-muted-foreground">No users found.</p>
-            </div>
-          )}
-        </div>
-
+        {fetching ? (
+          <div className="text-center py-12">
+            <p className="font-body text-muted-foreground">Loading profiles...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filtered.map((u) => (
+              <UserCard key={u.user_id} u={u} navigate={navigate} />
+            ))}
+            {filtered.length === 0 && (
+              <div className="col-span-full text-center py-12">
+                <p className="font-body text-muted-foreground">No mentors found.</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
