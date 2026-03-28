@@ -41,6 +41,8 @@ const AdminLogin = () => {
         return;
       }
 
+      // Mark this as an admin session
+      sessionStorage.setItem("admin_session", "true");
       navigate("/admin/dashboard", { replace: true });
     } catch {
       setError("Invalid credentials.");

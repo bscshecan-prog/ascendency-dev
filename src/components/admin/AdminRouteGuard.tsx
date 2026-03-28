@@ -7,8 +7,15 @@ const AdminRouteGuard = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const check = async () => {
+      // Must have been logged in via /admin/login
+      if (sessionStorage.getItem("admin_session") !== "true") {
+        setStatus("unauthorized");
+        return;
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
+        sessionStorage.removeItem("admin_session");
         setStatus("unauthorized");
         return;
       }
