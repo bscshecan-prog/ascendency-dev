@@ -114,15 +114,41 @@ const Admin = () => {
   };
 
   const approveMentor = async (userId: string) => {
+    const mentor = pendingMentors.find((m) => m.user_id === userId);
     await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
     toast.success("Mentor approved!");
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
+
+    // Send approval email
+    if (mentor?.profile?.email) {
+      supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "mentor-approved",
+          recipientEmail: mentor.profile.email,
+          idempotencyKey: `mentor-approved-${userId}`,
+          templateData: { name: mentor.profile.full_name?.split(" ")[0] || "" },
+        },
+      }).catch(console.error);
+    }
   };
 
   const rejectMentor = async (userId: string) => {
+    const mentor = pendingMentors.find((m) => m.user_id === userId);
     await supabase.from("mentor_details").update({ approval_status: "rejected" }).eq("user_id", userId);
     toast.success("Mentor rejected.");
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
+
+    // Send rejection email
+    if (mentor?.profile?.email) {
+      supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "mentor-rejected",
+          recipientEmail: mentor.profile.email,
+          idempotencyKey: `mentor-rejected-${userId}`,
+          templateData: { name: mentor.profile.full_name?.split(" ")[0] || "" },
+        },
+      }).catch(console.error);
+    }
   };
 
   const approvePairing = async (pairingId: string) => {

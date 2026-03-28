@@ -26,7 +26,7 @@ const Auth = () => {
 
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -35,6 +35,19 @@ const Auth = () => {
           },
         });
         if (error) throw error;
+
+        // Send welcome email for mentors
+        if (role === "mentor" && signUpData.user) {
+          supabase.functions.invoke("send-transactional-email", {
+            body: {
+              templateName: "mentor-welcome",
+              recipientEmail: email,
+              idempotencyKey: `mentor-welcome-${signUpData.user.id}`,
+              templateData: { name: fullName },
+            },
+          }).catch(console.error);
+        }
+
         toast.success("Account created! Check your email to confirm.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });

@@ -20,6 +20,7 @@ import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";
 import Courses from "./pages/Courses.tsx";
 import ProfilePreview from "./pages/ProfilePreview.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/dashboard/courses" element={<Courses />} />
             <Route path="/dashboard/profile/preview" element={<ProfilePreview />} />
             <Route path="/dashboard/profile/:userId" element={<Profile />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
