@@ -715,6 +715,30 @@ const Settings = () => {
           </Button>
         </div>
 
+        {/* Delete Account */}
+        <Card className="border-destructive/30">
+          <CardHeader>
+            <CardTitle className="font-body text-lg text-destructive flex items-center gap-2">
+              <Trash2 className="h-5 w-5" /> Delete Account
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="font-body text-sm text-muted-foreground">
+              Permanently delete your account and all associated data. This action cannot be undone.
+            </p>
+            <Button
+              variant="destructive"
+              size="sm"
+              className="font-body"
+              onClick={() => setShowDeleteDialog(true)}
+            >
+              Delete my account
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div className="pb-8" />
+
         <DiscountCodeModal
           open={showCodeModal}
           onOpenChange={setShowCodeModal}
