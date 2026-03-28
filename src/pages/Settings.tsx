@@ -495,10 +495,11 @@ const Settings = () => {
               <Input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: "" })); }}
                 placeholder="your@email.com"
-                className="font-body mt-1.5"
+                className={`font-body mt-1.5 ${errors.email ? "border-destructive" : ""}`}
               />
+              {errors.email && <p className="font-body text-xs text-destructive mt-1">{errors.email}</p>}
             </div>
             <div>
               <Label className="font-body">Phone</Label>
