@@ -544,13 +544,71 @@ const Admin = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="deletions" className="space-y-4 mt-4">
+            <div className="flex gap-2 flex-wrap">
+              <Select value={deletionFilter} onValueChange={setDeletionFilter}>
+                <SelectTrigger className="font-body w-[140px]">
+                  <SelectValue placeholder="Filter by role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All roles</SelectItem>
+                  <SelectItem value="mentor">Mentors</SelectItem>
+                  <SelectItem value="mentee">Mentees</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={deletionTypeFilter} onValueChange={setDeletionTypeFilter}>
+                <SelectTrigger className="font-body w-[160px]">
+                  <SelectValue placeholder="Filter by type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All types</SelectItem>
+                  <SelectItem value="self">Self-deleted</SelectItem>
+                  <SelectItem value="admin">Admin-deleted</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Card className="shadow-card">
+              <CardContent className="space-y-2 p-4">
+                {deletionLog
+                  .filter((l: any) => deletionFilter === "all" || l.deleted_user_role === deletionFilter)
+                  .filter((l: any) => deletionTypeFilter === "all" || l.initiated_by === deletionTypeFilter)
+                  .map((l: any) => (
+                    <div key={l.id} className="flex items-start justify-between p-3 rounded-md bg-muted/30 gap-4">
+                      <div className="min-w-0">
+                        <p className="font-body text-sm font-medium truncate">{l.deleted_email}</p>
+                        <div className="flex flex-wrap gap-1.5 mt-1">
+                          <Badge variant="secondary" className="font-body text-xs">{l.deleted_user_role}</Badge>
+                          <Badge variant={l.initiated_by === "self" ? "outline" : "default"} className="font-body text-xs">
+                            {l.initiated_by === "self" ? "Self-deleted" : "Admin-deleted"}
+                          </Badge>
+                          {l.email_blocked && (
+                            <Badge variant="destructive" className="font-body text-xs">Blocked</Badge>
+                          )}
+                        </div>
+                        {l.reason && (
+                          <p className="font-body text-xs text-muted-foreground mt-1">Reason: {l.reason}</p>
+                        )}
+                      </div>
+                      <p className="font-body text-xs text-muted-foreground shrink-0">
+                        {new Date(l.created_at).toLocaleDateString()} {new Date(l.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </p>
+                    </div>
+                  ))}
+                {deletionLog.length === 0 && (
+                  <p className="font-body text-sm text-muted-foreground text-center py-8">No account deletions recorded.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
 
         <AdminDeleteUserDialog
           open={!!deleteUser}
           onOpenChange={(open) => { if (!open) setDeleteUser(null); }}
           user={deleteUser}
-          onDeleted={() => { fetchAll(); fetchBlockedEmails(); }}
+          onDeleted={() => { fetchAll(); fetchBlockedEmails(); fetchDeletionLog(); }}
         />
       </div>
     </AdminLayout>
