@@ -42,6 +42,7 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <MentorStatusBanner />
         <ActivationBanner />
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">
