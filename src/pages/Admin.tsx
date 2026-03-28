@@ -39,6 +39,7 @@ const Admin = () => {
     fetchAll();
     fetchCodes();
     fetchBlockedEmails();
+    fetchDeletionLog();
   }, [user, roles]);
 
   const fetchBlockedEmails = async () => {
