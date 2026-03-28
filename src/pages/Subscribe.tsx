@@ -76,6 +76,18 @@ const Subscribe = () => {
   const [showDiscountModal, setShowDiscountModal] = useState(false);
 
   const isMentor = roles.includes("mentor");
+  const { isActivated, activatedAt, codeUsed } = useActivation();
+
+  // Calculate 6-month expiry
+  const getCodeExpiry = () => {
+    if (!activatedAt) return null;
+    const expiry = new Date(activatedAt);
+    expiry.setMonth(expiry.getMonth() + 6);
+    return expiry;
+  };
+  const codeExpiry = getCodeExpiry();
+  const isCodeExpired = codeExpiry ? new Date() > codeExpiry : false;
+  const daysRemaining = codeExpiry ? Math.max(0, Math.ceil((codeExpiry.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
