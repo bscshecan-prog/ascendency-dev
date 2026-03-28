@@ -341,6 +341,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      send_system_message: {
+        Args: { p_content: string; p_receiver_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "mentor" | "mentee"

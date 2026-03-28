@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, MessageSquare, Target, Calendar } from "lucide-react";
 import ActivationBanner from "@/components/ActivationBanner";
+import MentorStatusBanner from "@/components/MentorStatusBanner";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -41,6 +42,7 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <MentorStatusBanner />
         <ActivationBanner />
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">

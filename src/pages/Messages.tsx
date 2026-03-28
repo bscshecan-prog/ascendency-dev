@@ -1,13 +1,14 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate, useSearchParams, useNavigate, Link } from "react-router-dom";
+import { Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Send, Plus, MessageSquare, Compass } from "lucide-react";
+import { Send, Plus, MessageSquare, Compass, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { BSC_COORDINATOR_ID, BSC_COORDINATOR_NAME } from "@/lib/constants";
 
 interface Message {
   id: string;
@@ -23,6 +24,7 @@ interface Contact {
   full_name: string;
   lastMessage?: string;
   unread: number;
+  isSystem?: boolean;
 }
 
 interface PairableUser {
@@ -40,6 +42,15 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+const BSCAvatar = ({ size = "sm" }: { size?: "sm" | "md" }) => {
+  const dims = size === "md" ? "w-8 h-8" : "w-8 h-8";
+  return (
+    <div className={`${dims} rounded-full bg-accent flex items-center justify-center shrink-0`}>
+      <ShieldCheck className={`${size === "md" ? "h-4 w-4" : "h-4 w-4"} text-accent-foreground`} />
+    </div>
+  );
+};
+
 const Messages = () => {
   const { user, roles, loading } = useAuth();
   const [searchParams] = useSearchParams();
@@ -56,6 +67,7 @@ const Messages = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const isMentor = roles.includes("mentor");
+  const isSystemContact = selectedContact === BSC_COORDINATOR_ID;
 
   // Fetch contacts (people user has messaged or received from)
   const fetchContacts = useCallback(async () => {
@@ -84,23 +96,38 @@ const Messages = () => {
       contactMap.set(toId, { lastMessage: "", unread: 0 });
     }
 
-    const userIds = Array.from(contactMap.keys());
-    if (!userIds.length) {
-      setContacts([]);
-      return;
+    const userIds = Array.from(contactMap.keys()).filter(id => id !== BSC_COORDINATOR_ID);
+    const hasBSC = contactMap.has(BSC_COORDINATOR_ID);
+
+    // Build contact list
+    const contactList: Contact[] = [];
+
+    // Add BSC Coordinator first (pinned)
+    if (hasBSC) {
+      contactList.push({
+        user_id: BSC_COORDINATOR_ID,
+        full_name: BSC_COORDINATOR_NAME,
+        lastMessage: contactMap.get(BSC_COORDINATOR_ID)?.lastMessage,
+        unread: contactMap.get(BSC_COORDINATOR_ID)?.unread || 0,
+        isSystem: true,
+      });
     }
 
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("user_id, full_name")
-      .in("user_id", userIds);
+    if (userIds.length > 0) {
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name")
+        .in("user_id", userIds);
 
-    const contactList: Contact[] = (profiles || []).map((p) => ({
-      user_id: p.user_id,
-      full_name: p.full_name || "Unknown",
-      lastMessage: contactMap.get(p.user_id)?.lastMessage,
-      unread: contactMap.get(p.user_id)?.unread || 0,
-    }));
+      (profiles || []).forEach((p) => {
+        contactList.push({
+          user_id: p.user_id,
+          full_name: p.full_name || "Unknown",
+          lastMessage: contactMap.get(p.user_id)?.lastMessage,
+          unread: contactMap.get(p.user_id)?.unread || 0,
+        });
+      });
+    }
 
     setContacts(contactList);
   }, [user, searchParams]);
@@ -113,7 +140,6 @@ const Messages = () => {
   useEffect(() => {
     if (!user) return;
     const fetchPairableUsers = async () => {
-      // Get active pairings
       const { data: pairingsAsMentor } = await supabase
         .from("pairings")
         .select("mentee_id")
@@ -177,13 +203,18 @@ const Messages = () => {
         .eq("read", false);
 
       // Get contact name
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("user_id", selectedContact)
-        .single();
-      setContactName(profile?.full_name || "");
-      setContactNameLoading(false);
+      if (selectedContact === BSC_COORDINATOR_ID) {
+        setContactName(BSC_COORDINATOR_NAME);
+        setContactNameLoading(false);
+      } else {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("user_id", selectedContact)
+          .single();
+        setContactName(profile?.full_name || "");
+        setContactNameLoading(false);
+      }
     };
     fetchMessages();
 
@@ -218,7 +249,7 @@ const Messages = () => {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!newMessage.trim() || !selectedContact || !user) return;
+    if (!newMessage.trim() || !selectedContact || !user || isSystemContact) return;
     const { error } = await supabase.from("messages").insert({
       sender_id: user.id,
       receiver_id: selectedContact,
@@ -239,7 +270,6 @@ const Messages = () => {
         },
       ]);
       setNewMessage("");
-      // Refresh contacts to update last message
       fetchContacts();
     }
   };
@@ -251,7 +281,9 @@ const Messages = () => {
 
   const displayName = contactNameLoading
     ? selectedContact
-      ? getInitials(contacts.find((c) => c.user_id === selectedContact)?.full_name || "??")
+      ? isSystemContact
+        ? BSC_COORDINATOR_NAME
+        : getInitials(contacts.find((c) => c.user_id === selectedContact)?.full_name || "??")
       : ""
     : contactName || "Unknown";
 
@@ -321,12 +353,18 @@ const Messages = () => {
                 onClick={() => setSelectedContact(c.user_id)}
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-xs sora-semibold shrink-0">
-                    {getInitials(c.full_name)}
-                  </div>
+                  {c.isSystem ? (
+                    <BSCAvatar />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-xs sora-semibold shrink-0">
+                      {getInitials(c.full_name)}
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <p className="font-body text-sm font-medium truncate">{c.full_name}</p>
+                      <p className={`font-body text-sm truncate ${c.isSystem ? "sora-semibold" : "font-medium"}`}>
+                        {c.full_name}
+                      </p>
                       {c.unread > 0 && (
                         <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-body shrink-0">
                           {c.unread}
@@ -388,15 +426,24 @@ const Messages = () => {
             <>
               <CardHeader className="pb-3 border-b border-border">
                 <CardTitle
-                  className="font-body text-base hover:text-primary transition-colors cursor-pointer flex items-center gap-2"
-                  onClick={() => navigate(`/dashboard/profile/${selectedContact}`)}
+                  className={`font-body text-base flex items-center gap-2 ${
+                    isSystemContact ? "" : "hover:text-primary transition-colors cursor-pointer"
+                  }`}
+                  onClick={() => !isSystemContact && navigate(`/dashboard/profile/${selectedContact}`)}
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-xs sora-semibold shrink-0">
-                    {getInitials(contactName || contacts.find((c) => c.user_id === selectedContact)?.full_name || "??")}
-                  </div>
-                  {contactNameLoading
-                    ? getInitials(contacts.find((c) => c.user_id === selectedContact)?.full_name || "??")
-                    : displayName}
+                  {isSystemContact ? (
+                    <BSCAvatar size="md" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-body text-xs sora-semibold shrink-0">
+                      {getInitials(contactName || contacts.find((c) => c.user_id === selectedContact)?.full_name || "??")}
+                    </div>
+                  )}
+                  {displayName}
+                  {isSystemContact && (
+                    <span className="text-xs font-body text-muted-foreground font-normal ml-1">
+                      · Platform notifications
+                    </span>
+                  )}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -406,9 +453,11 @@ const Messages = () => {
                     className={`flex ${m.sender_id === user.id ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[70%] rounded-lg px-4 py-2 font-body text-sm ${
+                      className={`max-w-[70%] rounded-lg px-4 py-2 font-body text-sm whitespace-pre-line ${
                         m.sender_id === user.id
                           ? "bg-primary text-primary-foreground"
+                          : m.sender_id === BSC_COORDINATOR_ID
+                          ? "bg-accent/10 text-foreground border border-accent/20"
                           : "bg-muted text-foreground"
                       }`}
                     >
@@ -418,18 +467,27 @@ const Messages = () => {
                 ))}
                 <div ref={messagesEndRef} />
               </CardContent>
-              <div className="p-4 border-t border-border flex gap-2">
-                <Input
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                  placeholder="Type a message..."
-                  className="font-body"
-                />
-                <Button size="icon" onClick={sendMessage}>
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
+              {/* Input area — hidden for system contact */}
+              {isSystemContact ? (
+                <div className="p-4 border-t border-border">
+                  <p className="font-body text-xs text-muted-foreground text-center">
+                    This is a one-way notification channel. You cannot reply to BSC Coordinator messages.
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 border-t border-border flex gap-2">
+                  <Input
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+                    placeholder="Type a message..."
+                    className="font-body"
+                  />
+                  <Button size="icon" onClick={sendMessage}>
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -455,6 +513,28 @@ const Messages = () => {
 
                 {/* Mobile: show contacts inline */}
                 <div className="md:hidden space-y-2 mt-4">
+                  {/* BSC Coordinator on mobile */}
+                  {contacts.filter(c => c.isSystem).map((c) => (
+                    <button
+                      key={c.user_id}
+                      className="w-full text-left px-4 py-3 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors flex items-center gap-3 cursor-pointer"
+                      onClick={() => setSelectedContact(c.user_id)}
+                    >
+                      <BSCAvatar />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="font-body text-sm sora-semibold truncate">{c.full_name}</span>
+                          {c.unread > 0 && (
+                            <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-body shrink-0">
+                              {c.unread}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-body text-xs text-muted-foreground truncate">{c.lastMessage}</p>
+                      </div>
+                    </button>
+                  ))}
+
                   {hasPairings && pairableUsers.length > 0 && (
                     <>
                       <p className="font-body text-xs sora-semibold text-muted-foreground uppercase tracking-wider">
@@ -475,12 +555,12 @@ const Messages = () => {
                     </>
                   )}
 
-                  {contacts.length > 0 && (
+                  {contacts.filter(c => !c.isSystem).length > 0 && (
                     <>
                       <p className="font-body text-xs sora-semibold text-muted-foreground uppercase tracking-wider mt-4">
                         Recent conversations
                       </p>
-                      {contacts.map((c) => (
+                      {contacts.filter(c => !c.isSystem).map((c) => (
                         <button
                           key={c.user_id}
                           className="w-full text-left px-4 py-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors flex items-center gap-3 cursor-pointer"
