@@ -24,6 +24,8 @@ const Admin = () => {
   const [codeStats, setCodeStats] = useState({ total: 0, redeemed: 0, remaining: 0 });
   const [generatingCodes, setGeneratingCodes] = useState(false);
   const [codeCount, setCodeCount] = useState("10");
+  const [deleteUser, setDeleteUser] = useState<any>(null);
+  const [blockedEmails, setBlockedEmails] = useState<any[]>([]);
 
   const isAdmin = roles.includes("admin");
 

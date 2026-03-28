@@ -744,6 +744,11 @@ const Settings = () => {
           onOpenChange={setShowCodeModal}
           onActivated={() => window.location.reload()}
         />
+        <DeleteAccountDialog
+          open={showDeleteDialog}
+          onOpenChange={setShowDeleteDialog}
+          activePairings={activePairings}
+        />
       </div>
     </DashboardLayout>
   );
