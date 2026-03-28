@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 
-import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -192,7 +192,7 @@ const Admin = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
 
   return (
-    <DashboardLayout>
+    <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold">Admin Panel</h1>
@@ -439,7 +439,7 @@ const Admin = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </DashboardLayout>
+    </AdminLayout>
   );
 };
 
