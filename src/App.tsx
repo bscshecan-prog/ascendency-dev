@@ -39,7 +39,8 @@ const App = () => (
             <Route path="/dashboard/messages" element={<Messages />} />
             <Route path="/dashboard/pairings" element={<Pairings />} />
             <Route path="/dashboard/sessions" element={<Sessions />} />
-            <Route path="/dashboard/admin" element={<Admin />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/dashboard" element={<AdminRouteGuard><Admin /></AdminRouteGuard>} />
             <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
             <Route path="/dashboard/courses" element={<Courses />} />

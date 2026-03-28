@@ -190,8 +190,6 @@ const Admin = () => {
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
-  if (!user) return <Navigate to="/mentee-auth" replace />;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   return (
     <DashboardLayout>
