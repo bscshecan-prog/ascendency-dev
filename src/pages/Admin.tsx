@@ -264,6 +264,14 @@ const Admin = () => {
             <TabsTrigger value="blocked">
               <Ban className="h-4 w-4 mr-1" /> Blocked ({blockedEmails.length})
             </TabsTrigger>
+            <TabsTrigger value="deletions" className="relative">
+              <ClipboardList className="h-4 w-4 mr-1" /> Deletions
+              {recentSelfDeletions > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center px-1">
+                  {recentSelfDeletions}
+                </span>
+              )}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
