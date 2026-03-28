@@ -310,7 +310,20 @@ const Settings = () => {
             variant="outline"
             size="sm"
             className="font-body shrink-0"
-            onClick={() => navigate("/dashboard/profile/preview")}
+            onClick={() => navigate("/dashboard/profile/preview", {
+              state: {
+                formData: {
+                  full_name: fullName,
+                  bio,
+                  email,
+                  phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
+                  linkedin_url: linkedinUrl,
+                  expertise,
+                  interests,
+                  avatar_url: avatarUrl,
+                },
+              },
+            })}
           >
             <Eye className="h-4 w-4 mr-1.5" /> Preview my profile
           </Button>
