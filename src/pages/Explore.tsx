@@ -116,7 +116,7 @@ const Explore = () => {
       // Exclude current user from results
       results = results.filter((u) => u.user_id !== user.id);
 
-      setUsers([...MOCK_MENTORS, ...results]);
+      setUsers([...MOCK_USERS, ...results]);
       setFetching(false);
     };
 
