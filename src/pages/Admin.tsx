@@ -47,7 +47,15 @@ const Admin = () => {
     setBlockedEmails(data || []);
   };
 
-  const fetchAll = async () => {
+  const fetchDeletionLog = async () => {
+    const { data } = await supabase.from("account_deletions_log").select("*").order("created_at", { ascending: false });
+    const logs = (data || []) as any[];
+    setDeletionLog(logs);
+    // Count self-deletions in the last 24 hours for notification badge
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    setRecentSelfDeletions(logs.filter((l: any) => l.initiated_by === "self" && l.created_at > oneDayAgo).length);
+  };
+
     // Pending mentor approvals
     const { data: mentors } = await supabase
       .from("mentor_details")
