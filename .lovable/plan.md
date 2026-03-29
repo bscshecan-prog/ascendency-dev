@@ -1,23 +1,29 @@
 
 
-## Mock Profile Clickability — Plan
+## Populate Sessions Page — Mock Data for Both Views
 
 ### Problem
-1. Mock cards on Explore show "Sample profile" instead of "View Profile →"
-2. Clicking mock cards does nothing (`!u.isMock` guard blocks navigation)
-3. Mock user IDs in Explore (`mock-1` through `mock-8`) don't match the IDs in Profile.tsx's `mockUsers` array (`1` through `8`), so even if navigation worked, profiles wouldn't load
+The Sessions page currently shows "No sessions logged yet" when there are no real pairings/sessions in the database. Unlike the Pairings page which has `EXAMPLE_PAIRINGS` with mock data, Sessions has no fallback content.
 
-### Changes
+### Approach
+Add mock/example session data for both mentor and mentee views so the page looks populated. Follow the same pattern as Pairings page — show example data when no real pairings exist, and also show the partner name on each session card (currently missing).
 
-**1. `src/pages/Explore.tsx`**
-- Change the `UserCard` to always show "View Profile →" (remove the `isMock` conditional on line 74)
-- Allow navigation for mock profiles — remove the `!u.isMock` guard on line 40, so all cards navigate to `/dashboard/profile/{user_id}`
+### Changes to `src/pages/Sessions.tsx`
 
-**2. `src/pages/Profile.tsx`**
-- Update the `mockUsers` array IDs to match the Explore page: change `"1"` → `"mock-1"`, `"2"` → `"mock-2"`, etc. through `"mock-8"`
-- This ensures clicking a mock card from Explore correctly resolves to the mock profile data in Profile.tsx
-- The existing mock profile rendering already uses the same full profile card layout as real profiles, so no further changes needed there
+1. **Add mock pairings and sessions** — When `pairingData` is empty, populate state with example data:
+   - **Mentor view**: 3 mock mentees (Amara Osei, Fatima Koné, Themba Nkosi — matching Pairings page), each with several session logs including notes and varying durations
+   - **Mentee view**: 2 mock mentors with session histories
 
-### Result
-Mock profiles will look and behave identically to real profiles on the Explore page — same "View Profile →" link, clickable, and opening a full profile view with the same card format as real users. The only difference is mock profiles use static data instead of database data.
+2. **Enrich session cards** — Each session card should show the partner name (who the session was with), not just date/duration/notes. Add a `partner_name` field to sessions by mapping `pairing_id` to partner names.
+
+3. **Differentiate mentor vs mentee view**:
+   - **Mentor view**: Sessions grouped or labeled by mentee name, showing a summary stat at the top (total sessions, total hours)
+   - **Mentee view**: Sessions labeled by mentor name, same summary stats
+
+4. **Add summary stats card** at the top showing total sessions logged, total hours, and number of active pairings
+
+5. **Keep the "Log a Session" form** visible with mock pairings pre-populated (disabled for mock data, functional for real data)
+
+### Files to Modify
+- `src/pages/Sessions.tsx` — add mock data fallback, enrich session display with partner names, add summary stats
 
