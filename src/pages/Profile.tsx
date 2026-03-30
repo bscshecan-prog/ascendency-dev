@@ -286,7 +286,7 @@ const Profile = () => {
           feature={lockedFeature}
         />
 
-        <SessionBookingDialog
+        <BookingCalendarDialog
           open={sessionBookingOpen}
           onOpenChange={setSessionBookingOpen}
           mentorId={profileData.user_id}
