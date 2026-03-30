@@ -139,8 +139,8 @@ const MentorAvailabilitySettings = ({ userId }: MentorAvailabilitySettingsProps)
     setSaving(true);
 
     // Delete all existing and re-insert
-    const { error: delSlots } = await supabase.from("mentor_availability").delete().eq("mentor_id", userId);
-    const { error: delBlocked } = await supabase.from("mentor_blocked_dates").delete().eq("mentor_id", userId);
+    const { error: delSlots } = await (supabase.from("mentor_availability").delete().eq("mentor_id", userId) as any);
+    const { error: delBlocked } = await (supabase.from("mentor_blocked_dates").delete().eq("mentor_id", userId) as any);
 
     if (delSlots || delBlocked) {
       toast.error("Failed to update availability.");
@@ -165,16 +165,15 @@ const MentorAvailabilitySettings = ({ userId }: MentorAvailabilitySettingsProps)
       reason: b.reason || null,
     }));
 
-    const promises: Promise<any>[] = [];
+    let hasError = false;
     if (slotsToInsert.length) {
-      promises.push(supabase.from("mentor_availability").insert(slotsToInsert));
+      const { error } = await (supabase.from("mentor_availability").insert(slotsToInsert) as any);
+      if (error) hasError = true;
     }
     if (blockedToInsert.length) {
-      promises.push(supabase.from("mentor_blocked_dates").insert(blockedToInsert));
+      const { error } = await (supabase.from("mentor_blocked_dates").insert(blockedToInsert) as any);
+      if (error) hasError = true;
     }
-
-    const results = await Promise.all(promises);
-    const hasError = results.some(r => r.error);
 
     if (hasError) {
       toast.error("Failed to save some availability settings.");
