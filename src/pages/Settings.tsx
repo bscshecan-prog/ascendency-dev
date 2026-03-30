@@ -14,6 +14,7 @@ import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye, Trash2 } from
 import { toast } from "sonner";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
+import MentorAvailabilitySettings from "@/components/settings/MentorAvailabilitySettings";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import {
   Select,
