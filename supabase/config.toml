@@ -12,6 +12,6 @@ project_id = "jqaqmuvkfqqgncgushng"
   [functions.process-email-queue]
     verify_jwt = true
   [functions.send-transactional-email]
-    verify_jwt = true
+    verify_jwt = false
   [functions.handle-admin-email]
     verify_jwt = false
