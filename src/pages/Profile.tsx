@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import PaywallDialog from "@/components/PaywallDialog";
 import LockedFeaturePrompt from "@/components/LockedFeaturePrompt";
-import SessionBookingDialog from "@/components/SessionBookingDialog";
+import BookingCalendarDialog from "@/components/BookingCalendarDialog";
 import { useActivation } from "@/hooks/useActivation";
 import { toast } from "sonner";
 
@@ -286,7 +286,7 @@ const Profile = () => {
           feature={lockedFeature}
         />
 
-        <SessionBookingDialog
+        <BookingCalendarDialog
           open={sessionBookingOpen}
           onOpenChange={setSessionBookingOpen}
           mentorId={profileData.user_id}

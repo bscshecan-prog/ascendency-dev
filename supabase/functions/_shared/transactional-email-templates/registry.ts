@@ -15,6 +15,8 @@ import { template as mentorRejected } from './mentor-rejected.tsx'
 import { template as accountDeleted } from './account-deleted.tsx'
 import { template as accountSelfDeleted } from './account-self-deleted.tsx'
 import { template as adminDeletionNotice } from './admin-deletion-notice.tsx'
+import { template as bookingConfirmationMentor } from './booking-confirmation-mentor.tsx'
+import { template as bookingConfirmationBooker } from './booking-confirmation-booker.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'mentor-welcome': mentorWelcome,
@@ -23,4 +25,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'account-deleted': accountDeleted,
   'account-self-deleted': accountSelfDeleted,
   'admin-deletion-notice': adminDeletionNotice,
+  'booking-confirmation-mentor': bookingConfirmationMentor,
+  'booking-confirmation-booker': bookingConfirmationBooker,
 }

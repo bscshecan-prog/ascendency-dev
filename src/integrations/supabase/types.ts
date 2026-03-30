@@ -71,6 +71,48 @@ export type Database = {
         }
         Relationships: []
       }
+      bookings: {
+        Row: {
+          booker_id: string
+          booking_date: string
+          created_at: string
+          end_time: string
+          id: string
+          mentor_id: string
+          notes: string | null
+          start_time: string
+          status: string
+          timezone: string | null
+          updated_at: string
+        }
+        Insert: {
+          booker_id: string
+          booking_date: string
+          created_at?: string
+          end_time: string
+          id?: string
+          mentor_id: string
+          notes?: string | null
+          start_time: string
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booker_id?: string
+          booking_date?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          mentor_id?: string
+          notes?: string | null
+          start_time?: string
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       course_progress: {
         Row: {
           completed_modules: string[]
@@ -252,6 +294,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mentor_availability: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          id: string
+          mentor_id: string
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          id?: string
+          mentor_id: string
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          mentor_id?: string
+          start_time?: string
+        }
+        Relationships: []
+      }
+      mentor_blocked_dates: {
+        Row: {
+          blocked_date: string
+          created_at: string
+          id: string
+          mentor_id: string
+          reason: string | null
+        }
+        Insert: {
+          blocked_date: string
+          created_at?: string
+          id?: string
+          mentor_id: string
+          reason?: string | null
+        }
+        Update: {
+          blocked_date?: string
+          created_at?: string
+          id?: string
+          mentor_id?: string
+          reason?: string | null
+        }
+        Relationships: []
       }
       mentor_details: {
         Row: {
