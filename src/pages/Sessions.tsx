@@ -11,6 +11,7 @@ import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { format, isPast, isToday, parseISO } from "date-fns";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;

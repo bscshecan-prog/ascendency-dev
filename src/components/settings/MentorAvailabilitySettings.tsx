@@ -139,10 +139,8 @@ const MentorAvailabilitySettings = ({ userId }: MentorAvailabilitySettingsProps)
     setSaving(true);
 
     // Delete all existing and re-insert
-    const [{ error: delSlots }, { error: delBlocked }] = await Promise.all([
-      supabase.from("mentor_availability").delete().eq("mentor_id", userId),
-      supabase.from("mentor_blocked_dates").delete().eq("mentor_id", userId),
-    ]);
+    const { error: delSlots } = await supabase.from("mentor_availability").delete().eq("mentor_id", userId);
+    const { error: delBlocked } = await supabase.from("mentor_blocked_dates").delete().eq("mentor_id", userId);
 
     if (delSlots || delBlocked) {
       toast.error("Failed to update availability.");
