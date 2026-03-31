@@ -16,7 +16,7 @@ const levels = [
   "Curated Coursera & partner courses",
   "Community forum access",
   "1 mentor session per month (included)",
-  
+  "Access to Ascendency AI",
   "Freelance marketplace profile"]
 
 },
