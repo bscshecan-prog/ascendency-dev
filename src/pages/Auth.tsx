@@ -52,32 +52,32 @@ const Auth = () => {
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
-        // Step 1: check if email exists in profiles table
-        const { data: existingUser, error: emailError } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("email", email)
-          .maybeSingle();
-
-        if (!existingUser) {
-          toast.error("An associated account hasn’t been found with that email address.");
-          setLoading(false);
-          return;
-        }
-
-        // Step 2: email exists → now check password
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (signInError) {
-          toast.error("Invalid password.");
+        if (error) {
+          // Email does not exist
+          if (error.status === 400) {
+            toast.error("An associated account hasn’t been found with that email address.");
+            setLoading(false);
+            return;
+          }
+
+          // Password incorrect
+          if (error.status === 401) {
+            toast.error("Invalid password.");
+            setLoading(false);
+            return;
+          }
+
+          // Other unexpected error
+          toast.error(error.message);
           setLoading(false);
           return;
         }
 
-        // Step 3: success
         navigate("/dashboard");
       }
     } catch (error: any) {
