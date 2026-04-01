@@ -51,38 +51,38 @@ const Auth = () => {
         // Mentor welcome is now combined into the auth verification email
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
-      } } else {
-  // Step 1: check if email exists in profiles table
-  const { data: existingUser, error: emailError } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("email", email)
-    .maybeSingle();
+      } else {
+        // Step 1: check if email exists in profiles table
+        const { data: existingUser, error: emailError } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("email", email)
+          .maybeSingle();
 
-  if (!existingUser) {
-    toast.error("An associated account hasn’t been found with that email address.");
-    setLoading(false);
-    return;
-  }
+        if (!existingUser) {
+          toast.error("An associated account hasn’t been found with that email address.");
+          setLoading(false);
+          return;
+        }
 
-  // Step 2: email exists → now check password
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+        // Step 2: email exists → now check password
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
 
-  if (signInError) {
-    toast.error("Invalid password.");
-    setLoading(false);
-    return;
-  }
+        if (signInError) {
+          toast.error("Invalid password.");
+          setLoading(false);
+          return;
+        }
 
-  // Step 3: success
-  navigate("/dashboard");
-}
+        // Step 3: success
+        navigate("/dashboard");
+      }
     } catch (error: any) {
-  toast.error(error.message || "Something went wrong.");
-}finally {
+      toast.error(error.message || "Something went wrong.");
+    } finally {
       setLoading(false);
     }
   };
