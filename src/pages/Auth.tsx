@@ -31,7 +31,9 @@ const Auth = () => {
         // Check if email is blocked
         const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
         if (isBlocked) {
-          toast.error("We are unable to create an account with this email address. Please contact mentorship@becauseshecan.tech if you believe this is a mistake.");
+          toast.error(
+            "We are unable to create an account with this email address. Please contact mentorship@becauseshecan.tech if you believe this is a mistake.",
+          );
           setLoading(false);
           return;
         }
@@ -55,7 +57,11 @@ const Auth = () => {
         navigate("/dashboard");
       }
     } catch (error: any) {
-      toast.error(error.message);
+      if (error.message === "Invalid login credentials") {
+        toast.error("An associated account hasn’t been found with that email address.");
+      } else {
+        toast.error(error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -72,9 +78,7 @@ const Auth = () => {
           </Link>
 
           <div className="space-y-6 max-w-md">
-            <h1 className="font-body text-4xl sora-bold leading-tight">
-              Your mentorship journey starts here.
-            </h1>
+            <h1 className="font-body text-4xl sora-bold leading-tight">Your mentorship journey starts here.</h1>
             <p className="font-body text-lg sora-light opacity-90 leading-relaxed">
               Join a community of mentors and mentees building the future together through Because She Can.
             </p>
@@ -86,7 +90,9 @@ const Auth = () => {
                 </div>
                 <div>
                   <p className="font-body sora-semibold text-sm">For Mentors</p>
-                  <p className="font-body sora-light text-sm opacity-80">Share your expertise, set your rates, and guide the next generation.</p>
+                  <p className="font-body sora-light text-sm opacity-80">
+                    Share your expertise, set your rates, and guide the next generation.
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -95,7 +101,9 @@ const Auth = () => {
                 </div>
                 <div>
                   <p className="font-body sora-semibold text-sm">For Mentees</p>
-                  <p className="font-body sora-light text-sm opacity-80">Find your perfect mentor, track your growth, and accelerate your path.</p>
+                  <p className="font-body sora-light text-sm opacity-80">
+                    Find your perfect mentor, track your growth, and accelerate your path.
+                  </p>
                 </div>
               </div>
             </div>
@@ -119,16 +127,12 @@ const Auth = () => {
 
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-body sora-semibold ${
-                role === "mentor"
-                  ? "bg-primary/10 text-primary"
-                  : "bg-accent/10 text-accent"
-              }`}>
-                {role === "mentor" ? (
-                  <Sparkles className="h-3.5 w-3.5" />
-                ) : (
-                  <Users className="h-3.5 w-3.5" />
-                )}
+              <div
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-body sora-semibold ${
+                  role === "mentor" ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent"
+                }`}
+              >
+                {role === "mentor" ? <Sparkles className="h-3.5 w-3.5" /> : <Users className="h-3.5 w-3.5" />}
                 {role === "mentor" ? "Mentor" : "Mentee"}
               </div>
             </div>
@@ -136,9 +140,7 @@ const Auth = () => {
               {isSignUp ? "Create your account" : "Welcome back"}
             </h2>
             <p className="font-body text-sm text-muted-foreground mt-1.5">
-              {isSignUp
-                ? `Join as a ${role} to get started.`
-                : `Sign in to continue as a ${role}.`}
+              {isSignUp ? `Join as a ${role} to get started.` : `Sign in to continue as a ${role}.`}
             </p>
           </div>
 
@@ -213,7 +215,10 @@ const Auth = () => {
             {isSignUp && (
               <div className="space-y-3 p-3 rounded-lg bg-muted/50 border border-border">
                 <p className="font-body text-xs text-muted-foreground leading-relaxed">
-                  By creating an account, you agree that we may collect and securely store your name, email address, and profile information to provide you with the mentorship experience. We will <strong>never sell or share your data with third parties</strong>. Your data is stored securely and used only to operate this platform.
+                  By creating an account, you agree that we may collect and securely store your name, email address, and
+                  profile information to provide you with the mentorship experience. We will{" "}
+                  <strong>never sell or share your data with third parties</strong>. Your data is stored securely and
+                  used only to operate this platform.
                 </p>
                 <p className="font-body text-xs text-muted-foreground">
                   Read our full{" "}
@@ -229,13 +234,20 @@ const Auth = () => {
                     onCheckedChange={(checked) => setPrivacyConsent(checked === true)}
                     className="mt-0.5"
                   />
-                  <label htmlFor="privacy-consent" className="font-body text-xs text-foreground cursor-pointer leading-relaxed">
+                  <label
+                    htmlFor="privacy-consent"
+                    className="font-body text-xs text-foreground cursor-pointer leading-relaxed"
+                  >
                     I have read and agree to the data handling practices described above.
                   </label>
                 </div>
               </div>
             )}
-            <Button type="submit" className="w-full h-11 font-body sora-semibold group" disabled={loading || (isSignUp && !privacyConsent)}>
+            <Button
+              type="submit"
+              className="w-full h-11 font-body sora-semibold group"
+              disabled={loading || (isSignUp && !privacyConsent)}
+            >
               {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
               {!loading && <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-0.5" />}
             </Button>
