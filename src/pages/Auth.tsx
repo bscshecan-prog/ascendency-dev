@@ -58,16 +58,25 @@ const Auth = () => {
         });
 
         if (error) {
+          const msg = (error.message || "").toLowerCase();
+
           // Email does not exist
-          if (error.status === 400) {
+          if (error.status === 400 || msg.includes("email not found") || msg.includes("user not found")) {
             toast.error("An associated account hasn’t been found with that email address.");
             setLoading(false);
             return;
           }
 
           // Password incorrect
-          if (error.status === 401) {
+          if (error.status === 401 || msg.includes("invalid password") || msg.includes("wrong password")) {
             toast.error("Invalid password.");
+            setLoading(false);
+            return;
+          }
+
+          // Supabase generic fallback (often returned for both)
+          if (msg.includes("invalid login credentials")) {
+            toast.error("Invalid email or password.");
             setLoading(false);
             return;
           }
@@ -77,6 +86,7 @@ const Auth = () => {
           setLoading(false);
           return;
         }
+
         navigate("/dashboard");
       }
     } catch (error: any) {
