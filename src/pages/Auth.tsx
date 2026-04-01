@@ -52,29 +52,21 @@ const Auth = () => {
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("email", email)
-          .maybeSingle();
-
-        if (profileError) {
-          toast.error("Something went wrong.");
-          setLoading(false);
-          return;
-        }
-
-        if (!profile) {
-          toast.error("An associated account hasn’t been found with that email address.");
-          setLoading(false);
-          return;
-        }
-
-        // Email exists, now try password
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
 
         if (error) {
-          toast.error("Invalid password.");
+          const msg = (error.message || "").toLowerCase();
+
+          if (msg.includes("email not confirmed")) {
+            toast.error("Please verify your email before signing in.");
+          } else {
+            // Reliable fallback for Supabase
+            toast.error("Invalid email or password.");
+          }
+
           setLoading(false);
           return;
         }
