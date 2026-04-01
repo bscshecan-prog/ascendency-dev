@@ -22,19 +22,15 @@ const Auth = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
-    // Clear any admin session flag
     sessionStorage.removeItem("admin_session");
 
     try {
       if (isSignUp) {
-        // Check if email is blocked
         const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
         if (isBlocked) {
           toast.error(
             "We are unable to create an account with this email address. Please contact mentorship@becauseshecan.tech if you believe this is a mistake.",
           );
-          setLoading(false);
           return;
         }
 
@@ -48,39 +44,36 @@ const Auth = () => {
         });
         if (error) throw error;
 
-        // Mentor welcome is now combined into the auth verification email
-
-        navigate('/verify-email?email=${encodeURIComponent(email)}');
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
+        // Step 1: Check if email exists in profiles table
+        const { data: existingUser, error: emailError } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("email", email)
+          .maybeSingle();
+
+        if (!existingUser) {
+          toast.error("An associated account hasn’t been found with that email address.");
+          return;
+        }
+
+        // Step 2: Email exists → try signing in
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (error) {
-          // Email does not exist
-          if (error.status === 400) {
-            toast.error("An associated account hasn’t been found with that email address.");
-            setLoading(false);
-            return;
-          }
-
-          // Password incorrect
-          if (error.status === 401) {
-            toast.error("Invalid password.");
-            setLoading(false);
-            return;
-          }
-
-          // Other unexpected error
-          toast.error(error.message);
-          setLoading(false);
+          toast.error("Invalid password.");
           return;
         }
+
+        // Step 3: Success
         navigate("/dashboard");
       }
     } catch (error: any) {
-      toast.error(error.message  "Something went wrong.");
+      toast.error(error.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
