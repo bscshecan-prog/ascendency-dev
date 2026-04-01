@@ -58,29 +58,25 @@ const Auth = () => {
         });
 
         if (error) {
-          // Email invalid / not found style error
-          if (error.code === "email_address_invalid") {
+          // Email does not exist
+          if (error.status === 400) {
             toast.error("An associated account hasn’t been found with that email address.");
             setLoading(false);
             return;
           }
 
           // Password incorrect
-          if (
-            error.code === "invalid_credentials" ||
-            (error.message || "").toLowerCase().includes("invalid password")
-          ) {
+          if (error.status === 401) {
             toast.error("Invalid password.");
             setLoading(false);
             return;
           }
 
-          // Fallback
-          toast.error(error.message || "Invalid email or password.");
+          // Other unexpected error
+          toast.error(error.message);
           setLoading(false);
           return;
         }
-
         navigate("/dashboard");
       }
     } catch (error: any) {
