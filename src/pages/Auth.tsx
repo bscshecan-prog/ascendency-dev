@@ -50,7 +50,7 @@ const Auth = () => {
 
         // Mentor welcome is now combined into the auth verification email
 
-        navigate(/verify-email?email=${encodeURIComponent(email)});
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
