@@ -23,11 +23,12 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
 
-    // Clear any admin session flag
     sessionStorage.removeItem("admin_session");
 
     try {
       if (isSignUp) {
+        // SIGN-UP FLOW
+
         // Check if email is blocked
         const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
         if (isBlocked) {
@@ -38,6 +39,7 @@ const Auth = () => {
           return;
         }
 
+        // Sign up new user
         const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
@@ -46,14 +48,15 @@ const Auth = () => {
             emailRedirectTo: window.location.origin,
           },
         });
+
         if (error) throw error;
 
-        // Mentor welcome is now combined into the auth verification email
-
+        // Navigate to email verification page
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
-        // Try signing in first
-        // Sign-in logic for existing users
+        // SIGN-IN FLOW
+
+        // Step 1: check if email exists in profiles table
         const { data: existingUser } = await supabase.from("profiles").select("id").eq("email", email).maybeSingle();
 
         if (!existingUser) {
@@ -62,6 +65,7 @@ const Auth = () => {
           return;
         }
 
+        // Step 2: attempt sign-in
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -73,6 +77,7 @@ const Auth = () => {
           return;
         }
 
+        // Step 3: success
         navigate("/dashboard");
       }
     } catch (error: any) {
