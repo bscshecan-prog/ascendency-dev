@@ -53,23 +53,22 @@ const Auth = () => {
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
         // Try signing in first
-        const { error } = await supabase.auth.signInWithPassword({
+        // Sign-in logic for existing users
+        const { data: existingUser } = await supabase.from("profiles").select("id").eq("email", email).maybeSingle();
+
+        if (!existingUser) {
+          toast.error("An associated account hasn’t been found with that email address.");
+          setLoading(false);
+          return;
+        }
+
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (error) {
-          // Now check if the email exists using reset password trick
-          const { error: resetError } = await supabase.auth.resetPasswordForEmail(email);
-
-          if (!resetError) {
-            // Email exists → password wrong
-            toast.error("Invalid password.");
-          } else {
-            // Email does not exist
-            toast.error("An associated account hasn’t been found with that email address.");
-          }
-
+        if (signInError) {
+          toast.error("Invalid password.");
           setLoading(false);
           return;
         }
