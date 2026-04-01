@@ -50,34 +50,30 @@ const Auth = () => {
 
         // Mentor welcome is now combined into the auth verification email
 
-        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+        navigate(/verify-email?email=${encodeURIComponent(email)});
       } else {
-        const normalizedEmail = email.trim().toLowerCase();
-        // 1) Check profile by normalized email
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("id")
-          .ilike("email", normalizedEmail) // case-insensitive
-          .maybeSingle();
-        if (profileError) {
-          // If query itself fails, don't pretend email doesn't exist
-          toast.error("Unable to verify account right now. Please try again.");
-          setLoading(false);
-          return;
-        }
-        // 2) Only show "email not found" when truly no row
-        if (!profile) {
-          toast.error("An associated account hasn’t been found with that email address.");
-          setLoading(false);
-          return;
-        }
-        // 3) Email exists -> password check
         const { error } = await supabase.auth.signInWithPassword({
-          email: normalizedEmail,
+          email,
           password,
         });
+
         if (error) {
-          toast.error("Invalid password.");
+          // Email does not exist
+          if (error.status === 400) {
+            toast.error("An associated account hasn’t been found with that email address.");
+            setLoading(false);
+            return;
+          }
+
+          // Password incorrect
+          if (error.status === 401) {
+            toast.error("Invalid password.");
+            setLoading(false);
+            return;
+          }
+
+          // Other unexpected error
+          toast.error(error.message);
           setLoading(false);
           return;
         }
