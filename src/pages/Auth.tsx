@@ -23,12 +23,11 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
 
+    // Clear any admin session flag
     sessionStorage.removeItem("admin_session");
 
     try {
       if (isSignUp) {
-        // SIGN-UP FLOW
-
         // Check if email is blocked
         const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
         if (isBlocked) {
@@ -39,7 +38,6 @@ const Auth = () => {
           return;
         }
 
-        // Sign up new user
         const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
@@ -48,40 +46,41 @@ const Auth = () => {
             emailRedirectTo: window.location.origin,
           },
         });
-
         if (error) throw error;
 
-        // Navigate to email verification page
-        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+        // Mentor welcome is now combined into the auth verification email
+
+        navigate(/verify-email?email=${encodeURIComponent(email)});
       } else {
-        // SIGN-IN FLOW
-
-        // Step 1: check if email exists in profiles table
-        const { data: existingUser } = await supabase.from("profiles").select("id").eq("email", email).maybeSingle();
-
-        if (!existingUser) {
-          toast.error("An associated account hasn’t been found with that email address.");
-          setLoading(false);
-          return;
-        }
-
-        // Step 2: attempt sign-in
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (signInError) {
-          toast.error("Invalid password.");
+        if (error) {
+          // Email does not exist
+          if (error.status === 400) {
+            toast.error("An associated account hasn’t been found with that email address.");
+            setLoading(false);
+            return;
+          }
+
+          // Password incorrect
+          if (error.status === 401) {
+            toast.error("Invalid password.");
+            setLoading(false);
+            return;
+          }
+
+          // Other unexpected error
+          toast.error(error.message);
           setLoading(false);
           return;
         }
-
-        // Step 3: success
         navigate("/dashboard");
       }
     } catch (error: any) {
-      toast.error(error.message || "Something went wrong.");
+      toast.error(error.message  "Something went wrong.");
     } finally {
       setLoading(false);
     }
