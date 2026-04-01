@@ -52,25 +52,35 @@ const Auth = () => {
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          const msg = (error.message || "").toLowerCase();
-
-          if (msg.includes("email not confirmed")) {
-            toast.error("Please verify your email before signing in.");
-          } else {
-            // Reliable fallback for Supabase
-            toast.error("Invalid email or password.");
-          }
-
+        const normalizedEmail = email.trim().toLowerCase();
+        // 1) Check profile by normalized email
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("id")
+          .ilike("email", normalizedEmail) // case-insensitive
+          .maybeSingle();
+        if (profileError) {
+          // If query itself fails, don't pretend email doesn't exist
+          toast.error("Unable to verify account right now. Please try again.");
           setLoading(false);
           return;
         }
-
+        // 2) Only show "email not found" when truly no row
+        if (!profile) {
+          toast.error("An associated account hasn’t been found with that email address.");
+          setLoading(false);
+          return;
+        }
+        // 3) Email exists -> password check
+        const { error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
+        if (error) {
+          toast.error("Invalid password.");
+          setLoading(false);
+          return;
+        }
         navigate("/dashboard");
       }
     } catch (error: any) {
