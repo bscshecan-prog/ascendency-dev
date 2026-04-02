@@ -50,30 +50,28 @@ const Auth = () => {
 
         // Mentor welcome is now combined into the auth verification email
 
-        navigate("/verify-email?email=${encodeURIComponent(email)}");
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
+        // Check if email exists before attempting sign-in
+        const { data: profileMatch } = await supabase
+          .from("profiles")
+          .select("user_id")
+          .eq("email", email)
+          .maybeSingle();
+
+        if (!profileMatch) {
+          toast.error("An associated account hasn't been found with that email address.");
+          setLoading(false);
+          return;
+        }
+
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (error) {
-          // Email does not exist
-          if (error.status === 400) {
-            toast.error("An associated account hasn’t been found with that email address.");
-            setLoading(false);
-            return;
-          }
-
-          // Password incorrect
-          if (error.status === 401) {
-            toast.error("Invalid password.");
-            setLoading(false);
-            return;
-          }
-
-          // Other unexpected error
-          toast.error(error.message);
+          toast.error("Invalid password. Please try again.");
           setLoading(false);
           return;
         }
