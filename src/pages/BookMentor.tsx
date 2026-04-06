@@ -82,12 +82,13 @@ const BookMentor = () => {
       setCurrentUser(user);
 
       // Find mentor by username
-      const profileResult: any = await supabase
+      // @ts-ignore - username column added via migration
+      const profileResult = await supabase
         .from("profiles")
         .select("user_id, full_name, avatar_url, bio, email")
-        .eq("username" as any, username)
+        .eq("username", username)
         .maybeSingle();
-      const profileData = profileResult.data;
+      const profileData = profileResult.data as any;
 
       if (!profileData) {
         setNotFound(true);

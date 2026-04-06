@@ -38,12 +38,13 @@ const CancelBooking = () => {
   useEffect(() => {
     const load = async () => {
       // Find booking by cancel_token
-      const bookingResult: any = await supabase
+      // @ts-ignore - cancel_token column added via migration
+      const bookingResult = await supabase
         .from("bookings")
         .select("*")
-        .eq("cancel_token" as any, token)
+        .eq("cancel_token", token)
         .maybeSingle();
-      const data = bookingResult.data;
+      const data = bookingResult.data as any;
       const error = bookingResult.error;
 
       if (!data || error) {
