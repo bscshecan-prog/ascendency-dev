@@ -1,18 +1,46 @@
+/**
+ * Purpose: Dashboard layout with sidebar navigation and notification dot for upcoming sessions
+ * DB tables: bookings (for notification dot check)
+ */
 import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { format, addHours } from "date-fns";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
-  const { profile, roles, signOut } = useAuth();
+  const { user, profile, roles, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [hasUpcomingSession, setHasUpcomingSession] = useState(false);
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
+
+  // Check for sessions in next 24 hours (notification dot)
+  useEffect(() => {
+    if (!user) return;
+    const check = async () => {
+      const now = new Date();
+      const tomorrow = addHours(now, 24);
+      const todayStr = format(now, "yyyy-MM-dd");
+      const tomorrowStr = format(tomorrow, "yyyy-MM-dd");
+
+      const { count } = await supabase
+        .from("bookings")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "confirmed")
+        .gte("booking_date", todayStr)
+        .lte("booking_date", tomorrowStr);
+
+      setHasUpcomingSession((count || 0) > 0);
+    };
+    check();
+  }, [user]);
 
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -20,7 +48,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "Explore", href: "/dashboard/explore", icon: Users },
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
-    { label: "Sessions", href: "/dashboard/sessions", icon: Calendar },
+    { label: "Sessions", href: "/dashboard/sessions", icon: Calendar, dot: hasUpcomingSession },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
@@ -54,7 +82,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
                   key={item.href}
                   to={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-body text-sm transition-colors ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-body text-sm transition-colors relative ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "text-foreground/70 hover:bg-muted hover:text-foreground"
@@ -62,6 +90,9 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
+                  {"dot" in item && item.dot && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-destructive" />
+                  )}
                 </Link>
               );
             })}

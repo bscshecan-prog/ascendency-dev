@@ -1,11 +1,18 @@
+/**
+ * Purpose: Upcoming sessions widget for Dashboard, Home — shows next 7 days of bookings with countdown badges
+ * DB tables: bookings, profiles
+ * Emails: none
+ */
 import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { CalendarClock, Clock, Globe } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CalendarClock, Clock, Globe, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, differenceInCalendarDays, differenceInHours } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -18,6 +25,7 @@ function utcTimeToLocal(dateStr: string, utcTime: string): string {
 
 interface UpcomingSessionsProps {
   userId: string;
+  showCancelButton?: boolean;
 }
 
 interface BookingWithProfile {
@@ -29,11 +37,12 @@ interface BookingWithProfile {
   end_time: string;
   notes: string | null;
   timezone: string | null;
+  cancel_token?: string;
   partner_name: string;
   partner_avatar: string | null;
 }
 
-const UpcomingSessions = ({ userId }: UpcomingSessionsProps) => {
+const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessionsProps) => {
   const [bookings, setBookings] = useState<BookingWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -47,7 +56,7 @@ const UpcomingSessions = ({ userId }: UpcomingSessionsProps) => {
         .eq("status", "confirmed")
         .gte("booking_date", today)
         .order("booking_date", { ascending: true })
-        .limit(5);
+        .limit(10);
 
       if (data?.length) {
         const userIds = new Set<string>();
@@ -77,6 +86,38 @@ const UpcomingSessions = ({ userId }: UpcomingSessionsProps) => {
   if (loading) return null;
   if (bookings.length === 0) return null;
 
+  const getCountdownBadge = (dateStr: string) => {
+    const today = new Date();
+    const bookingDate = parseISO(dateStr);
+    const daysAway = differenceInCalendarDays(bookingDate, today);
+
+    if (daysAway === 0) {
+      return <Badge className="font-body text-[10px] bg-destructive text-destructive-foreground">Today</Badge>;
+    }
+    if (daysAway === 1) {
+      return <Badge className="font-body text-[10px] bg-amber-500 text-white">Tomorrow</Badge>;
+    }
+    if (daysAway <= 7) {
+      return <Badge variant="secondary" className="font-body text-[10px]">In {daysAway} days</Badge>;
+    }
+    return null;
+  };
+
+  const handleCancel = async (booking: BookingWithProfile) => {
+    if ((booking as any).cancel_token) {
+      navigate(`/cancel/${(booking as any).cancel_token}`);
+    } else {
+      // Direct cancel
+      const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", booking.id);
+      if (error) {
+        toast.error("Failed to cancel.");
+      } else {
+        setBookings(prev => prev.filter(b => b.id !== booking.id));
+        toast.success("Session cancelled.");
+      }
+    }
+  };
+
   return (
     <Card className="shadow-card">
       <CardHeader className="pb-3">
@@ -95,10 +136,11 @@ const UpcomingSessions = ({ userId }: UpcomingSessionsProps) => {
       </CardHeader>
       <CardContent className="space-y-3 pt-0">
         {bookings.map(b => {
-          const isToday = b.booking_date === format(new Date(), "yyyy-MM-dd");
-          const tomorrow = new Date();
-          tomorrow.setDate(tomorrow.getDate() + 1);
-          const isTomorrow = b.booking_date === format(tomorrow, "yyyy-MM-dd");
+          // Check if > 1 hour away for cancel eligibility
+          const [y, mo, d] = b.booking_date.split("-").map(Number);
+          const [h, m] = b.start_time.slice(0, 5).split(":").map(Number);
+          const sessionTime = new Date(Date.UTC(y, mo - 1, d, h, m));
+          const hoursAway = differenceInHours(sessionTime, new Date());
 
           return (
             <div key={b.id} className="flex items-center gap-3 p-3 rounded-lg border bg-card">
@@ -120,12 +162,12 @@ const UpcomingSessions = ({ userId }: UpcomingSessionsProps) => {
                   </span>
                 </div>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                {isToday && (
-                  <Badge className="font-body text-[10px] bg-primary text-primary-foreground">Today</Badge>
-                )}
-                {isTomorrow && (
-                  <Badge variant="secondary" className="font-body text-[10px]">Tomorrow</Badge>
+              <div className="flex items-center gap-2">
+                {getCountdownBadge(b.booking_date)}
+                {showCancelButton && hoursAway > 1 && (
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCancel(b)}>
+                    <X className="h-3 w-3" />
+                  </Button>
                 )}
               </div>
             </div>
