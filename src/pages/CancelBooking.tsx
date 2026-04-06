@@ -38,11 +38,13 @@ const CancelBooking = () => {
   useEffect(() => {
     const load = async () => {
       // Find booking by cancel_token
-      const { data, error } = await (supabase
+      const bookingResult: any = await supabase
         .from("bookings")
         .select("*")
         .eq("cancel_token" as any, token)
-        .maybeSingle() as any);
+        .maybeSingle();
+      const data = bookingResult.data;
+      const error = bookingResult.error;
 
       if (!data || error) {
         setNotFound(true);
