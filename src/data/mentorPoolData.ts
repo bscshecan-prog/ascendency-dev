@@ -13,7 +13,7 @@ export interface MentorImportData {
 
 export const MENTOR_POOL_DATA: MentorImportData[] = [
   {
-    email: "hilinaayenew47@gmail.com",
+    email: "bethelhemgebeyehu@gmail.com",
     full_name: "Yaa Gyapong",
     expertise: ["Data Science & Analytics", "Product Management"],
     linkedin_url: "https://linkedin.com/in/yaa-gyapong",
