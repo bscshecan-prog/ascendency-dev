@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Users, MessageSquare, Target, Calendar } from "lucide-react";
 import ActivationBanner from "@/components/ActivationBanner";
 import MentorStatusBanner from "@/components/MentorStatusBanner";
+import UpcomingSessions from "@/components/dashboard/UpcomingSessions";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -76,6 +77,8 @@ const Dashboard = () => {
             );
           })}
         </div>
+
+        <UpcomingSessions userId={user.id} />
       </div>
     </DashboardLayout>
   );
