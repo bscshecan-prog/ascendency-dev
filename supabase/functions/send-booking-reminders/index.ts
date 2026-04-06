@@ -1,3 +1,8 @@
+/**
+ * Purpose: Send 24-hour booking reminder emails via pg_cron daily job
+ * DB tables: bookings, profiles
+ * Emails: booking-reminder-mentor, booking-reminder-booker
+ */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { format } from 'npm:date-fns@3'
 
@@ -15,16 +20,17 @@ Deno.serve(async (req) => {
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-  // Find bookings for tomorrow (UTC date)
+  // Find bookings for tomorrow (UTC date) that haven't had reminders sent
   const tomorrow = new Date()
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   const tomorrowStr = format(tomorrow, 'yyyy-MM-dd')
 
   const { data: bookings, error } = await supabase
     .from('bookings')
-    .select('id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, status')
+    .select('id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, status, reminder_sent, cancel_token')
     .eq('booking_date', tomorrowStr)
     .eq('status', 'confirmed')
+    .eq('reminder_sent', false)
 
   if (error) {
     console.error('Failed to fetch bookings', error)
@@ -103,6 +109,12 @@ Deno.serve(async (req) => {
         },
       },
     })
+
+    // Mark reminder as sent to prevent duplicates
+    await supabase
+      .from('bookings')
+      .update({ reminder_sent: true })
+      .eq('id', booking.id)
 
     sentCount++
   }

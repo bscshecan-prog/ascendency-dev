@@ -14,7 +14,7 @@ import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye, Trash2 } from
 import { toast } from "sonner";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
-import MentorAvailabilitySettings from "@/components/settings/MentorAvailabilitySettings";
+import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import {
   Select,
@@ -709,7 +709,7 @@ const Settings = () => {
         )}
 
         {/* Mentor Availability (mentors only) */}
-        {isMentor && user && <MentorAvailabilitySettings userId={user.id} />}
+        {isMentor && user && <MentorBookingSettings userId={user.id} />}
 
         <div className="flex justify-end pb-8">
           <Button onClick={handleSave} disabled={saving} className="font-body px-8">

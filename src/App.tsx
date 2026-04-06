@@ -22,6 +22,8 @@ import Courses from "./pages/Courses.tsx";
 import ProfilePreview from "./pages/ProfilePreview.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import VerifyEmail from "./pages/VerifyEmail.tsx";
+import BookMentor from "./pages/BookMentor.tsx";
+import CancelBooking from "./pages/CancelBooking.tsx";
 
 const queryClient = new QueryClient();
 
@@ -51,6 +53,8 @@ const App = () => (
             <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/book/:username" element={<BookMentor />} />
+            <Route path="/cancel/:token" element={<CancelBooking />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

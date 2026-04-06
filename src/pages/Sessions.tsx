@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import MentorCalendar from "@/components/sessions/MentorCalendar";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, isPast, isToday, parseISO } from "date-fns";
+import { format, isPast, isToday, parseISO, differenceInCalendarDays } from "date-fns";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -274,7 +275,13 @@ const Sessions = () => {
               </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <Badge variant="secondary" className="font-body text-xs">One-on-one</Badge>
+              {(() => {
+                const daysAway = differenceInCalendarDays(parseISO(b.booking_date), new Date());
+                if (daysAway === 0) return <Badge className="font-body text-[10px] bg-destructive text-destructive-foreground">Today</Badge>;
+                if (daysAway === 1) return <Badge className="font-body text-[10px] bg-amber-500/80 text-primary-foreground">Tomorrow</Badge>;
+                if (daysAway > 1 && daysAway <= 7) return <Badge variant="secondary" className="font-body text-[10px]">In {daysAway} days</Badge>;
+                return <Badge variant="secondary" className="font-body text-xs">One-on-one</Badge>;
+              })()}
               {!isMyBooking && isMentor && (
                 <span className="font-body text-[10px] text-muted-foreground">
                   Booked by {b.booker_id === b.mentor_id ? "you" : "mentee"}
@@ -351,6 +358,7 @@ const Sessions = () => {
             <TabsTrigger value="upcoming">Upcoming ({upcomingBookings.length})</TabsTrigger>
             <TabsTrigger value="past">Past ({pastBookings.length})</TabsTrigger>
             <TabsTrigger value="logs">Session Logs</TabsTrigger>
+            {isMentor && <TabsTrigger value="calendar">My Calendar</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="upcoming" className="space-y-3 mt-4">
@@ -445,6 +453,12 @@ const Sessions = () => {
               )}
             </div>
           </TabsContent>
+
+          {isMentor && user && (
+            <TabsContent value="calendar" className="mt-4">
+              <MentorCalendar userId={user.id} />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </DashboardLayout>

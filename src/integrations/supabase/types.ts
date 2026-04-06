@@ -71,47 +71,97 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_slots: {
+        Row: {
+          created_at: string
+          duration_minutes: number
+          id: string
+          mentor_id: string
+          slot_end: string
+          slot_start: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          mentor_id: string
+          slot_end: string
+          slot_start: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          mentor_id?: string
+          slot_end?: string
+          slot_start?: string
+          status?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           booker_id: string
           booking_date: string
+          cancel_token: string | null
           created_at: string
           end_time: string
           id: string
           mentor_id: string
           notes: string | null
+          reminder_sent: boolean | null
+          slot_id: string | null
           start_time: string
           status: string
           timezone: string | null
+          title: string | null
           updated_at: string
         }
         Insert: {
           booker_id: string
           booking_date: string
+          cancel_token?: string | null
           created_at?: string
           end_time: string
           id?: string
           mentor_id: string
           notes?: string | null
+          reminder_sent?: boolean | null
+          slot_id?: string | null
           start_time: string
           status?: string
           timezone?: string | null
+          title?: string | null
           updated_at?: string
         }
         Update: {
           booker_id?: string
           booking_date?: string
+          cancel_token?: string | null
           created_at?: string
           end_time?: string
           id?: string
           mentor_id?: string
           notes?: string | null
+          reminder_sent?: boolean | null
+          slot_id?: string | null
           start_time?: string
           status?: string
           timezone?: string | null
+          title?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "bookings_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "booking_slots"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       course_progress: {
         Row: {
@@ -303,6 +353,7 @@ export type Database = {
           id: string
           mentor_id: string
           start_time: string
+          timezone: string | null
         }
         Insert: {
           created_at?: string
@@ -311,6 +362,7 @@ export type Database = {
           id?: string
           mentor_id: string
           start_time: string
+          timezone?: string | null
         }
         Update: {
           created_at?: string
@@ -319,6 +371,7 @@ export type Database = {
           id?: string
           mentor_id?: string
           start_time?: string
+          timezone?: string | null
         }
         Relationships: []
       }
@@ -343,6 +396,39 @@ export type Database = {
           id?: string
           mentor_id?: string
           reason?: string | null
+        }
+        Relationships: []
+      }
+      mentor_booking_settings: {
+        Row: {
+          buffer_minutes: number
+          created_at: string
+          id: string
+          max_bookings_per_day: number
+          mentor_id: string
+          minimum_notice: string
+          session_duration: number
+          updated_at: string
+        }
+        Insert: {
+          buffer_minutes?: number
+          created_at?: string
+          id?: string
+          max_bookings_per_day?: number
+          mentor_id: string
+          minimum_notice?: string
+          session_duration?: number
+          updated_at?: string
+        }
+        Update: {
+          buffer_minutes?: number
+          created_at?: string
+          id?: string
+          max_bookings_per_day?: number
+          mentor_id?: string
+          minimum_notice?: string
+          session_duration?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -478,6 +564,7 @@ export type Database = {
           portfolio_url: string | null
           updated_at: string
           user_id: string
+          username: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -494,6 +581,7 @@ export type Database = {
           portfolio_url?: string | null
           updated_at?: string
           user_id: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -510,6 +598,7 @@ export type Database = {
           portfolio_url?: string | null
           updated_at?: string
           user_id?: string
+          username?: string | null
         }
         Relationships: []
       }
