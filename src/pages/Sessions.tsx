@@ -453,6 +453,12 @@ const Sessions = () => {
               )}
             </div>
           </TabsContent>
+
+          {isMentor && user && (
+            <TabsContent value="calendar" className="mt-4">
+              <MentorCalendar userId={user.id} />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </DashboardLayout>
