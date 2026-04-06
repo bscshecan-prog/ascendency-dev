@@ -95,7 +95,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
       return <Badge className="font-body text-[10px] bg-destructive text-destructive-foreground">Today</Badge>;
     }
     if (daysAway === 1) {
-      return <Badge className="font-body text-[10px] bg-amber-500 text-white">Tomorrow</Badge>;
+      return <Badge className="font-body text-[10px] bg-amber-500/80 text-primary-foreground">Tomorrow</Badge>;
     }
     if (daysAway <= 7) {
       return <Badge variant="secondary" className="font-body text-[10px]">In {daysAway} days</Badge>;
