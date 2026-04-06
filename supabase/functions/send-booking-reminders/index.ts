@@ -1,0 +1,116 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { format } from 'npm:date-fns@3'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders })
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+  const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+  // Find bookings for tomorrow (UTC date)
+  const tomorrow = new Date()
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+  const tomorrowStr = format(tomorrow, 'yyyy-MM-dd')
+
+  const { data: bookings, error } = await supabase
+    .from('bookings')
+    .select('id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, status')
+    .eq('booking_date', tomorrowStr)
+    .eq('status', 'confirmed')
+
+  if (error) {
+    console.error('Failed to fetch bookings', error)
+    return new Response(JSON.stringify({ error: 'Failed to fetch bookings' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (!bookings?.length) {
+    console.log('No bookings for tomorrow', { date: tomorrowStr })
+    return new Response(JSON.stringify({ sent: 0 }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  // Gather all unique user IDs
+  const userIds = new Set<string>()
+  bookings.forEach(b => { userIds.add(b.mentor_id); userIds.add(b.booker_id) })
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, email')
+    .in('user_id', Array.from(userIds))
+
+  const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || [])
+
+  let sentCount = 0
+
+  for (const booking of bookings) {
+    const mentor = profileMap.get(booking.mentor_id)
+    const booker = profileMap.get(booking.booker_id)
+
+    if (!mentor?.email || !booker?.email) continue
+
+    // Convert UTC start_time to a display time using the booking's stored timezone
+    const [h, m] = booking.start_time.split(':').map(Number)
+    const utcDate = new Date(Date.UTC(
+      tomorrow.getUTCFullYear(), tomorrow.getUTCMonth(), tomorrow.getUTCDate(), h, m
+    ))
+    const tz = booking.timezone || 'UTC'
+    const formattedTime = utcDate.toLocaleTimeString('en-US', {
+      hour: '2-digit', minute: '2-digit', hour12: true, timeZone: tz,
+    })
+    const formattedDate = format(tomorrow, 'EEEE, MMMM d, yyyy')
+
+    // Send reminder to mentor
+    await supabase.functions.invoke('send-transactional-email', {
+      body: {
+        templateName: 'booking-reminder-mentor',
+        recipientEmail: mentor.email,
+        idempotencyKey: `reminder-mentor-${booking.id}`,
+        templateData: {
+          mentorName: mentor.full_name,
+          bookerName: booker.full_name,
+          date: formattedDate,
+          time: formattedTime,
+          timezone: tz,
+        },
+      },
+    })
+
+    // Send reminder to booker
+    await supabase.functions.invoke('send-transactional-email', {
+      body: {
+        templateName: 'booking-reminder-booker',
+        recipientEmail: booker.email,
+        idempotencyKey: `reminder-booker-${booking.id}`,
+        templateData: {
+          bookerName: booker.full_name,
+          mentorName: mentor.full_name,
+          date: formattedDate,
+          time: formattedTime,
+          timezone: tz,
+        },
+      },
+    })
+
+    sentCount++
+  }
+
+  console.log(`Sent ${sentCount * 2} reminder emails for ${sentCount} bookings`)
+
+  return new Response(JSON.stringify({ sent: sentCount * 2 }), {
+    status: 200,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+})
