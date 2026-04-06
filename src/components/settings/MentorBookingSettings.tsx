@@ -21,7 +21,17 @@ import { cn } from "@/lib/utils";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-const TIMEZONES = Intl.supportedValuesOf("timeZone");
+const TIMEZONES = [
+  "Africa/Abidjan","Africa/Accra","Africa/Cairo","Africa/Casablanca","Africa/Johannesburg","Africa/Lagos","Africa/Nairobi",
+  "America/Anchorage","America/Argentina/Buenos_Aires","America/Bogota","America/Chicago","America/Denver","America/Halifax",
+  "America/Los_Angeles","America/Mexico_City","America/New_York","America/Sao_Paulo","America/Toronto","America/Vancouver",
+  "Asia/Bangkok","Asia/Colombo","Asia/Dubai","Asia/Hong_Kong","Asia/Jakarta","Asia/Karachi","Asia/Kolkata","Asia/Kuala_Lumpur",
+  "Asia/Seoul","Asia/Shanghai","Asia/Singapore","Asia/Tokyo",
+  "Atlantic/Reykjavik","Australia/Melbourne","Australia/Perth","Australia/Sydney",
+  "Europe/Amsterdam","Europe/Athens","Europe/Berlin","Europe/Dublin","Europe/Istanbul","Europe/London","Europe/Madrid",
+  "Europe/Moscow","Europe/Paris","Europe/Rome","Europe/Stockholm","Europe/Warsaw","Europe/Zurich",
+  "Pacific/Auckland","Pacific/Fiji","Pacific/Honolulu","UTC",
+];
 
 interface TimeSlot {
   id?: string;
