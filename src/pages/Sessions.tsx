@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import MentorCalendar from "@/components/sessions/MentorCalendar";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -357,6 +358,7 @@ const Sessions = () => {
             <TabsTrigger value="upcoming">Upcoming ({upcomingBookings.length})</TabsTrigger>
             <TabsTrigger value="past">Past ({pastBookings.length})</TabsTrigger>
             <TabsTrigger value="logs">Session Logs</TabsTrigger>
+            {isMentor && <TabsTrigger value="calendar">My Calendar</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="upcoming" className="space-y-3 mt-4">
