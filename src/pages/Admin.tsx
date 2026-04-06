@@ -8,7 +8,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Sparkles, Shield, UserPlus, Ticket, Copy, Loader2, Trash2, Ban, ClipboardList, MessageSquare, Upload } from "lucide-react";
+import {
+  Check,
+  X,
+  Sparkles,
+  Shield,
+  UserPlus,
+  Ticket,
+  Copy,
+  Loader2,
+  Trash2,
+  Ban,
+  ClipboardList,
+  MessageSquare,
+  Upload,
+} from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
@@ -81,29 +95,30 @@ const Admin = () => {
 
     // Pending pairings — enrich with names
     if (pairings?.length) {
-      setPendingPairings(pairings.map((p) => ({
-        ...p,
-        mentor_name: allProfileMap.get(p.mentor_id)?.full_name || "Unknown",
-        mentee_name: allProfileMap.get(p.mentee_id)?.full_name || "Unknown",
-      })));
+      setPendingPairings(
+        pairings.map((p) => ({
+          ...p,
+          mentor_name: allProfileMap.get(p.mentor_id)?.full_name || "Unknown",
+          mentee_name: allProfileMap.get(p.mentee_id)?.full_name || "Unknown",
+        })),
+      );
     } else {
       setPendingPairings([]);
     }
 
     // All users with roles
     if (allProfiles) {
-      setAllUsers(allProfiles.map((p) => ({
-        ...p,
-        roles: (allRoles || []).filter((r) => r.user_id === p.user_id).map((r) => r.role),
-      })));
+      setAllUsers(
+        allProfiles.map((p) => ({
+          ...p,
+          roles: (allRoles || []).filter((r) => r.user_id === p.user_id).map((r) => r.role),
+        })),
+      );
     }
   };
 
   const fetchCodes = async () => {
-    const { data: codes } = await supabase
-      .from("discount_codes")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data: codes } = await supabase.from("discount_codes").select("*").order("created_at", { ascending: false });
 
     const allCodes = codes || [];
     setDiscountCodes(allCodes);
@@ -124,9 +139,7 @@ const Admin = () => {
       return `ASC-${segment()}-${segment()}`;
     });
 
-    const { error } = await supabase
-      .from("discount_codes")
-      .insert(newCodes.map((code) => ({ code })));
+    const { error } = await supabase.from("discount_codes").insert(newCodes.map((code) => ({ code })));
 
     if (error) {
       toast.error("Failed to generate codes.");
@@ -139,7 +152,10 @@ const Admin = () => {
 
   const approveMentor = async (userId: string) => {
     const mentor = pendingMentors.find((m) => m.user_id === userId);
-    const { error: updateError } = await supabase.from("mentor_details").update({ approval_status: "approved" }).eq("user_id", userId);
+    const { error: updateError } = await supabase
+      .from("mentor_details")
+      .update({ approval_status: "approved" })
+      .eq("user_id", userId);
     if (updateError) {
       toast.error("Failed to approve mentor. Please try again.");
       console.error("Mentor approval update failed:", updateError);
@@ -167,7 +183,10 @@ const Admin = () => {
 
   const rejectMentor = async (userId: string) => {
     const mentor = pendingMentors.find((m) => m.user_id === userId);
-    const { error: updateError } = await supabase.from("mentor_details").update({ approval_status: "rejected" }).eq("user_id", userId);
+    const { error: updateError } = await supabase
+      .from("mentor_details")
+      .update({ approval_status: "rejected" })
+      .eq("user_id", userId);
     if (updateError) {
       toast.error("Failed to reject mentor. Please try again.");
       console.error("Mentor rejection update failed:", updateError);
@@ -234,14 +253,19 @@ const Admin = () => {
       else toast.error("Failed to create pairing.");
     } else {
       toast.success("AI match approved and created!");
-      setAiSuggestions((prev) => prev.filter((s) => !(s.mentor_id === suggestion.mentor_id && s.mentee_id === suggestion.mentee_id)));
+      setAiSuggestions((prev) =>
+        prev.filter((s) => !(s.mentor_id === suggestion.mentor_id && s.mentee_id === suggestion.mentee_id)),
+      );
     }
   };
 
   const promoteToAdmin = async () => {
     if (!promoteEmail.trim()) return;
     const targetUser = allUsers.find((u) => u.email === promoteEmail.trim());
-    if (!targetUser) { toast.error("User not found."); return; }
+    if (!targetUser) {
+      toast.error("User not found.");
+      return;
+    }
 
     const { error } = await supabase.from("user_roles").insert({
       user_id: targetUser.user_id,
@@ -271,7 +295,7 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="mentors">
-          <TabsList className="font-body">
+          <TabsList className="font-body flex-wrap h-auto w-full justify-start gap-1 p-1">
             <TabsTrigger value="mentors">Pending Mentors ({pendingMentors.length})</TabsTrigger>
             <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
             <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
@@ -307,7 +331,9 @@ const Admin = () => {
                     <p className="font-body text-sm text-muted-foreground">{m.profile?.email}</p>
                     <div className="flex gap-1 mt-1">
                       {m.specializations?.map((s: string) => (
-                        <Badge key={s} variant="secondary" className="font-body text-xs">{s}</Badge>
+                        <Badge key={s} variant="secondary" className="font-body text-xs">
+                          {s}
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -322,7 +348,9 @@ const Admin = () => {
                 </CardContent>
               </Card>
             ))}
-            {pendingMentors.length === 0 && <p className="font-body text-muted-foreground text-center py-8">No pending mentor approvals.</p>}
+            {pendingMentors.length === 0 && (
+              <p className="font-body text-muted-foreground text-center py-8">No pending mentor approvals.</p>
+            )}
           </TabsContent>
 
           <TabsContent value="pairings" className="space-y-4 mt-4">
@@ -348,7 +376,9 @@ const Admin = () => {
                 </CardContent>
               </Card>
             ))}
-            {pendingPairings.length === 0 && <p className="font-body text-muted-foreground text-center py-8">No pending pairings.</p>}
+            {pendingPairings.length === 0 && (
+              <p className="font-body text-muted-foreground text-center py-8">No pending pairings.</p>
+            )}
           </TabsContent>
 
           <TabsContent value="ai" className="space-y-4 mt-4">
@@ -369,7 +399,12 @@ const Admin = () => {
                     <Button size="sm" onClick={() => acceptAiMatch(s)} className="font-body">
                       <Check className="h-4 w-4 mr-1" /> Accept
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => setAiSuggestions((prev) => prev.filter((_, idx) => idx !== i))} className="font-body">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setAiSuggestions((prev) => prev.filter((_, idx) => idx !== i))}
+                      className="font-body"
+                    >
                       <X className="h-4 w-4 mr-1" /> Dismiss
                     </Button>
                   </div>
@@ -393,7 +428,12 @@ const Admin = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex gap-2">
-                  <Input placeholder="User email..." value={promoteEmail} onChange={(e) => setPromoteEmail(e.target.value)} className="font-body" />
+                  <Input
+                    placeholder="User email..."
+                    value={promoteEmail}
+                    onChange={(e) => setPromoteEmail(e.target.value)}
+                    className="font-body"
+                  />
                   <Button onClick={promoteToAdmin} className="font-body">
                     <Shield className="h-4 w-4 mr-1" /> Promote
                   </Button>
@@ -410,7 +450,9 @@ const Admin = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {u.roles.map((r: string) => (
-                      <Badge key={r} variant="secondary" className="font-body text-xs">{r}</Badge>
+                      <Badge key={r} variant="secondary" className="font-body text-xs">
+                        {r}
+                      </Badge>
                     ))}
                     <Button
                       size="icon"
@@ -462,7 +504,11 @@ const Admin = () => {
                     className="font-body w-32"
                   />
                   <Button onClick={generateCodes} disabled={generatingCodes} className="font-body">
-                    {generatingCodes ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Ticket className="h-4 w-4 mr-1" />}
+                    {generatingCodes ? (
+                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                    ) : (
+                      <Ticket className="h-4 w-4 mr-1" />
+                    )}
                     Generate
                   </Button>
                 </div>
@@ -508,9 +554,13 @@ const Admin = () => {
                     <code className="font-mono text-sm">{c.code}</code>
                     <div className="flex items-center gap-2">
                       {c.redeemed_by ? (
-                        <Badge variant="secondary" className="font-body text-xs">Used</Badge>
+                        <Badge variant="secondary" className="font-body text-xs">
+                          Used
+                        </Badge>
                       ) : (
-                        <Badge variant="outline" className="font-body text-xs">Available</Badge>
+                        <Badge variant="outline" className="font-body text-xs">
+                          Available
+                        </Badge>
                       )}
                       <button
                         className="text-muted-foreground hover:text-foreground"
@@ -603,25 +653,33 @@ const Admin = () => {
                       <div className="min-w-0">
                         <p className="font-body text-sm font-medium truncate">{l.deleted_email}</p>
                         <div className="flex flex-wrap gap-1.5 mt-1">
-                          <Badge variant="secondary" className="font-body text-xs">{l.deleted_user_role}</Badge>
-                          <Badge variant={l.initiated_by === "self" ? "outline" : "default"} className="font-body text-xs">
+                          <Badge variant="secondary" className="font-body text-xs">
+                            {l.deleted_user_role}
+                          </Badge>
+                          <Badge
+                            variant={l.initiated_by === "self" ? "outline" : "default"}
+                            className="font-body text-xs"
+                          >
                             {l.initiated_by === "self" ? "Self-deleted" : "Admin-deleted"}
                           </Badge>
                           {l.email_blocked && (
-                            <Badge variant="destructive" className="font-body text-xs">Blocked</Badge>
+                            <Badge variant="destructive" className="font-body text-xs">
+                              Blocked
+                            </Badge>
                           )}
                         </div>
-                        {l.reason && (
-                          <p className="font-body text-xs text-muted-foreground mt-1">Reason: {l.reason}</p>
-                        )}
+                        {l.reason && <p className="font-body text-xs text-muted-foreground mt-1">Reason: {l.reason}</p>}
                       </div>
                       <p className="font-body text-xs text-muted-foreground shrink-0">
-                        {new Date(l.created_at).toLocaleDateString()} {new Date(l.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(l.created_at).toLocaleDateString()}{" "}
+                        {new Date(l.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
                   ))}
                 {deletionLog.length === 0 && (
-                  <p className="font-body text-sm text-muted-foreground text-center py-8">No account deletions recorded.</p>
+                  <p className="font-body text-sm text-muted-foreground text-center py-8">
+                    No account deletions recorded.
+                  </p>
                 )}
               </CardContent>
             </Card>
@@ -638,9 +696,15 @@ const Admin = () => {
 
         <AdminDeleteUserDialog
           open={!!deleteUser}
-          onOpenChange={(open) => { if (!open) setDeleteUser(null); }}
+          onOpenChange={(open) => {
+            if (!open) setDeleteUser(null);
+          }}
           user={deleteUser}
-          onDeleted={() => { fetchAll(); fetchBlockedEmails(); fetchDeletionLog(); }}
+          onDeleted={() => {
+            fetchAll();
+            fetchBlockedEmails();
+            fetchDeletionLog();
+          }}
         />
       </div>
     </AdminLayout>
