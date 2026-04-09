@@ -20,8 +20,16 @@ const Dashboard = () => {
       const pairingCol = isMentor ? "mentor_id" : "mentee_id";
 
       const [pairings, messages, sessions] = await Promise.all([
-        supabase.from("pairings").select("id", { count: "exact", head: true }).eq(pairingCol, user.id).eq("status", "active"),
-        supabase.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", user.id).eq("read", false),
+        supabase
+          .from("pairings")
+          .select("id", { count: "exact", head: true })
+          .eq(pairingCol, user.id)
+          .eq("status", "active"),
+        supabase
+          .from("messages")
+          .select("id", { count: "exact", head: true })
+          .eq("receiver_id", user.id)
+          .eq("read", false),
         supabase.from("session_logs").select("id", { count: "exact", head: true }).eq("logged_by", user.id),
       ]);
 
@@ -65,12 +73,14 @@ const Dashboard = () => {
             return (
               <Card key={stat.label} className="shadow-card">
                 <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between min-h-[80px]">
                     <div>
-                      <p className="font-body text-sm text-muted-foreground">{stat.label}</p>
-                      <p className="font-display text-3xl font-bold mt-1">{stat.value}</p>
+                      <p className="font-body text-sm text-muted-foreground min-h-[2.5rem] flex items-start">
+                        {stat.label}
+                      </p>
+                      <p className="font-display text-3xl font-bold mt-2">{stat.value}</p>
                     </div>
-                    <Icon className={`h-8 w-8 ${stat.color} opacity-60`} />
+                    <Icon className={`h-8 w-8 ${stat.color} opacity-60 mt-1`} />
                   </div>
                 </CardContent>
               </Card>
