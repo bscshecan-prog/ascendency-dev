@@ -52,7 +52,7 @@ const levels = [
     description:
       "Go further with dedicated mentorship. Get paired with a personal mentor, join leadership workshops, and accelerate your career with structured support.",
     features: [
-      { name: "All of the above, plus", detail: "" },
+      { name: "All Curious tier benefits, with the addition of", detail: "" },
       {
         name: "Monthly meetings with your personal mentor",
         detail: "One-on-one sessions tailored to your goals and career stage.",
@@ -85,10 +85,10 @@ const levels = [
     description:
       "Our ApprentSis programme is open to mentees who have completed our three-month programme. We help you find a placement to take you to the next step in your career.",
     features: [
-      { name: "Everything in Mentee, plus", detail: "" },
+      { name: "Building on the Mentee tier, members also receive", detail: "" },
       {
         name: "Access to Bloom & Build Brunches",
-        detail: "Exclusive in-person and virtual gatherings with industry leaders.",
+        detail: "Exclusive invitation to our annual BSC brunch with industry leaders.", // CHANGED: was "Exclusive in-person and virtual gatherings with industry leaders."
       },
       {
         name: "Networking opportunities",
@@ -108,7 +108,7 @@ const mentorTier = {
     "You have access to all the advantages of our members — plus exclusive perks for giving back.",
   features: [
     "All member benefits included",
-    "Invite to our Bloom & Build Brunches",
+    "Exclusive Invite to our Bloom & Build Brunches", // CHANGED: was "Invite to our Bloom & Build Brunches"
     "Networking opportunities with industry leaders",
     "Shape the next generation of African professionals",
   ],
