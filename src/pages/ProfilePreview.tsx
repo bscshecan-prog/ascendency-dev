@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle, Globe } from "lucide-react";
+import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle, Globe, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -13,6 +13,7 @@ interface FormData {
   full_name: string;
   bio: string;
   email: string;
+  country: string;
   phone: string;
   linkedin_url: string;
   portfolio_url: string;
@@ -35,6 +36,7 @@ const ProfilePreview = () => {
     ? {
         full_name: formData.full_name,
         bio: formData.bio,
+        country: formData.country,
         linkedin_url: formData.linkedin_url,
         portfolio_url: formData.portfolio_url,
         expertise: formData.expertise,
@@ -45,6 +47,7 @@ const ProfilePreview = () => {
     ? {
         full_name: profile.full_name,
         bio: profile.bio,
+        country: (profile as any).country,
         linkedin_url: profile.linkedin_url,
         portfolio_url: (profile as any).portfolio_url,
         expertise: profile.expertise,
@@ -136,6 +139,11 @@ const ProfilePreview = () => {
                 {isMentor ? <><GraduationCap className="h-3.5 w-3.5 mr-1" />Mentor</> : <><Users className="h-3.5 w-3.5 mr-1" />Mentee</>}
               </Badge>
             </div>
+            {displayData.country && (
+              <p className="font-body text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
+                <MapPin className="h-4 w-4" />{displayData.country}
+              </p>
+            )}
 
             {displayData.bio ? (
               <p className="font-body text-muted-foreground mt-3 leading-relaxed">{displayData.bio}</p>
