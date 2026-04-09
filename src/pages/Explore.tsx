@@ -107,7 +107,7 @@ const Explore = () => {
     const fetchUsers = async () => {
       setFetching(true);
 
-      // Fetch only approved mentors by joining mentor_details (RLS already enforces approved-only for non-owners/non-admins)
+      // Fetch approved mentors
       const { data: mentorRows } = await supabase
         .from("mentor_details")
         .select("user_id")
@@ -115,23 +115,49 @@ const Explore = () => {
 
       const approvedMentorIds = (mentorRows || []).map((r) => r.user_id);
 
-      // Fetch profiles for approved mentors
+      // Fetch mentee role user IDs
+      const { data: menteeRoleRows } = await supabase
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "mentee");
+
+      const menteeIds = (menteeRoleRows || []).map((r) => r.user_id);
+
       let results: ExploreUser[] = [];
 
+      // Fetch mentor profiles
       if (approvedMentorIds.length > 0) {
         const { data: mentorProfiles } = await supabase
           .from("profiles")
           .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", approvedMentorIds);
 
-        results = (mentorProfiles || []).map((p) => ({
+        results.push(...(mentorProfiles || []).map((p) => ({
           ...p,
           role: "mentor" as const,
-        }));
+        })));
       }
 
-      // Exclude current user from results
-      results = results.filter((u) => u.user_id !== user.id);
+      // Fetch mentee profiles
+      if (menteeIds.length > 0) {
+        const { data: menteeProfiles } = await supabase
+          .from("profiles")
+          .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
+          .in("user_id", menteeIds);
+
+        results.push(...(menteeProfiles || []).map((p) => ({
+          ...p,
+          role: "mentee" as const,
+        })));
+      }
+
+      // Exclude current user and deduplicate (user could be both mentor & mentee)
+      const seen = new Set<string>();
+      results = results.filter((u) => {
+        if (u.user_id === user.id || seen.has(u.user_id)) return false;
+        seen.add(u.user_id);
+        return true;
+      });
 
       setUsers(results);
       setFetching(false);
