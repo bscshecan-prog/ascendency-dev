@@ -23,7 +23,7 @@ interface ExploreUser {
   isMock?: boolean;
 }
 
-const MOCK_USERS: ExploreUser[] = [
+/*const MOCK_USERS: ExploreUser[] = [
   { user_id: "mock-1", full_name: "Dr. Sarah Chen", bio: "15+ years in leadership development and executive coaching. Passionate about helping emerging leaders find their voice.", expertise: ["Leadership", "Executive Coaching", "Strategy", "Public Speaking"], interests: null, pathway_level: "Advanced", avatar_url: null, country: "United States", role: "mentor", isMock: true },
   { user_id: "mock-2", full_name: "Marcus Johnson", bio: "Serial entrepreneur with exits in fintech and edtech. Love mentoring the next generation of founders.", expertise: ["Entrepreneurship", "Fintech", "Fundraising", "Business Strategy"], interests: null, pathway_level: "Advanced", avatar_url: null, country: "United Kingdom", role: "mentor", isMock: true },
   { user_id: "mock-3", full_name: "Priya Patel", bio: "Product leader at a Fortune 500 company. Specializing in AI/ML product strategy.", expertise: ["Product Management", "AI/ML", "Data Strategy", "User Research"], interests: null, pathway_level: "Intermediate", avatar_url: null, country: "India", role: "mentor", isMock: true },
@@ -33,7 +33,7 @@ const MOCK_USERS: ExploreUser[] = [
   { user_id: "mock-7", full_name: "Carlos Rivera", bio: "Aspiring entrepreneur working on a social impact startup focused on education access in underserved communities.", expertise: null, interests: ["Social Impact", "Fundraising", "Startups", "Education"], pathway_level: "Beginner", avatar_url: null, country: "Mexico", role: "mentee", isMock: true },
   { user_id: "mock-8", full_name: "David Mensah", bio: "College junior studying computer science. Interested in internships and building real-world projects.", expertise: null, interests: ["Web Development", "Internships", "Open Source", "React"], pathway_level: "Beginner", avatar_url: null, country: "Ghana", role: "mentee", isMock: true },
 ];
-
+*/
 const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof useNavigate> }) => (
   <Card
     className="shadow-card hover:shadow-elevated transition-shadow border-l-4 cursor-pointer"
@@ -42,7 +42,9 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
   >
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
-        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
+        <div
+          className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
+        >
           {u.avatar_url ? (
             <img src={u.avatar_url} alt={u.full_name} className="w-12 h-12 rounded-full object-cover" />
           ) : (
@@ -53,21 +55,30 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
           <div className="flex items-center gap-2">
             <h3 className="font-body font-semibold text-foreground truncate">{u.full_name}</h3>
             <Badge variant={u.role === "mentor" ? "default" : "secondary"} className="font-body text-xs shrink-0">
-              {u.role === "mentor" ? <><GraduationCap className="h-3 w-3 mr-1" />Mentor</> : <><Users className="h-3 w-3 mr-1" />Mentee</>}
+              {u.role === "mentor" ? (
+                <>
+                  <GraduationCap className="h-3 w-3 mr-1" />
+                  Mentor
+                </>
+              ) : (
+                <>
+                  <Users className="h-3 w-3 mr-1" />
+                  Mentee
+                </>
+              )}
             </Badge>
           </div>
           {u.country && (
             <p className="font-body text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-              <MapPin className="h-3 w-3" />{u.country}
+              <MapPin className="h-3 w-3" />
+              {u.country}
             </p>
           )}
-          <p className="font-body text-sm text-muted-foreground line-clamp-2 mt-1">
-            {u.bio || "No bio yet"}
-          </p>
+          <p className="font-body text-sm text-muted-foreground line-clamp-2 mt-1">{u.bio || "No bio yet"}</p>
         </div>
       </div>
 
-      {(u.expertise?.length || u.interests?.length) ? (
+      {u.expertise?.length || u.interests?.length ? (
         <div className="flex flex-wrap gap-1.5 mt-3">
           {(u.expertise || u.interests || []).slice(0, 4).map((tag) => (
             <Badge key={tag} variant="outline" className="font-body text-xs">
@@ -110,7 +121,7 @@ const Explore = () => {
       if (approvedMentorIds.length > 0) {
         const { data: mentorProfiles } = await supabase
           .from("profiles")
-        .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
+          .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", approvedMentorIds);
 
         results = (mentorProfiles || []).map((p) => ({
@@ -159,7 +170,9 @@ const Explore = () => {
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
-              <TabsTrigger value="all" className="font-body">All ({users.length})</TabsTrigger>
+              <TabsTrigger value="all" className="font-body">
+                All ({users.length})
+              </TabsTrigger>
               <TabsTrigger value="mentor" className="font-body">
                 <GraduationCap className="h-4 w-4 mr-1.5" /> Mentors ({mentorCount})
               </TabsTrigger>
