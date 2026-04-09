@@ -18,15 +18,15 @@ const plans = [
     level: "curious",
     title: "Curious",
     subtitle: "Foundation Builder",
-    price: "GH₵20",
+    price: "$1",
     period: "/month",
-    description: "Build foundational skills, access curated learning resources, and get matched with mentors.",
+    description: "Start your growth journey with vetted mentors, masterclasses, workshops, and AI-powered career tools.",
     features: [
-      "AI-powered mentor matching",
-      "Access to learning resource library",
-      "Curated Coursera & partner courses",
+      "Access to our list of vetted mentors",
+      "On-Demand Masterclasses",
+      "Monthly Technical Workshops",
       "Community forum access",
-      "1 mentor session per month",
+      "Access to Ascendency AI",
       "Freelance marketplace profile",
     ],
   },
@@ -34,34 +34,29 @@ const plans = [
     level: "mentee",
     title: "Mentee",
     subtitle: "Acceleration",
-    price: "GH₵50",
+    price: "$10",
     period: "/month",
-    description: "Accelerate your growth with advanced resources, priority matching, and expanded mentorship.",
+    description: "Go further with dedicated mentorship, leadership workshops, and structured career support.",
     features: [
-      "Everything in Curious",
-      "Priority AI mentor matching",
-      "Advanced leadership courses",
-      "2 mentor sessions per month",
+      "All of the above, plus",
+      "Monthly meetings with your personal mentor",
+      "Monthly leadership workshops",
       "Featured marketplace listing",
-      "Peer mastermind groups",
-      "Career transition coaching",
+      "Monthly career building group",
     ],
     highlighted: true,
   },
   {
     level: "apprentsis",
     title: "ApprentSis",
-    price: "GH₵99",
+    subtitle: "Career Launchpad",
+    price: "$25",
     period: "/month",
-    description: "Refine your legacy, mentor the next generation, and access exclusive networks.",
+    description: "For mentees who have completed our three-month programme. We help you find a placement to take you to the next step.",
     features: [
       "Everything in Mentee",
-      "Executive mentor network",
-      "Unlimited included sessions",
-      "Private leadership retreats",
-      "Become a paid mentor on the platform",
-      "Speaking & thought leadership opportunities",
-      "White-glove onboarding",
+      "Access to Bloom & Build Brunches",
+      "Networking opportunities",
     ],
   },
 ];
@@ -275,7 +270,7 @@ const Subscribe = () => {
                 </p>
               </div>
               <Button variant="outline" className="font-body shrink-0" onClick={handleOneOff}>
-                Browse Mentors — from GH₵75
+                Browse Mentors — from $75
               </Button>
             </div>
           </CardContent>
