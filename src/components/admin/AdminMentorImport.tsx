@@ -5,8 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Upload, Loader2, CheckCircle, XCircle, AlertCircle } from "lucide-react";
-import { MENTOR_POOL_DATA } from "@/data/mentorPoolData";
+import { Upload, Loader2, CheckCircle, XCircle, AlertCircle, FileText, Copy, Trash2 } from "lucide-react";
+import { MENTOR_POOL_DATA, type MentorImportData } from "@/data/mentorPoolData";
 
 interface ImportResult {
   email: string;
@@ -19,8 +19,73 @@ const AdminMentorImport = () => {
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<ImportResult[]>([]);
   const [summary, setSummary] = useState<any>(null);
+  const [parsedMentors, setParsedMentors] = useState<MentorImportData[]>([]);
+  const [fileName, setFileName] = useState<string | null>(null);
+
+  const parseCSV = (text: string): MentorImportData[] => {
+    const lines = text.split(/\r?\n/).filter((line) => line.trim());
+    if (lines.length < 2) return [];
+
+    const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+    const dataRows = lines.slice(1);
+
+    return dataRows
+      .map((row) => {
+        // Basic comma split (doesn't handle commas in quotes, but matches request for simple internal script)
+        const values = row.split(",").map((v) => v.trim());
+        const entry: any = {};
+
+        headers.forEach((header, index) => {
+          const val = values[index];
+          if (header.includes("email")) entry.email = val;
+          else if (header.includes("name")) entry.full_name = val;
+          else if (header.includes("expertise")) entry.expertise = val ? val.split(";").map((s) => s.trim()) : [];
+          else if (header.includes("linkedin")) entry.linkedin_url = val || null;
+          else if (header.includes("phone")) entry.phone = val || null;
+          else if (header.includes("country")) entry.country = val || null;
+          else if (header.includes("avatar")) entry.avatar_url = val || null;
+        });
+
+        return entry as MentorImportData;
+      })
+      .filter((m) => m.email && m.full_name);
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      const mentors = parseCSV(text);
+      if (mentors.length > 0) {
+        setParsedMentors(mentors);
+        toast.success(`Successfully parsed ${mentors.length} mentors from ${file.name}`);
+      } else {
+        toast.error("Could not parse any valid mentor data from the file.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const clearFile = () => {
+    setFileName(null);
+    setParsedMentors([]);
+    setSummary(null);
+    setResults([]);
+  };
+
+  const copyAsTS = () => {
+    const dataToFormat = parsedMentors.length > 0 ? parsedMentors : MENTOR_POOL_DATA;
+    const formatted = `export const MENTOR_POOL_DATA: MentorImportData[] = ${JSON.stringify(dataToFormat, null, 2)};`;
+    navigator.clipboard.writeText(formatted);
+    toast.success("TypeScript code copied to clipboard!");
+  };
 
   const runImport = async () => {
+    const mentorsToImport = parsedMentors.length > 0 ? parsedMentors : MENTOR_POOL_DATA;
     setImporting(true);
     setResults([]);
     setSummary(null);
@@ -31,8 +96,8 @@ const AdminMentorImport = () => {
       const batchSize = 10;
       const allResults: ImportResult[] = [];
 
-      for (let i = 0; i < MENTOR_POOL_DATA.length; i += batchSize) {
-        const batch = MENTOR_POOL_DATA.slice(i, i + batchSize);
+      for (let i = 0; i < mentorsToImport.length; i += batchSize) {
+        const batch = mentorsToImport.slice(i, i + batchSize);
 
         const { data, error } = await supabase.functions.invoke("import-mentors", {
           body: { mentors: batch },
@@ -49,11 +114,11 @@ const AdminMentorImport = () => {
         }
 
         setResults([...allResults]);
-        setProgress(Math.min(100, Math.round(((i + batchSize) / MENTOR_POOL_DATA.length) * 100)));
+        setProgress(Math.min(100, Math.round(((i + batchSize) / mentorsToImport.length) * 100)));
       }
 
       const finalSummary = {
-        total: MENTOR_POOL_DATA.length,
+        total: mentorsToImport.length,
         success: allResults.filter((r) => r.status === "success").length,
         exists: allResults.filter((r) => r.status === "exists").length,
         errors: allResults.filter((r) => r.status === "error").length,
@@ -62,7 +127,9 @@ const AdminMentorImport = () => {
       setSummary(finalSummary);
 
       if (finalSummary.errors === 0) {
-        toast.success(`Import complete! ${finalSummary.success} mentors invited, ${finalSummary.exists} already existed.`);
+        toast.success(
+          `Import complete! ${finalSummary.success} mentors invited, ${finalSummary.exists} already existed.`,
+        );
       } else {
         toast.warning(`Import finished with ${finalSummary.errors} errors. Check the results below.`);
       }
@@ -83,14 +150,83 @@ const AdminMentorImport = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="font-body text-sm text-muted-foreground">
-            This will create accounts for <strong>{MENTOR_POOL_DATA.length} mentors</strong> from the mentor pool CSV,
-            set them as approved mentors, and send each one an invitation email to set their password.
+            You can either use the built-in mentor pool or upload a CSV file to import.
+            {parsedMentors.length > 0 ? (
+              <span>
+                {" "}
+                Ready to import <strong>{parsedMentors.length} mentors</strong> from <code>{fileName}</code>.
+              </span>
+            ) : (
+              <span>
+                {" "}
+                This will use the default <strong>{MENTOR_POOL_DATA.length} mentors</strong> from the pool.
+              </span>
+            )}
           </p>
 
-          {!importing && !summary && (
-            <Button onClick={runImport} className="font-body">
-              <Upload className="h-4 w-4 mr-2" /> Import & Send Invitations
-            </Button>
+          <div className="flex flex-wrap gap-3 items-center">
+            <div className="relative">
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleFileUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                id="csv-upload"
+              />
+              <Button variant="outline" className="font-body">
+                <FileText className="h-4 w-4 mr-2" />
+                {fileName ? "Change CSV" : "Upload CSV"}
+              </Button>
+            </div>
+
+            {fileName && (
+              <Button variant="ghost" onClick={clearFile} className="text-destructive font-body">
+                <Trash2 className="h-4 w-4 mr-2" /> Clear
+              </Button>
+            )}
+
+            {!importing && !summary && (
+              <Button onClick={runImport} className="font-body">
+                <Upload className="h-4 w-4 mr-2" />
+                {parsedMentors.length > 0 ? "Import Uploaded CSV" : "Import Default Pool"}
+              </Button>
+            )}
+
+            {(parsedMentors.length > 0 || !summary) && (
+              <Button variant="secondary" onClick={copyAsTS} className="font-body">
+                <Copy className="h-4 w-4 mr-2" /> Copy as TS Code
+              </Button>
+            )}
+          </div>
+
+          {parsedMentors.length > 0 && !importing && !summary && (
+            <div className="mt-4 border rounded-md overflow-hidden">
+              <div className="bg-muted px-4 py-2 border-b">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Preview (First 5 records)
+                </p>
+              </div>
+              <div className="max-h-48 overflow-y-auto">
+                <table className="w-full text-left text-sm font-body">
+                  <thead className="bg-muted/50 sticky top-0">
+                    <tr>
+                      <th className="px-4 py-2 border-b">Name</th>
+                      <th className="px-4 py-2 border-b">Email</th>
+                      <th className="px-4 py-2 border-b">Country</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {parsedMentors.slice(0, 5).map((m, i) => (
+                      <tr key={i} className="hover:bg-muted/20">
+                        <td className="px-4 py-2 border-b">{m.full_name}</td>
+                        <td className="px-4 py-2 border-b">{m.email}</td>
+                        <td className="px-4 py-2 border-b">{m.country}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
 
           {importing && (
