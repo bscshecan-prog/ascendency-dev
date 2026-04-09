@@ -167,6 +167,7 @@ const Settings = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [email, setEmail] = useState("");
+  const [country, setCountry] = useState("");
   const [countryCode, setCountryCode] = useState("+1");
   const [phone, setPhone] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
@@ -191,6 +192,7 @@ const Settings = () => {
       setFullName(profile.full_name || "");
       setBio(profile.bio || "");
       setEmail(profile.email || "");
+      setCountry((profile as any).country || "");
       const savedPhone = profile.phone || "";
       const matchedCode = COUNTRY_CODES.find((c) => savedPhone.startsWith(c.code));
       if (matchedCode) {
@@ -352,6 +354,7 @@ const Settings = () => {
         full_name: fullName.trim(),
         bio: bio.trim(),
         email: email.trim(),
+        country: country.trim(),
         phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
         linkedin_url: linkedinUrl.trim(),
         portfolio_url: portfolioUrl.trim(),
@@ -384,11 +387,12 @@ const Settings = () => {
             size="sm"
             className="font-body shrink-0"
             onClick={() => navigate("/dashboard/profile/preview", {
-              state: {
+               state: {
                 formData: {
                   full_name: fullName,
                   bio,
                   email,
+                  country,
                   phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
                   linkedin_url: linkedinUrl,
                   portfolio_url: portfolioUrl,
@@ -491,6 +495,15 @@ const Settings = () => {
                 className={`font-body mt-1.5 ${errors.portfolioUrl ? "border-destructive" : ""}`}
               />
               {errors.portfolioUrl && <p className="font-body text-xs text-destructive mt-1">{errors.portfolioUrl}</p>}
+            </div>
+            <div>
+              <Label className="font-body">Country</Label>
+              <Input
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="e.g. United Kingdom"
+                className="font-body mt-1.5"
+              />
             </div>
           </CardContent>
         </Card>

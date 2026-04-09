@@ -552,6 +552,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          country: string | null
           created_at: string
           email: string | null
           expertise: string[] | null
@@ -569,6 +570,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          country?: string | null
           created_at?: string
           email?: string | null
           expertise?: string[] | null
@@ -586,6 +588,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          country?: string | null
           created_at?: string
           email?: string | null
           expertise?: string[] | null

@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
           linkedin_url: linkedin_url || null,
           phone: phone || null,
           avatar_url: avatar_url || null,
-          bio: country ? `Based in ${country}.` : '',
+          country: country || null,
         })
         .eq('user_id', newUserId)
 
