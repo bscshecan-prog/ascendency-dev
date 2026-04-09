@@ -270,7 +270,7 @@ const Subscribe = () => {
                 </p>
               </div>
               <Button variant="outline" className="font-body shrink-0" onClick={handleOneOff}>
-                Browse Mentors — from GH₵75
+                Browse Mentors — from $75
               </Button>
             </div>
           </CardContent>
