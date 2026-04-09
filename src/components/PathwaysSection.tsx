@@ -108,7 +108,7 @@ const mentorTier = {
     "You have access to all the advantages of our members — plus exclusive perks for giving back.",
   features: [
     "All member benefits included",
-    "Exclusive Invite to our Bloom & Build Brunches", // CHANGED: was "Invite to our Bloom & Build Brunches"
+    "Exclusive invite to our Bloom & Build Brunches", // CHANGED: was "Invite to our Bloom & Build Brunches"
     "Networking opportunities with industry leaders",
     "Shape the next generation of African professionals",
   ],
