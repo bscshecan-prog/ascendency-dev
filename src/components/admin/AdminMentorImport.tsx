@@ -20,6 +20,7 @@ const AdminMentorImport = () => {
   const [results, setResults] = useState<ImportResult[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [parsedMentors, setParsedMentors] = useState<MentorImportData[]>([]);
+  const [duplicateCount, setDuplicateCount] = useState(0);
   const [fileName, setFileName] = useState<string | null>(null);
 
   const parseCSV = (text: string): MentorImportData[] => {
@@ -61,8 +62,28 @@ const AdminMentorImport = () => {
       const text = e.target?.result as string;
       const mentors = parseCSV(text);
       if (mentors.length > 0) {
-        setParsedMentors(mentors);
-        toast.success(`Successfully parsed ${mentors.length} mentors from ${file.name}`);
+        // Deduplicate by email
+        const seenEmails = new Set<string>();
+        const uniqueMentors: MentorImportData[] = [];
+        let duplicates = 0;
+
+        mentors.forEach((m) => {
+          if (seenEmails.has(m.email.toLowerCase())) {
+            duplicates++;
+          } else {
+            seenEmails.add(m.email.toLowerCase());
+            uniqueMentors.push(m);
+          }
+        });
+
+        setParsedMentors(uniqueMentors);
+        setDuplicateCount(duplicates);
+
+        if (duplicates > 0) {
+          toast.success(`Successfully parsed ${uniqueMentors.length} mentors. Removed ${duplicates} duplicates.`);
+        } else {
+          toast.success(`Successfully parsed ${uniqueMentors.length} mentors from ${file.name}`);
+        }
       } else {
         toast.error("Could not parse any valid mentor data from the file.");
       }
@@ -73,13 +94,18 @@ const AdminMentorImport = () => {
   const clearFile = () => {
     setFileName(null);
     setParsedMentors([]);
+    setDuplicateCount(0);
     setSummary(null);
     setResults([]);
   };
 
   const copyAsTS = () => {
     const dataToFormat = parsedMentors.length > 0 ? parsedMentors : MENTOR_POOL_DATA;
-    const formatted = `export const MENTOR_POOL_DATA: MentorImportData[] = ${JSON.stringify(dataToFormat, null, 2)};`;
+
+    // Custom formatting to match the user's style (unquoted keys)
+    const formattedData = JSON.stringify(dataToFormat, null, 2).replace(/"([^"]+)":/g, "$1:"); // Remove quotes from keys
+
+    const formatted = `export const MENTOR_POOL_DATA: MentorImportData[] = ${formattedData};`;
     navigator.clipboard.writeText(formatted);
     toast.success("TypeScript code copied to clipboard!");
   };
@@ -197,18 +223,24 @@ const AdminMentorImport = () => {
                 <Copy className="h-4 w-4 mr-2" /> Copy as TS Code
               </Button>
             )}
+
+            {duplicateCount > 0 && (
+              <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">
+                <AlertCircle className="h-3 w-3 mr-1" /> {duplicateCount} duplicates removed
+              </Badge>
+            )}
           </div>
 
           {parsedMentors.length > 0 && !importing && !summary && (
             <div className="mt-4 border rounded-md overflow-hidden">
-              <div className="bg-muted px-4 py-2 border-b">
+              <div className="bg-muted px-4 py-2 border-b flex justify-between items-center">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Preview (First 5 records)
+                  Preview ({parsedMentors.length} records)
                 </p>
               </div>
-              <div className="max-h-48 overflow-y-auto">
+              <div className="max-h-80 overflow-y-auto">
                 <table className="w-full text-left text-sm font-body">
-                  <thead className="bg-muted/50 sticky top-0">
+                  <thead className="bg-muted/50 sticky top-0 backdrop-blur-sm z-10">
                     <tr>
                       <th className="px-4 py-2 border-b">Name</th>
                       <th className="px-4 py-2 border-b">Email</th>
@@ -216,7 +248,7 @@ const AdminMentorImport = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {parsedMentors.slice(0, 5).map((m, i) => (
+                    {parsedMentors.map((m, i) => (
                       <tr key={i} className="hover:bg-muted/20">
                         <td className="px-4 py-2 border-b">{m.full_name}</td>
                         <td className="px-4 py-2 border-b">{m.email}</td>
