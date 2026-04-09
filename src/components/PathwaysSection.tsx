@@ -267,7 +267,7 @@ const PathwaysSection = () => {
             Book a single mentorship session with any mentor for a flat fee. But a monthly pathway gives you more sessions, learning resources, and marketplace access — making it far more valuable long term.
           </p>
           <Button variant="outline" className="font-body sora-semibold">
-            Book a Single Session — from $75
+            Book a Single Session — from $35
           </Button>
         </div>
       </div>
