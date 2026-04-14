@@ -80,23 +80,25 @@ Deno.serve(async (req) => {
     }
 
     try {
-      // Invite user — sends email automatically
-      const { data: inviteData, error: inviteError } = await serviceClient.auth.admin.inviteUserByEmail(email, {
-        data: { full_name, role: 'mentor' },
-        redirectTo: `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/dashboard`,
+      // Create user silently (email_confirm: true meaning they don't need to click a link to verify their email, 
+      // but they still need to set a password via the invite link we send later)
+      const { data: userData, error: userError } = await serviceClient.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: { full_name, role: 'mentor' },
       })
 
-      if (inviteError) {
+      if (userError) {
         // If user already exists, just update their profile
-        if (inviteError.message?.includes('already been registered')) {
+        if (userError.message?.includes('already been registered') || userError.message?.includes('User already exists')) {
           results.push({ email, status: 'exists', reason: 'already registered' })
           continue
         }
-        results.push({ email, status: 'error', reason: inviteError.message })
+        results.push({ email, status: 'error', reason: userError.message })
         continue
       }
 
-      const newUserId = inviteData.user?.id
+      const newUserId = userData.user?.id
       if (!newUserId) {
         results.push({ email, status: 'error', reason: 'no user ID returned' })
         continue

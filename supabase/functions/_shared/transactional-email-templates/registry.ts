@@ -20,6 +20,7 @@ import { template as bookingConfirmationBooker } from './booking-confirmation-bo
 import { template as bookingReminderMentor } from './booking-reminder-mentor.tsx'
 import { template as bookingReminderBooker } from './booking-reminder-booker.tsx'
 import { template as bookingCancelled } from './booking-cancelled.tsx'
+import { template as mentorPoolInvite } from './mentor-pool-invite.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'mentor-welcome': mentorWelcome,
@@ -33,4 +34,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'booking-reminder-mentor': bookingReminderMentor,
   'booking-reminder-booker': bookingReminderBooker,
   'booking-cancelled': bookingCancelled,
+  'mentor-pool-invite': mentorPoolInvite,
 }

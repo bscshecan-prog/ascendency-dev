@@ -22,12 +22,14 @@ import {
   ClipboardList,
   MessageSquare,
   Upload,
+  Mail,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
+import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -319,6 +321,9 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="import" className="font-body">
               <Upload className="h-4 w-4 mr-1" /> Import
+            </TabsTrigger>
+            <TabsTrigger value="invites" className="font-body">
+              <Mail className="h-4 w-4 mr-1" /> Invites
             </TabsTrigger>
           </TabsList>
 
@@ -691,6 +696,10 @@ const Admin = () => {
 
           <TabsContent value="import" className="mt-4">
             <AdminMentorImport />
+          </TabsContent>
+
+          <TabsContent value="invites" className="mt-4">
+            <AdminMentorInvites allUsers={allUsers} />
           </TabsContent>
         </Tabs>
 
