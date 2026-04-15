@@ -38,8 +38,14 @@ const AdminMentorImport = () => {
 
         headers.forEach((header, index) => {
           const val = values[index];
-          if (header.includes("email")) entry.email = val;
-          else if (header.includes("name")) entry.full_name = val;
+          // Prioritise the plain "email" column; treat "alternate email" (or any other
+          // column whose header contains "email") as a fallback only.
+          if (header === "email") {
+            entry.email = val;
+          } else if (header.includes("email") && !entry.email) {
+            // alt / secondary email — only use if no primary email captured yet
+            entry.email = val;
+          } else if (header.includes("name")) entry.full_name = val;
           else if (header.includes("expertise")) entry.expertise = val ? val.split(";").map((s) => s.trim()) : [];
           else if (header.includes("linkedin")) entry.linkedin_url = val || null;
           else if (header.includes("phone")) entry.phone = val || null;
