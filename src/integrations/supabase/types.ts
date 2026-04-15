@@ -440,6 +440,7 @@ export type Database = {
           created_at: string
           hourly_rate: number | null
           id: string
+          meeting_link: string | null
           specializations: string[] | null
           updated_at: string
           user_id: string
@@ -452,6 +453,7 @@ export type Database = {
           created_at?: string
           hourly_rate?: number | null
           id?: string
+          meeting_link?: string | null
           specializations?: string[] | null
           updated_at?: string
           user_id: string
@@ -464,6 +466,7 @@ export type Database = {
           created_at?: string
           hourly_rate?: number | null
           id?: string
+          meeting_link?: string | null
           specializations?: string[] | null
           updated_at?: string
           user_id?: string
