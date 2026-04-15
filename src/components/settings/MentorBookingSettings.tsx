@@ -75,17 +75,19 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
     minimum_notice: "1 day",
   });
   const [username, setUsername] = useState("");
+  const [meetingLink, setMeetingLink] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchAll = async () => {
-      const [{ data: slots }, { data: blocked }, { data: bSettings }, { data: profileData }] = await Promise.all([
+      const [{ data: slots }, { data: blocked }, { data: bSettings }, { data: profileData }, { data: mentorData }] = await Promise.all([
         supabase.from("mentor_availability").select("*").eq("mentor_id", userId),
         supabase.from("mentor_blocked_dates").select("*").eq("mentor_id", userId),
         supabase.from("mentor_booking_settings" as any).select("*").eq("mentor_id", userId).maybeSingle(),
         supabase.from("profiles").select("username").eq("user_id", userId).maybeSingle(),
+        supabase.from("mentor_details").select("meeting_link").eq("user_id", userId).maybeSingle(),
       ]);
 
       if (slots?.length) {
@@ -122,6 +124,10 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
 
       if ((profileData as any)?.username) {
         setUsername((profileData as any).username);
+      }
+
+      if ((mentorData as any)?.meeting_link) {
+        setMeetingLink((mentorData as any).meeting_link);
       }
 
       setLoading(false);
@@ -255,6 +261,10 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
     promises.push(
       (supabase.from("mentor_booking_settings" as any).upsert(settingsPayload, { onConflict: "mentor_id" }) as any)
     );
+    // Save meeting link to mentor_details
+    promises.push(
+      supabase.from("mentor_details").update({ meeting_link: meetingLink.trim() || null } as any).eq("user_id", userId) as any
+    );
 
     const results = await Promise.all(promises);
     const hasError = results.some((r: any) => r.error);
@@ -305,6 +315,27 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
               {copied ? "Copied!" : "Copy link"}
             </Button>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Meeting Link */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-body text-lg flex items-center gap-2">
+            <LinkIcon className="h-5 w-5" /> Meeting Link
+          </CardTitle>
+          <p className="font-body text-sm text-muted-foreground">
+            Add a default video call link (Google Meet, Zoom, Teams, etc.) to include in booking confirmation emails.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <Input
+            value={meetingLink}
+            onChange={e => setMeetingLink(e.target.value)}
+            placeholder="https://meet.google.com/xxx-xxxx-xxx"
+            className="font-body"
+            type="url"
+          />
         </CardContent>
       </Card>
 

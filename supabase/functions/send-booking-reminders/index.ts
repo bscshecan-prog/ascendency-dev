@@ -48,16 +48,18 @@ Deno.serve(async (req) => {
     })
   }
 
-  // Gather all unique user IDs
+  // Gather all unique user IDs and mentor IDs
   const userIds = new Set<string>()
-  bookings.forEach(b => { userIds.add(b.mentor_id); userIds.add(b.booker_id) })
+  const mentorIds = new Set<string>()
+  bookings.forEach(b => { userIds.add(b.mentor_id); userIds.add(b.booker_id); mentorIds.add(b.mentor_id) })
 
-  const { data: profiles } = await supabase
-    .from('profiles')
-    .select('user_id, full_name, email')
-    .in('user_id', Array.from(userIds))
+  const [{ data: profiles }, { data: mentorDetails }] = await Promise.all([
+    supabase.from('profiles').select('user_id, full_name, email').in('user_id', Array.from(userIds)),
+    supabase.from('mentor_details').select('user_id, meeting_link').in('user_id', Array.from(mentorIds)),
+  ])
 
   const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || [])
+  const mentorDetailMap = new Map(mentorDetails?.map((m: any) => [m.user_id, m]) || [])
 
   let sentCount = 0
 
@@ -78,6 +80,8 @@ Deno.serve(async (req) => {
     })
     const formattedDate = format(tomorrow, 'EEEE, MMMM d, yyyy')
 
+    const meetingLink = (mentorDetailMap.get(booking.mentor_id) as any)?.meeting_link || undefined
+
     // Send reminder to mentor
     await supabase.functions.invoke('send-transactional-email', {
       body: {
@@ -90,6 +94,7 @@ Deno.serve(async (req) => {
           date: formattedDate,
           time: formattedTime,
           timezone: tz,
+          meetingLink,
         },
       },
     })
@@ -106,6 +111,7 @@ Deno.serve(async (req) => {
           date: formattedDate,
           time: formattedTime,
           timezone: tz,
+          meetingLink,
         },
       },
     })

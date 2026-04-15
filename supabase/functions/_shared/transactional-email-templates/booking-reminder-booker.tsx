@@ -1,7 +1,7 @@
 /// <reference types="npm:@types/react@18.3.1" />
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Html, Preview, Text, Hr,
+  Body, Container, Head, Heading, Html, Preview, Text, Hr, Link,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
@@ -13,9 +13,10 @@ interface Props {
   date?: string
   time?: string
   timezone?: string
+  meetingLink?: string
 }
 
-const BookingReminderBookerEmail = ({ bookerName, mentorName, date, time, timezone }: Props) => {
+const BookingReminderBookerEmail = ({ bookerName, mentorName, date, time, timezone, meetingLink }: Props) => {
   const firstName = bookerName?.split(' ')[0] || 'there'
   return (
     <Html lang="en" dir="ltr">
@@ -30,6 +31,12 @@ const BookingReminderBookerEmail = ({ bookerName, mentorName, date, time, timezo
           <Text style={detailRow}><strong>Date:</strong> {date || 'TBC'}</Text>
           <Text style={detailRow}><strong>Time:</strong> {time || 'TBC'}{timezone ? ` (${timezone})` : ''}</Text>
           <Text style={detailRow}><strong>Session type:</strong> One-on-one</Text>
+          {meetingLink && (
+            <Text style={detailRow}>
+              <strong>Meeting link:</strong>{' '}
+              <Link href={meetingLink} style={linkStyle}>{meetingLink}</Link>
+            </Text>
+          )}
           <Text style={text}>
             You can view your upcoming sessions at any time from your Sessions page on the platform.
           </Text>
@@ -53,7 +60,7 @@ export const template = {
   subject: (data: Record<string, any>) =>
     `Reminder: session tomorrow with ${data.mentorName || 'your mentor'} at ${data.time || ''}`,
   displayName: 'Booking reminder (booker)',
-  previewData: { bookerName: 'Amara Osei', mentorName: 'Sarah Mensah', date: 'Tuesday, January 16, 2025', time: '10:00 AM', timezone: 'Africa/Accra' },
+  previewData: { bookerName: 'Amara Osei', mentorName: 'Sarah Mensah', date: 'Tuesday, January 16, 2025', time: '10:00 AM', timezone: 'Africa/Accra', meetingLink: 'https://meet.google.com/abc-defg-hij' },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'Sora', Arial, sans-serif" }
@@ -61,5 +68,6 @@ const container = { padding: '32px 28px', maxWidth: '560px', margin: '0 auto' }
 const h1 = { fontSize: '22px', fontWeight: '700' as const, color: '#4B0A2D', margin: '0 0 24px' }
 const text = { fontSize: '15px', color: '#333333', lineHeight: '1.6', margin: '0 0 16px' }
 const detailRow = { fontSize: '15px', color: '#333333', lineHeight: '1.6', margin: '0 0 8px', paddingLeft: '8px' }
+const linkStyle = { color: '#4B0A2D', textDecoration: 'underline' }
 const hr = { borderColor: '#e5e5e5', margin: '28px 0 16px' }
 const footer = { fontSize: '13px', color: '#888888', lineHeight: '1.5', margin: '0' }

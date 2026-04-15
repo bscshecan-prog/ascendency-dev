@@ -210,11 +210,15 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
     }
 
     // Send confirmation emails
-    const { data: bookerProfile } = await supabase.from("profiles").select("full_name, email").eq("user_id", user.id).maybeSingle();
-    const { data: mentorProfile } = await supabase.from("profiles").select("full_name, email").eq("user_id", mentorId).maybeSingle();
+    const [{ data: bookerProfile }, { data: mentorProfile }, { data: mentorDetails }] = await Promise.all([
+      supabase.from("profiles").select("full_name, email").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("full_name, email").eq("user_id", mentorId).maybeSingle(),
+      supabase.from("mentor_details").select("meeting_link").eq("user_id", mentorId).maybeSingle(),
+    ]);
 
     const formattedDate = format(selectedDate, "EEEE, MMMM d, yyyy");
     const formattedTime = utcTimeToLocal(selectedDate, selectedSlot);
+    const meetingLink = (mentorDetails as any)?.meeting_link || undefined;
 
     // Send both emails in parallel
     await Promise.all([
@@ -229,6 +233,7 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
             date: formattedDate,
             time: formattedTime,
             timezone: userTimezone,
+            meetingLink,
           },
         },
       }),
@@ -243,6 +248,7 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
             date: formattedDate,
             time: formattedTime,
             timezone: userTimezone,
+            meetingLink,
           },
         },
       }),
