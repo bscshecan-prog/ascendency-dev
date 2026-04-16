@@ -5,7 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, CheckSquare, Square, Loader2, Users } from "lucide-react";
+import { Mail, CheckSquare, Square, Loader2, Users, Info } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface AdminMentorInvitesProps {
   allUsers: any[];
@@ -17,6 +19,8 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
   const [selectedEmails, setSelectedEmails] = useState<Set<string>>(new Set());
   const [sendingEmails, setSendingEmails] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [lastSignIns, setLastSignIns] = useState<Record<string, string | null>>({});
+  const [showOnlyInactive, setShowOnlyInactive] = useState(true);
 
   // Filter users to only those with 'mentor' role
   const mentors = allUsers.filter((u) => u.roles?.includes("mentor") && u.email);
@@ -33,32 +37,63 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
 
     try {
       // Fetch logs to see who already received the invite
-      const { data, error } = await supabase
-        .from("email_send_log")
-        .select("recipient_email, status")
-        .eq("template_name", "mentor-pool-invite")
-        .not("status", "eq", "failed");
+      const [emailLogs, loginData] = await Promise.all([
+        supabase
+          .from("email_send_log")
+          .select("recipient_email, status")
+          .eq("template_name", "mentor-pool-invite")
+          .not("status", "eq", "failed"),
+        supabase.rpc("get_mentors_last_sign_in")
+      ]);
 
-      if (error) throw error;
+      if (emailLogs.error) throw emailLogs.error;
+      // We ignore loginData error in case the RPC hasn't been deployed yet
+      // but we log it for debugging
+      if (loginData.error) {
+        console.warn("RPC get_mentors_last_sign_in not available yet or failed", loginData.error);
+      }
 
       const emails = new Set<string>();
-      if (data) {
-        data.forEach((log: any) => {
+      if (emailLogs.data) {
+        emailLogs.data.forEach((log: any) => {
           if (log.recipient_email) {
             emails.add(log.recipient_email.toLowerCase());
           }
         });
       }
       setInvitedEmails(emails);
+
+      if (loginData.data) {
+        const logins: Record<string, string | null> = {};
+        loginData.data.forEach((item: any) => {
+          logins[item.user_id] = item.last_sign_in_at;
+        });
+        setLastSignIns(logins);
+      }
     } catch (error) {
-      console.error("Error fetching email logs", error);
+      console.error("Error fetching admin data", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const notInvitedMentors = mentors.filter((m) => !invitedEmails.has(m.email.toLowerCase()));
-  const invitedMentors = mentors.filter((m) => invitedEmails.has(m.email.toLowerCase()));
+  const isInactive = (user: any) => {
+    // If we have login data, check if last_sign_in_at is null
+    if (lastSignIns[user.id] !== undefined) {
+      return lastSignIns[user.id] === null;
+    }
+    // Fallback: If no login data yet, assume inactive if email logs say they haven't been invited
+    // or just show everyone if the RPC fails.
+    return true;
+  };
+
+  const filteredMentors = mentors.filter((m) => {
+    if (!showOnlyInactive) return true;
+    return isInactive(m);
+  });
+
+  const notInvitedMentors = filteredMentors.filter((m) => !invitedEmails.has(m.email.toLowerCase()));
+  const invitedMentors = filteredMentors.filter((m) => invitedEmails.has(m.email.toLowerCase()));
 
   const toggleSelection = (email: string) => {
     const newSelection = new Set(selectedEmails);
@@ -129,6 +164,31 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Filter Toggle */}
+      <div className="flex items-center justify-between bg-muted/30 p-4 rounded-lg border border-dashed border-muted-foreground/20">
+        <div className="flex items-center gap-3">
+          <Info className="h-5 w-5 text-purple-600" />
+          <div>
+            <p className="text-sm font-medium font-body">Activity Filter</p>
+            <p className="text-xs text-muted-foreground font-body">
+              {showOnlyInactive 
+                ? "Currently showing only mentors who haven't logged in yet." 
+                : "Showing all mentors regardless of login status."}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Label htmlFor="inactive-filter" className="text-sm font-body cursor-pointer">
+            Inactives Only
+          </Label>
+          <Switch
+            id="inactive-filter"
+            checked={showOnlyInactive}
+            onCheckedChange={setShowOnlyInactive}
+          />
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="shadow-card border-none bg-blue-50/50">
           <CardContent className="p-6">
@@ -256,9 +316,20 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                       <td className="px-4 py-3 font-medium text-muted-foreground">{m.full_name || "Unknown"}</td>
                       <td className="px-4 py-3 text-muted-foreground">{m.email}</td>
                       <td className="px-4 py-3 text-right">
-                        <Badge variant="secondary" className="bg-green-50 text-green-700">
-                          Invited
-                        </Badge>
+                        <div className="flex flex-col items-end gap-1">
+                          <Badge variant="secondary" className="bg-green-50 text-green-700">
+                            Invited
+                          </Badge>
+                          {lastSignIns[m.id] ? (
+                            <span className="text-[10px] text-muted-foreground">
+                              Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-amber-600">
+                              Never opened link
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

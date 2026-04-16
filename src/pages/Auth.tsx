@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,28 @@ import { Checkbox } from "@/components/ui/checkbox";
 const Auth = () => {
   const [searchParams] = useSearchParams();
   const initialRole = searchParams.get("role") === "mentor" ? "mentor" : "mentee";
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [view, setView] = useState<"signin" | "signup" | "forgot" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState<"mentee" | "mentor">(initialRole);
   const [loading, setLoading] = useState(false);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Listen for password recovery event
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setView("reset");
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +41,7 @@ const Auth = () => {
     sessionStorage.removeItem("admin_session");
 
     try {
-      if (isSignUp) {
+      if (view === "signup") {
         // Check if email is blocked
         const { data: isBlocked } = await supabase.rpc("is_email_blocked", { check_email: email });
         if (isBlocked) {
@@ -48,10 +62,8 @@ const Auth = () => {
         });
         if (error) throw error;
 
-        // Mentor welcome is now combined into the auth verification email
-
-        navigate("/verify-email?email=${encodeURIComponent(email)}");
-      } else {
+        navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+      } else if (view === "signin") {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -67,6 +79,20 @@ const Auth = () => {
           return;
         }
 
+        navigate("/dashboard");
+      } else if (view === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth`,
+        });
+        if (error) throw error;
+        toast.success("Password reset link sent to your email.");
+        setView("signin");
+      } else if (view === "reset") {
+        const { error } = await supabase.auth.updateUser({
+          password: newPassword,
+        });
+        if (error) throw error;
+        toast.success("Password updated successfully.");
         navigate("/dashboard");
       }
     } catch (error: any) {
@@ -146,15 +172,27 @@ const Auth = () => {
               </div>
             </div>
             <h2 className="font-body text-2xl sora-bold text-foreground">
-              {isSignUp ? "Create your account" : "Welcome back"}
+              {view === "signup"
+                ? "Create your account"
+                : view === "forgot"
+                  ? "Reset password"
+                  : view === "reset"
+                    ? "Set new password"
+                    : "Welcome back"}
             </h2>
             <p className="font-body text-sm text-muted-foreground mt-1.5">
-              {isSignUp ? `Join as a ${role} to get started.` : `Sign in to continue as a ${role}.`}
+              {view === "signup"
+                ? `Join as a ${role} to get started.`
+                : view === "forgot"
+                  ? "Enter your email to receive a reset link."
+                  : view === "reset"
+                    ? "Enter your new password below."
+                    : `Sign in to continue as a ${role}.`}
             </p>
           </div>
 
           {/* Role selector — sign up only */}
-          {isSignUp && (
+          {view === "signup" && (
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -186,7 +224,7 @@ const Auth = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
+            {view === "signup" && (
               <div>
                 <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Full Name</label>
                 <Input
@@ -198,30 +236,60 @@ const Auth = () => {
                 />
               </div>
             )}
-            <div>
-              <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Email</label>
-              <Input
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="font-body h-11"
-              />
-            </div>
-            <div>
-              <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Password</label>
-              <Input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="font-body h-11"
-              />
-            </div>
-            {isSignUp && (
+            {(view === "signup" || view === "signin" || view === "forgot") && (
+              <div>
+                <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">Email</label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="font-body h-11"
+                />
+              </div>
+            )}
+            {(view === "signup" || view === "signin") && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-body text-xs sora-medium text-foreground/70 block">Password</label>
+                  {view === "signin" && (
+                    <button
+                      type="button"
+                      onClick={() => setView("forgot")}
+                      className="text-xs text-primary hover:text-primary/80 transition-colors sora-medium"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <Input
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  className="font-body h-11"
+                />
+              </div>
+            )}
+            {view === "reset" && (
+              <div>
+                <label className="font-body text-xs sora-medium text-foreground/70 mb-1.5 block">New Password</label>
+                <Input
+                  type="password"
+                  placeholder="••••••••"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  className="font-body h-11"
+                  autoFocus
+                />
+              </div>
+            )}
+            {view === "signup" && (
               <div className="space-y-3 p-3 rounded-lg bg-muted/50 border border-border">
                 <p className="font-body text-xs text-muted-foreground leading-relaxed">
                   By creating an account, you agree that we may collect and securely store your name, email address, and
@@ -255,9 +323,17 @@ const Auth = () => {
             <Button
               type="submit"
               className="w-full h-11 font-body sora-semibold group"
-              disabled={loading || (isSignUp && !privacyConsent)}
+              disabled={loading || (view === "signup" && !privacyConsent)}
             >
-              {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
+              {loading
+                ? "Loading..."
+                : view === "signup"
+                  ? "Create Account"
+                  : view === "forgot"
+                    ? "Send Reset Link"
+                    : view === "reset"
+                      ? "Update Password"
+                      : "Sign In"}
               {!loading && <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-0.5" />}
             </Button>
           </form>
@@ -268,24 +344,40 @@ const Auth = () => {
             </div>
             <div className="relative flex justify-center">
               <span className="bg-background px-3 font-body text-xs text-muted-foreground">
-                {isSignUp ? "Already have an account?" : "New to Ascendency?"}
+                {view === "signup"
+                  ? "Already have an account?"
+                  : view === "forgot" || view === "reset"
+                    ? "Remember your password?"
+                    : "New to Ascendency?"}
               </span>
             </div>
           </div>
 
           <button
-            onClick={() => setIsSignUp(!isSignUp)}
+            onClick={() => {
+              if (view === "signup" || view === "forgot" || view === "reset") {
+                setView("signin");
+              } else {
+                setView("signup");
+              }
+            }}
             className="w-full h-11 border border-border rounded-md font-body text-sm sora-medium text-foreground hover:bg-muted transition-colors"
           >
-            {isSignUp ? "Sign in instead" : "Create an account"}
+            {view === "signup"
+              ? "Sign in instead"
+              : view === "forgot" || view === "reset"
+                ? "Back to Sign In"
+                : "Create an account"}
           </button>
 
-          <button
-            onClick={() => setRole(role === "mentee" ? "mentor" : "mentee")}
-            className="w-full font-body text-xs sora-medium text-muted-foreground hover:text-primary transition-colors"
-          >
-            {role === "mentee" ? "Switch to Mentor →" : "Switch to Mentee →"}
-          </button>
+          {view !== "forgot" && view !== "reset" && (
+            <button
+              onClick={() => setRole(role === "mentee" ? "mentor" : "mentee")}
+              className="w-full font-body text-xs sora-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              {role === "mentee" ? "Switch to Mentor →" : "Switch to Mentee →"}
+            </button>
+          )}
         </div>
       </div>
     </div>
