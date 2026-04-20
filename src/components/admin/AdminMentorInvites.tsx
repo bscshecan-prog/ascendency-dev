@@ -43,8 +43,7 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
           .select("recipient_email, status")
           .eq("template_name", "mentor-pool-invite")
           .not("status", "eq", "failed"),
-        // RPC not yet in generated types — cast to any to avoid TS errors
-        (supabase.rpc as any)("get_mentors_last_sign_in")
+        supabase.rpc("get_mentors_last_sign_in"),
       ]);
 
       if (emailLogs.error) throw emailLogs.error;
@@ -93,8 +92,11 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
     return isInactive(m);
   });
 
-  const notInvitedMentors = filteredMentors.filter((m) => !invitedEmails.has(m.email.toLowerCase()));
-  const invitedMentors = filteredMentors.filter((m) => invitedEmails.has(m.email.toLowerCase()));
+  // A mentor belongs to "Pending" if they haven't been invited AND haven't logged in
+  const notInvitedMentors = filteredMentors.filter((m) => !invitedEmails.has(m.email.toLowerCase()) && isInactive(m));
+
+  // A mentor belongs to "Already Invited" if they are in the invite logs OR if they've already logged in
+  const invitedMentors = filteredMentors.filter((m) => invitedEmails.has(m.email.toLowerCase()) || !isInactive(m));
 
   const toggleSelection = (email: string) => {
     const newSelection = new Set(selectedEmails);
@@ -172,8 +174,8 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
           <div>
             <p className="text-sm font-medium font-body">Activity Filter</p>
             <p className="text-xs text-muted-foreground font-body">
-              {showOnlyInactive 
-                ? "Currently showing only mentors who haven't logged in yet." 
+              {showOnlyInactive
+                ? "Currently showing only mentors who haven't logged in yet."
                 : "Showing all mentors regardless of login status."}
             </p>
           </div>
@@ -182,11 +184,7 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
           <Label htmlFor="inactive-filter" className="text-sm font-body cursor-pointer">
             Inactives Only
           </Label>
-          <Switch
-            id="inactive-filter"
-            checked={showOnlyInactive}
-            onCheckedChange={setShowOnlyInactive}
-          />
+          <Switch id="inactive-filter" checked={showOnlyInactive} onCheckedChange={setShowOnlyInactive} />
         </div>
       </div>
 
@@ -326,9 +324,7 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                               Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-amber-600">
-                              Never opened link
-                            </span>
+                            <span className="text-[10px] text-amber-600">Never opened link</span>
                           )}
                         </div>
                       </td>
