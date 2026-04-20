@@ -24,6 +24,7 @@ import Unsubscribe from "./pages/Unsubscribe.tsx";
 import VerifyEmail from "./pages/VerifyEmail.tsx";
 import BookMentor from "./pages/BookMentor.tsx";
 import CancelBooking from "./pages/CancelBooking.tsx";
+import AuthRecoveryRedirect from "./components/AuthRecoveryRedirect.tsx";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <AuthRecoveryRedirect />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
