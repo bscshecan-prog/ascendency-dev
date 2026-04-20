@@ -20,7 +20,7 @@ const Auth = () => {
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const navigate = useNavigate();
 
-  const getRedirectUrl = () => {
+  const getRedirectUrl = (path: string = "/auth") => {
     const origin = window.location.origin;
     // If we're on a lovable preview domain, redirect to the production site
     // to ensure the reset/confirm link works for everyone even if they aren't logged into Lovable.
@@ -29,24 +29,21 @@ const Auth = () => {
       origin.includes("gpt-engineer.lovable.app") ||
       origin.includes("lovableproject.com")
     ) {
-      return "https://becauseshecan.tech/auth";
+      return `https://becauseshecan.tech${path}`;
     }
-    return `${origin}/auth`;
+    return `${origin}${path}`;
   };
 
   useEffect(() => {
-    // Listen for password recovery event
+    // Listen for password recovery event. If it fires here (instead of on the
+    // dedicated /reset-password page), forward the user there with the hash intact.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth event:", event);
+    } = supabase.auth.onAuthStateChange(async (event) => {
       if (event === "PASSWORD_RECOVERY") {
-        setView("reset");
+        navigate(`/reset-password${window.location.hash}`, { replace: true });
       } else if (event === "SIGNED_IN") {
-        // Only auto-redirect to dashboard if we ARE NOT in the middle of a password recovery
-        // We check the URL hash for recovery tokens as a secondary precaution
-        const isRecovery = window.location.hash.includes("type=recovery") || view === "reset";
-
+        const isRecovery = window.location.hash.includes("type=recovery");
         if (!isRecovery) {
           const next = searchParams.get("next") || "/dashboard";
           navigate(next);
@@ -109,7 +106,7 @@ const Auth = () => {
         navigate(next);
       } else if (view === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: getRedirectUrl(),
+          redirectTo: getRedirectUrl("/reset-password"),
         });
         if (error) throw error;
         toast.success("Password reset link sent to your email.");
