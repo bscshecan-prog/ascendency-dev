@@ -39,11 +39,18 @@ const Auth = () => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log("Auth event:", event);
       if (event === "PASSWORD_RECOVERY") {
         setView("reset");
-      } else if (event === "SIGNED_IN" && view !== "reset") {
-        const next = searchParams.get("next") || "/dashboard";
-        navigate(next);
+      } else if (event === "SIGNED_IN") {
+        // Only auto-redirect to dashboard if we ARE NOT in the middle of a password recovery
+        // We check the URL hash for recovery tokens as a secondary precaution
+        const isRecovery = window.location.hash.includes("type=recovery") || view === "reset";
+
+        if (!isRecovery) {
+          const next = searchParams.get("next") || "/dashboard";
+          navigate(next);
+        }
       }
     });
 
