@@ -219,35 +219,12 @@ async function handleWebhook(req: Request): Promise<Response> {
   const firstName = fullName ? fullName.split(" ")[0] : undefined;
   const role = userMetadata.role || undefined;
 
-  // Force the URL to use the production domain if it's currently a Lovable or Supabase internal URL
-  const rawUrl = payload.data.url;
-  const publicDomain = `https://${ROOT_DOMAIN}`;
-  let confirmationUrl = rawUrl;
-
-  try {
-    // If the URL contains a redirect_to parameter pointing to Lovable, replace it with the public domain
-    if (confirmationUrl.includes("redirect_to=")) {
-      confirmationUrl = confirmationUrl.replace(
-        /redirect_to=https%3A%2F%2F[^&]+/g,
-        `redirect_to=${encodeURIComponent(publicDomain + "/auth")}`,
-      );
-    }
-
-    const urlObj = new URL(confirmationUrl);
-    // If the base URL is a lovable preview domain, replace it with the public one
-    if (urlObj.origin.includes("lovable.app") || urlObj.origin.includes("gpt-engineer.lovable.app")) {
-      confirmationUrl = `${publicDomain}${urlObj.pathname}${urlObj.search}${urlObj.hash}`;
-    }
-  } catch (e) {
-    console.error("Failed to sanitize confirmation URL", e);
-  }
-
   // Build template props from payload.data (HookData structure)
   const templateProps = {
     siteName: SITE_NAME,
-    siteUrl: publicDomain,
+    siteUrl: `https://${ROOT_DOMAIN}`,
     recipient: payload.data.email,
-    confirmationUrl: confirmationUrl,
+    confirmationUrl: payload.data.url,
     token: payload.data.token,
     email: payload.data.email,
     newEmail: payload.data.new_email,
