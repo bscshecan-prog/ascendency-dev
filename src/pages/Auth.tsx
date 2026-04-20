@@ -20,11 +20,30 @@ const Auth = () => {
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const navigate = useNavigate();
 
+  const getRedirectUrl = () => {
+    const origin = window.location.origin;
+    // If we're on a lovable preview domain, redirect to the production site
+    // to ensure the reset/confirm link works for everyone even if they aren't logged into Lovable.
+    if (
+      origin.includes("lovable.app") ||
+      origin.includes("gpt-engineer.lovable.app") ||
+      origin.includes("lovableproject.com")
+    ) {
+      return "https://becauseshecan.tech/auth";
+    }
+    return `${origin}/auth`;
+  };
+
   useEffect(() => {
     // Listen for password recovery event
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         setView("reset");
+      } else if (event === "SIGNED_IN" && view !== "reset") {
+        const next = searchParams.get("next") || "/dashboard";
+        navigate(next);
       }
     });
 
@@ -57,7 +76,7 @@ const Auth = () => {
           password,
           options: {
             data: { full_name: fullName, role },
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getRedirectUrl(),
           },
         });
         if (error) throw error;
@@ -79,10 +98,11 @@ const Auth = () => {
           return;
         }
 
-        navigate("/dashboard");
+        const next = searchParams.get("next") || "/dashboard";
+        navigate(next);
       } else if (view === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth`,
+          redirectTo: getRedirectUrl(),
         });
         if (error) throw error;
         toast.success("Password reset link sent to your email.");
@@ -93,7 +113,8 @@ const Auth = () => {
         });
         if (error) throw error;
         toast.success("Password updated successfully.");
-        navigate("/dashboard");
+        const next = searchParams.get("next") || "/dashboard";
+        navigate(next);
       }
     } catch (error: any) {
       toast.error(error.message || "Something went wrong.");
