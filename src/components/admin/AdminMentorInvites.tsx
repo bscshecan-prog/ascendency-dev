@@ -43,7 +43,8 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
           .select("recipient_email, status")
           .eq("template_name", "mentor-pool-invite")
           .not("status", "eq", "failed"),
-        supabase.rpc("get_mentors_last_sign_in")
+        // RPC not yet in generated types — cast to any to avoid TS errors
+        (supabase.rpc as any)("get_mentors_last_sign_in")
       ]);
 
       if (emailLogs.error) throw emailLogs.error;
