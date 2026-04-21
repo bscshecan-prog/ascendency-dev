@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, isPast, isToday, parseISO, differenceInCalendarDays } from "date-fns";
+import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -303,6 +304,8 @@ const Sessions = () => {
     <DashboardLayout>
       <div className="space-y-6">
         <h1 className="font-display text-2xl font-bold">Sessions</h1>
+
+        <UpcomingWorkshopsWidget />
 
         {/* Summary Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

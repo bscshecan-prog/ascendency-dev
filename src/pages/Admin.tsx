@@ -23,6 +23,7 @@ import {
   MessageSquare,
   Upload,
   Mail,
+  CalendarDays,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
 import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
+import AdminWorkshops from "@/components/admin/AdminWorkshops";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -326,6 +328,9 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="invites" className="font-body">
               <Mail className="h-4 w-4 mr-1" /> Invites
+            </TabsTrigger>
+            <TabsTrigger value="workshops" className="font-body">
+              <CalendarDays className="h-4 w-4 mr-1" /> Workshops
             </TabsTrigger>
           </TabsList>
 
@@ -706,6 +711,10 @@ const Admin = () => {
 
           <TabsContent value="invites" className="mt-4">
             <AdminMentorInvites allUsers={allUsers} />
+          </TabsContent>
+
+          <TabsContent value="workshops" className="mt-4">
+            <AdminWorkshops />
           </TabsContent>
         </Tabs>
 
