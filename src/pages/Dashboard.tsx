@@ -8,6 +8,7 @@ import { Users, MessageSquare, Target, Calendar } from "lucide-react";
 import ActivationBanner from "@/components/ActivationBanner";
 import MentorStatusBanner from "@/components/MentorStatusBanner";
 import UpcomingSessions from "@/components/dashboard/UpcomingSessions";
+import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -89,6 +90,7 @@ const Dashboard = () => {
         </div>
 
         <UpcomingSessions userId={user.id} />
+        <UpcomingWorkshopsWidget limit={5} />
       </div>
     </DashboardLayout>
   );

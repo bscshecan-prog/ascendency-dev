@@ -1,146 +1,86 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import CourseCard from "@/components/courses/CourseCard";
-import ModuleView from "@/components/courses/ModuleView";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
-import { COURSES, getCourseById } from "@/lib/courseData";
+import ChecklistCourseCard from "@/components/courses/ChecklistCourseCard";
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Info } from "lucide-react";
-
-interface ActiveModule {
-  courseId: string;
-  moduleId: string;
-}
+import { BookOpen } from "lucide-react";
+import {
+  fetchCoursesForUser,
+  fetchChecklistItems,
+  fetchCompletionsForUser,
+  markItemComplete,
+  unmarkItemComplete,
+  itemRolesForUser,
+  type DbCourse,
+  type DbChecklistItem,
+} from "@/lib/coursesData";
 
 const Courses = () => {
   const { user, roles, loading } = useAuth();
-  const [progressMap, setProgressMap] = useState<Record<string, string[]>>({});
-  const [activeModule, setActiveModule] = useState<ActiveModule | null>(null);
+  const [courses, setCourses] = useState<DbCourse[]>([]);
+  const [itemsByCourse, setItemsByCourse] = useState<Record<string, DbChecklistItem[]>>({});
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+  const [coursesLoading, setCoursesLoading] = useState(true);
 
   const isMentor = roles.includes("mentor");
+  const isMentee = roles.includes("mentee");
   const isAdmin = roles.includes("admin");
 
-  const visibleCourses = isAdmin
-    ? []
-    : isMentor
-    ? [
-        COURSES.find((c) => c.id === "effective-mentorship")!,
-        ...COURSES.filter((c) => !c.mentorOnly),
-      ]
-    : COURSES.filter((c) => !c.mentorOnly);
-
-  const fetchProgress = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from("course_progress")
-      .select("course_id, completed_modules")
-      .eq("user_id", user.id);
+    setCoursesLoading(true);
+    try {
+      const visibleCourses = await fetchCoursesForUser(isMentor, isMentee);
+      setCourses(visibleCourses);
 
-    const map: Record<string, string[]> = {};
-    (data || []).forEach((row: any) => {
-      map[row.course_id] = row.completed_modules || [];
-    });
+      const allowedRoles = itemRolesForUser(isMentor, isMentee);
+      const itemsMap: Record<string, DbChecklistItem[]> = {};
+      await Promise.all(
+        visibleCourses.map(async (c) => {
+          const allItems = await fetchChecklistItems(c.id);
+          itemsMap[c.id] = allItems.filter((i) => allowedRoles.includes(i.target_role));
+        })
+      );
+      setItemsByCourse(itemsMap);
 
-    if (!data || data.length === 0) {
-      if (isMentor) {
-        const mentorDefaults: Record<string, string[]> = {
-          "effective-mentorship": ["em-1", "em-2"],
-        };
-        for (const [courseId, modules] of Object.entries(mentorDefaults)) {
-          await supabase.from("course_progress").insert({
-            user_id: user.id,
-            course_id: courseId,
-            completed_modules: modules,
-          });
-          map[courseId] = modules;
-        }
-      } else if (!isAdmin) {
-        const menteeDefaults: Record<string, string[]> = {
-          "professional-networking": ["pn-1", "pn-2", "pn-3", "pn-4"],
-          "career-clarity": [],
-        };
-        for (const [courseId, modules] of Object.entries(menteeDefaults)) {
-          await supabase.from("course_progress").insert({
-            user_id: user.id,
-            course_id: courseId,
-            completed_modules: modules,
-          });
-          map[courseId] = modules;
-        }
-      }
+      const completions = await fetchCompletionsForUser(user.id);
+      setCompletedIds(new Set(completions.map((c) => c.item_id)));
+    } catch (e: any) {
+      toast.error("Failed to load courses");
+    } finally {
+      setCoursesLoading(false);
     }
-
-    setProgressMap(map);
-  }, [user, isMentor, isAdmin]);
+  }, [user, isMentor, isMentee]);
 
   useEffect(() => {
-    if (user && !isAdmin) fetchProgress();
-  }, [user, isAdmin, fetchProgress]);
+    if (user && !isAdmin) loadAll();
+    else if (isAdmin) setCoursesLoading(false);
+  }, [user, isAdmin, loadAll]);
 
-  const handleOpenModule = (courseId: string, moduleId: string) => {
-    setActiveModule({ courseId, moduleId });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const handleToggle = async (item: DbChecklistItem, complete: boolean) => {
+    if (!user) return;
+    const prev = new Set(completedIds);
+    const next = new Set(completedIds);
+    if (complete) next.add(item.id);
+    else next.delete(item.id);
+    setCompletedIds(next);
 
-  const handleMarkComplete = async () => {
-    if (!user || !activeModule) return;
-
-    const { courseId, moduleId } = activeModule;
-    const current = progressMap[courseId] || [];
-
-    if (current.includes(moduleId)) {
-      // Already completed, just go back
-      setActiveModule(null);
-      return;
+    try {
+      if (complete) {
+        await markItemComplete(user.id, item.course_id, item.id);
+      } else {
+        await unmarkItemComplete(user.id, item.id);
+      }
+    } catch (e: any) {
+      toast.error("Failed to save");
+      setCompletedIds(prev);
     }
-
-    const updated = [...current, moduleId];
-
-    // Optimistic update
-    setProgressMap((prev) => ({ ...prev, [courseId]: updated }));
-
-    const { error } = await supabase
-      .from("course_progress")
-      .upsert(
-        { user_id: user.id, course_id: courseId, completed_modules: updated },
-        { onConflict: "user_id,course_id" }
-      );
-
-    if (error) {
-      toast.error("Failed to save progress");
-      setProgressMap((prev) => ({ ...prev, [courseId]: current }));
-    } else {
-      toast.success("Module completed!");
-    }
-
-    setActiveModule(null);
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/auth" replace />;
-
-  // Module view
-  if (activeModule) {
-    const course = getCourseById(activeModule.courseId);
-    const mod = course?.modules.find((m) => m.id === activeModule.moduleId);
-    if (course && mod) {
-      const isCompleted = (progressMap[course.id] || []).includes(mod.id);
-      return (
-        <DashboardLayout>
-          <ModuleView
-            course={course}
-            module={mod}
-            isCompleted={isCompleted}
-            onBack={() => setActiveModule(null)}
-            onMarkComplete={handleMarkComplete}
-          />
-        </DashboardLayout>
-      );
-    }
-  }
 
   return (
     <DashboardLayout>
@@ -150,26 +90,28 @@ const Courses = () => {
         <div className="space-y-6">
           <h1 className="font-display text-2xl font-bold">Courses</h1>
 
-          {isMentor && (
-            <div className="flex items-start gap-3 p-4 rounded-lg bg-purple-50 border border-purple-200">
-              <Info className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
-              <p className="font-body text-sm text-purple-800">
-                These are courses for your own growth. To track your mentees' progress, visit the{" "}
-                <a href="/dashboard/pairings" className="underline sora-semibold">Pairings tab</a>.
+          {coursesLoading ? (
+            <p className="font-body text-sm text-muted-foreground text-center py-8">Loading...</p>
+          ) : courses.length === 0 ? (
+            <div className="text-center py-12">
+              <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+              <p className="font-body text-muted-foreground">
+                No courses available right now. Check back soon!
               </p>
             </div>
+          ) : (
+            <div className="space-y-6">
+              {courses.map((course) => (
+                <ChecklistCourseCard
+                  key={course.id}
+                  course={course}
+                  items={itemsByCourse[course.id] || []}
+                  completedItemIds={completedIds}
+                  onToggle={handleToggle}
+                />
+              ))}
+            </div>
           )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {visibleCourses.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                completedModules={progressMap[course.id] || []}
-                onOpenModule={handleOpenModule}
-              />
-            ))}
-          </div>
         </div>
       )}
     </DashboardLayout>
