@@ -259,15 +259,22 @@ const Profile = () => {
                   </Button>
                 )}
 
-                {isMentor && hasSubscription && (
-                  <Button variant="secondary" className="font-body" onClick={handleRequestPairing}>
-                    <UserPlus className="h-4 w-4 mr-1.5" /> Request Pairing
-                  </Button>
-                )}
-
-                {isMentor && !hasSubscription && isMentee && (
-                  <Button variant="outline" className="font-body" onClick={handleRequestPairing}>
-                    <Lock className="h-4 w-4 mr-1.5" /> Request Pairing
+                {isMentor && (hasSubscription || isMentee) && (
+                  <Button
+                    variant={hasSubscription ? "secondary" : "outline"}
+                    className="font-body"
+                    onClick={handleRequestPairing}
+                    disabled={hasActivePairing || hasPendingPairing}
+                  >
+                    {hasActivePairing ? (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Already Paired</>
+                    ) : hasPendingPairing ? (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Request Pending</>
+                    ) : !hasSubscription ? (
+                      <><Lock className="h-4 w-4 mr-1.5" /> Request Pairing</>
+                    ) : (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Request Pairing</>
+                    )}
                   </Button>
                 )}
 
