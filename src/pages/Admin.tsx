@@ -388,6 +388,10 @@ const Admin = () => {
             )}
           </TabsContent>
 
+          <TabsContent value="active-pairings" className="mt-4">
+            <AdminPairingsManagement allUsers={allUsers} />
+          </TabsContent>
+
           <TabsContent value="ai" className="space-y-4 mt-4">
             {aiSuggestions.map((s, i) => (
               <Card key={i} className="shadow-card border-l-4 border-l-primary">
