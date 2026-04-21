@@ -50,6 +50,7 @@ const Profile = () => {
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const [sessionBookingOpen, setSessionBookingOpen] = useState(false);
   const [hasActivePairing, setHasActivePairing] = useState(false);
+  const [hasPendingPairing, setHasPendingPairing] = useState(false);
   const [lockedPromptOpen, setLockedPromptOpen] = useState(false);
   const [lockedFeature, setLockedFeature] = useState("");
 
@@ -60,14 +61,15 @@ const Profile = () => {
 
   useEffect(() => {
     if (!userId || !user) return;
-    // Check for active pairing with this user
+    // Check for active or pending pairing with this user
     const checkPairing = async () => {
-      const { count } = await supabase
+      const { data } = await supabase
         .from("pairings")
-        .select("id", { count: "exact", head: true })
+        .select("id, status")
         .or(`and(mentor_id.eq.${userId},mentee_id.eq.${user.id}),and(mentor_id.eq.${user.id},mentee_id.eq.${userId})`)
-        .eq("status", "active");
-      setHasActivePairing((count ?? 0) > 0);
+        .in("status", ["active", "pending"]);
+      setHasActivePairing((data || []).some((p) => p.status === "active"));
+      setHasPendingPairing((data || []).some((p) => p.status === "pending"));
     };
     checkPairing();
   }, [userId, user]);
