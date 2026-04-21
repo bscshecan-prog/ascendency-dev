@@ -30,6 +30,7 @@ import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
 import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
+import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -300,6 +301,7 @@ const Admin = () => {
           <TabsList className="font-body flex-wrap h-auto w-full justify-start gap-1 p-1">
             <TabsTrigger value="mentors">Pending Mentors ({pendingMentors.length})</TabsTrigger>
             <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
+            <TabsTrigger value="active-pairings">Active Pairings</TabsTrigger>
             <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
             <TabsTrigger value="users">All Users ({allUsers.length})</TabsTrigger>
             <TabsTrigger value="codes">
@@ -384,6 +386,10 @@ const Admin = () => {
             {pendingPairings.length === 0 && (
               <p className="font-body text-muted-foreground text-center py-8">No pending pairings.</p>
             )}
+          </TabsContent>
+
+          <TabsContent value="active-pairings" className="mt-4">
+            <AdminPairingsManagement allUsers={allUsers} />
           </TabsContent>
 
           <TabsContent value="ai" className="space-y-4 mt-4">
