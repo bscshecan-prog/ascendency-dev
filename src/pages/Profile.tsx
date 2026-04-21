@@ -157,18 +157,37 @@ const Profile = () => {
     setSessionBookingOpen(true);
   };
 
-  const handleRequestPairing = () => {
+  const handleRequestPairing = async () => {
     if (isMentee && !isActivated) {
       setLockedFeature("request a pairing with a mentor");
       setLockedPromptOpen(true);
       return;
     }
+    if (hasActivePairing) {
+      toast.info("You're already paired with this mentor.");
+      return;
+    }
+    if (hasPendingPairing) {
+      toast.info("You already have a pairing request pending with this mentor.");
+      return;
+    }
     if (!hasSubscription) {
       setPaywallType("pathway");
       setPaywallOpen(true);
-    } else {
-      toast.success("Pairing request sent! An admin will review it shortly.");
+      return;
     }
+    const { error } = await supabase.from("pairings").insert({
+      mentor_id: profileData!.user_id,
+      mentee_id: user!.id,
+      status: "pending",
+      matched_by: "mentee_request",
+    });
+    if (error) {
+      toast.error("Could not send pairing request. Please try again.");
+      return;
+    }
+    setHasPendingPairing(true);
+    toast.success("Pairing request sent! An admin will review it shortly.");
   };
 
   return (
