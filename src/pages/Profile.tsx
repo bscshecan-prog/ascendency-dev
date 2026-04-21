@@ -50,6 +50,7 @@ const Profile = () => {
   const [paywallType, setPaywallType] = useState<"pathway" | "session">("session");
   const [sessionBookingOpen, setSessionBookingOpen] = useState(false);
   const [hasActivePairing, setHasActivePairing] = useState(false);
+  const [hasPendingPairing, setHasPendingPairing] = useState(false);
   const [lockedPromptOpen, setLockedPromptOpen] = useState(false);
   const [lockedFeature, setLockedFeature] = useState("");
 
@@ -60,14 +61,15 @@ const Profile = () => {
 
   useEffect(() => {
     if (!userId || !user) return;
-    // Check for active pairing with this user
+    // Check for active or pending pairing with this user
     const checkPairing = async () => {
-      const { count } = await supabase
+      const { data } = await supabase
         .from("pairings")
-        .select("id", { count: "exact", head: true })
+        .select("id, status")
         .or(`and(mentor_id.eq.${userId},mentee_id.eq.${user.id}),and(mentor_id.eq.${user.id},mentee_id.eq.${userId})`)
-        .eq("status", "active");
-      setHasActivePairing((count ?? 0) > 0);
+        .in("status", ["active", "pending"]);
+      setHasActivePairing((data || []).some((p) => p.status === "active"));
+      setHasPendingPairing((data || []).some((p) => p.status === "pending"));
     };
     checkPairing();
   }, [userId, user]);
@@ -155,18 +157,37 @@ const Profile = () => {
     setSessionBookingOpen(true);
   };
 
-  const handleRequestPairing = () => {
+  const handleRequestPairing = async () => {
     if (isMentee && !isActivated) {
       setLockedFeature("request a pairing with a mentor");
       setLockedPromptOpen(true);
       return;
     }
+    if (hasActivePairing) {
+      toast.info("You're already paired with this mentor.");
+      return;
+    }
+    if (hasPendingPairing) {
+      toast.info("You already have a pairing request pending with this mentor.");
+      return;
+    }
     if (!hasSubscription) {
       setPaywallType("pathway");
       setPaywallOpen(true);
-    } else {
-      toast.success("Pairing request sent! An admin will review it shortly.");
+      return;
     }
+    const { error } = await supabase.from("pairings").insert({
+      mentor_id: profileData!.user_id,
+      mentee_id: user!.id,
+      status: "pending",
+      matched_by: "mentee_request",
+    });
+    if (error) {
+      toast.error("Could not send pairing request. Please try again.");
+      return;
+    }
+    setHasPendingPairing(true);
+    toast.success("Pairing request sent! An admin will review it shortly.");
   };
 
   return (
@@ -238,15 +259,22 @@ const Profile = () => {
                   </Button>
                 )}
 
-                {isMentor && hasSubscription && (
-                  <Button variant="secondary" className="font-body" onClick={handleRequestPairing}>
-                    <UserPlus className="h-4 w-4 mr-1.5" /> Request Pairing
-                  </Button>
-                )}
-
-                {isMentor && !hasSubscription && isMentee && (
-                  <Button variant="outline" className="font-body" onClick={handleRequestPairing}>
-                    <Lock className="h-4 w-4 mr-1.5" /> Request Pairing
+                {isMentor && (hasSubscription || isMentee) && (
+                  <Button
+                    variant={hasSubscription ? "secondary" : "outline"}
+                    className="font-body"
+                    onClick={handleRequestPairing}
+                    disabled={hasActivePairing || hasPendingPairing}
+                  >
+                    {hasActivePairing ? (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Already Paired</>
+                    ) : hasPendingPairing ? (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Request Pending</>
+                    ) : !hasSubscription ? (
+                      <><Lock className="h-4 w-4 mr-1.5" /> Request Pairing</>
+                    ) : (
+                      <><UserPlus className="h-4 w-4 mr-1.5" /> Request Pairing</>
+                    )}
                   </Button>
                 )}
 
