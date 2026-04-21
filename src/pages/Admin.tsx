@@ -30,6 +30,7 @@ import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
 import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
+import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -300,6 +301,7 @@ const Admin = () => {
           <TabsList className="font-body flex-wrap h-auto w-full justify-start gap-1 p-1">
             <TabsTrigger value="mentors">Pending Mentors ({pendingMentors.length})</TabsTrigger>
             <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
+            <TabsTrigger value="active-pairings">Active Pairings</TabsTrigger>
             <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
             <TabsTrigger value="users">All Users ({allUsers.length})</TabsTrigger>
             <TabsTrigger value="codes">
