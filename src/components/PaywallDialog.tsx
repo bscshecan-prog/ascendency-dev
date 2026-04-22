@@ -107,7 +107,7 @@ const PaywallDialog = ({ open, onOpenChange, feature = "this feature", type = "p
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-display font-bold text-foreground">One-Off Session</h4>
-                <span className="font-body text-sm text-muted-foreground">From GH₵75 per session</span>
+                <span className="font-body text-sm text-muted-foreground">From $35 per session</span>
               </div>
               <Button
                 size="sm"
