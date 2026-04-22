@@ -26,6 +26,7 @@ import BookMentor from "./pages/BookMentor.tsx";
 import CancelBooking from "./pages/CancelBooking.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import AuthRecoveryRedirect from "./components/AuthRecoveryRedirect.tsx";
+import Privacy from "./pages/Privacy.tsx";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,7 @@ const App = () => (
             <Route path="/book/:username" element={<BookMentor />} />
             <Route path="/cancel/:token" element={<CancelBooking />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
