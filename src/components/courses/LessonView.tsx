@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
 import type { DbCourse, DbChecklistItem } from "@/lib/coursesData";
+import LessonContent from "./LessonContent";
 
 interface Props {
   course: DbCourse;
@@ -13,39 +14,6 @@ interface Props {
   onMarkComplete: () => Promise<void> | void;
   onOpenLesson: (lessonId: string) => void;
 }
-
-/**
- * Render lesson description as paragraphs, headings (## …), and bullets (• …).
- * Falls back to a placeholder body if no description is supplied.
- */
-const renderBody = (body: string) => {
-  // Normalise line endings and split into blocks
-  const lines = body.replace(/\r\n/g, "\n").split("\n");
-  return lines.map((line, i) => {
-    const trimmed = line.trim();
-    if (trimmed === "") return <div key={i} className="h-2" />;
-    if (trimmed.startsWith("## ")) {
-      return (
-        <h3 key={i} className="font-display text-lg sora-semibold text-foreground pt-4">
-          {trimmed.replace(/^##\s+/, "")}
-        </h3>
-      );
-    }
-    if (trimmed.startsWith("• ") || trimmed.startsWith("- ")) {
-      return (
-        <p key={i} className="font-body text-sm text-foreground/80 pl-5 leading-relaxed">
-          <span className="text-primary mr-1">•</span>
-          {trimmed.replace(/^[•-]\s+/, "")}
-        </p>
-      );
-    }
-    return (
-      <p key={i} className="font-body text-sm text-foreground/80 leading-relaxed">
-        {trimmed}
-      </p>
-    );
-  });
-};
 
 const LessonView = ({
   course,
@@ -116,7 +84,7 @@ const LessonView = ({
 
       {/* Lesson body card */}
       <div className="bg-card rounded-lg border border-border shadow-card p-6 md:p-8 space-y-3">
-        <div className="space-y-3">{renderBody(body)}</div>
+        <LessonContent content={body} />
 
         {lesson.resource_url && (
           <div className="pt-4">
