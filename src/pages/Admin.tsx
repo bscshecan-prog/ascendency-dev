@@ -317,12 +317,12 @@ const Admin = () => {
       const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
       const url = `${urlData.publicUrl}?t=${Date.now()}`;
 
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: url })
-        .eq("user_id", targetUserId);
-
-      if (updateError) throw updateError;
+      const adminSecret = sessionStorage.getItem("admin_panel_secret") || "";
+      const { error: fnError } = await supabase.functions.invoke("admin-update-avatar", {
+        body: { user_id: targetUserId, avatar_url: url },
+        headers: { "x-admin-secret": adminSecret },
+      });
+      if (fnError) throw fnError;
 
       toast.success("User avatar updated successfully!");
       fetchAll(); // Refresh the list
