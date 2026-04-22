@@ -42,6 +42,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -55,6 +56,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -68,6 +70,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Intermediate",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -81,6 +84,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -94,6 +98,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Software Engineering", "Career Growth", "Networking", "Open Source", "Web Development"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -107,6 +112,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Product Management", "Career Transition", "Finance", "UX Design", "Analytics"],
     pathway_level: "Intermediate",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -120,6 +126,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Social Impact", "Fundraising", "Startups", "Education", "Community Building"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -133,6 +140,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Web Development", "Internships", "Open Source", "React", "Node.js"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
 ];
