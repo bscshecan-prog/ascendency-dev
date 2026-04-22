@@ -236,7 +236,9 @@ const Explore = () => {
             ))}
             {filtered.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="font-body text-muted-foreground">No mentors found.</p>
+                <p className="font-body text-muted-foreground">
+                  {tab === "mentee" ? "No mentees found." : tab === "mentor" ? "No mentors found." : "No users found."}
+                </p>
               </div>
             )}
           </div>
