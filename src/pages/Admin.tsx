@@ -802,6 +802,10 @@ const Admin = () => {
           <TabsContent value="workshops" className="mt-4">
             <AdminWorkshops />
           </TabsContent>
+
+          <TabsContent value="courses" className="mt-4">
+            <AdminCoursesView />
+          </TabsContent>
         </Tabs>
 
         <AdminDeleteUserDialog
