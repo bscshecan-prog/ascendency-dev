@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { Search, GraduationCap, Users, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatarUrl } from "@/lib/utils";
 
 interface ExploreUser {
   user_id: string;
@@ -46,7 +47,11 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
           className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
         >
           {u.avatar_url ? (
-            <img src={u.avatar_url} alt={u.full_name} className="w-12 h-12 rounded-full object-cover" />
+            <img
+              src={resolveAvatarUrl(u.avatar_url)!}
+              alt={u.full_name}
+              className="w-12 h-12 rounded-full object-cover"
+            />
           ) : (
             u.full_name?.[0]?.toUpperCase() || "?"
           )}
@@ -116,10 +121,7 @@ const Explore = () => {
       const approvedMentorIds = (mentorRows || []).map((r) => r.user_id);
 
       // Fetch mentee role user IDs
-      const { data: menteeRoleRows } = await supabase
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "mentee");
+      const { data: menteeRoleRows } = await supabase.from("user_roles").select("user_id").eq("role", "mentee");
 
       const menteeIds = (menteeRoleRows || []).map((r) => r.user_id);
 
@@ -132,10 +134,12 @@ const Explore = () => {
           .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", approvedMentorIds);
 
-        results.push(...(mentorProfiles || []).map((p) => ({
-          ...p,
-          role: "mentor" as const,
-        })));
+        results.push(
+          ...(mentorProfiles || []).map((p) => ({
+            ...p,
+            role: "mentor" as const,
+          })),
+        );
       }
 
       // Fetch mentee profiles
@@ -145,10 +149,12 @@ const Explore = () => {
           .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", menteeIds);
 
-        results.push(...(menteeProfiles || []).map((p) => ({
-          ...p,
-          role: "mentee" as const,
-        })));
+        results.push(
+          ...(menteeProfiles || []).map((p) => ({
+            ...p,
+            role: "mentee" as const,
+          })),
+        );
       }
 
       // Exclude current user and deduplicate (user could be both mentor & mentee)
