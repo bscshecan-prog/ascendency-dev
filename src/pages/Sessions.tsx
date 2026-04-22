@@ -15,6 +15,7 @@ import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "l
 import { cn } from "@/lib/utils";
 import { format, isPast, isToday, parseISO, differenceInCalendarDays } from "date-fns";
 import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
+import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -371,7 +372,7 @@ const Sessions = () => {
                 <p className="font-body text-muted-foreground">No upcoming sessions.</p>
                 <p className="font-body text-sm text-muted-foreground mt-1">
                   {isMentor
-                    ? "Set your availability in Settings so mentees can book with you."
+                    ? "Set your availability under the Session Logs tab so mentees can book with you."
                     : "Browse mentors in Explore and book a session."}
                 </p>
               </div>
@@ -389,6 +390,21 @@ const Sessions = () => {
           </TabsContent>
 
           <TabsContent value="logs" className="space-y-4 mt-4">
+            {/* Mentor Booking Availability — manage when mentees can book you */}
+            {isMentor && user && (
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle className="font-body text-base">Booking Availability</CardTitle>
+                  <p className="font-body text-xs text-muted-foreground mt-1">
+                    Set the days, hours, and rules mentees use when booking sessions with you.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <MentorBookingSettings userId={user.id} />
+                </CardContent>
+              </Card>
+            )}
+
             {/* Log a Session Form */}
             {pairings.length > 0 && (
               <Card className="shadow-card">

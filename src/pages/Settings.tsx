@@ -15,7 +15,6 @@ import { toast } from "sonner";
 import { resolveAvatarUrl } from "@/lib/utils";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
-import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -801,9 +800,6 @@ const Settings = () => {
             </CardContent>
           </Card>
         )}
-
-        {/* Mentor Availability (mentors only) */}
-        {isMentor && user && <MentorBookingSettings userId={user.id} />}
 
         <div className="flex justify-end pb-8">
           <Button onClick={handleSave} disabled={saving} className="font-body px-8">
