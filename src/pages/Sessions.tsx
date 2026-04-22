@@ -372,7 +372,7 @@ const Sessions = () => {
                 <p className="font-body text-muted-foreground">No upcoming sessions.</p>
                 <p className="font-body text-sm text-muted-foreground mt-1">
                   {isMentor
-                    ? "Set your availability in Settings so mentees can book with you."
+                    ? "Set your availability under the Session Logs tab so mentees can book with you."
                     : "Browse mentors in Explore and book a session."}
                 </p>
               </div>
