@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ArrowLeft, Linkedin, MessageSquare, GraduationCap, Users, CalendarClock, UserPlus, Lock } from "lucide-react";
+import { ArrowLeft, Linkedin, Globe, MessageSquare, GraduationCap, Users, CalendarClock, UserPlus, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import PaywallDialog from "@/components/PaywallDialog";
@@ -22,6 +22,7 @@ interface ProfileData {
   email: string | null;
   phone: string | null;
   linkedin_url: string | null;
+  portfolio_url: string | null;
   expertise: string[] | null;
   interests: string[] | null;
   pathway_level: string | null;
@@ -41,6 +42,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -54,6 +56,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -67,6 +70,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Intermediate",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -80,6 +84,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: null,
     pathway_level: "Advanced",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentor",
   },
   {
@@ -93,6 +98,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Software Engineering", "Career Growth", "Networking", "Open Source", "Web Development"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -106,6 +112,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Product Management", "Career Transition", "Finance", "UX Design", "Analytics"],
     pathway_level: "Intermediate",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -119,6 +126,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Social Impact", "Fundraising", "Startups", "Education", "Community Building"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
   {
@@ -132,6 +140,7 @@ const mockUsers: (ProfileData & { role: "mentor" | "mentee" })[] = [
     interests: ["Web Development", "Internships", "Open Source", "React", "Node.js"],
     pathway_level: "Beginner",
     avatar_url: null,
+    portfolio_url: null,
     role: "mentee",
   },
 ];
@@ -190,7 +199,7 @@ const Profile = () => {
         supabase
           .from("profiles")
           .select(
-            "user_id, full_name, bio, email, phone, linkedin_url, expertise, interests, pathway_level, avatar_url",
+            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
           )
           .eq("user_id", userId)
           .single(),
@@ -371,6 +380,20 @@ const Profile = () => {
                   className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
                 >
                   <Linkedin className="h-4 w-4" /> LinkedIn
+                </a>
+              )}
+              {profileData.portfolio_url && (
+                <a
+                  href={
+                    profileData.portfolio_url.startsWith("http")
+                      ? profileData.portfolio_url
+                      : `https://${profileData.portfolio_url}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
+                >
+                  <Globe className="h-4 w-4" /> Portfolio
                 </a>
               )}
             </div>

@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { resolveAvatarUrl } from "@/lib/utils";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
@@ -514,9 +516,19 @@ const Admin = () => {
             {allUsers.map((u) => (
               <Card key={u.user_id} className="shadow-card">
                 <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="font-body font-medium">{u.full_name || "No name"}</p>
-                    <p className="font-body text-xs text-muted-foreground">{u.email}</p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar className="h-10 w-10 shrink-0">
+                      {resolveAvatarUrl(u.avatar_url) ? (
+                        <AvatarImage src={resolveAvatarUrl(u.avatar_url)!} alt={u.full_name || "User"} />
+                      ) : null}
+                      <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                        {u.full_name?.[0]?.toUpperCase() || "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="font-body font-medium truncate">{u.full_name || "No name"}</p>
+                      <p className="font-body text-xs text-muted-foreground truncate">{u.email}</p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
