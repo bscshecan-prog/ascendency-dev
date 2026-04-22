@@ -25,6 +25,7 @@ import {
   Mail,
   CalendarDays,
   Camera,
+  BookOpen,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ import AdminMentorImport from "@/components/admin/AdminMentorImport";
 import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 import AdminWorkshops from "@/components/admin/AdminWorkshops";
+import AdminCoursesView from "@/components/courses/AdminCoursesView";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
