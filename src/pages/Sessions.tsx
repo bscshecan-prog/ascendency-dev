@@ -68,8 +68,6 @@ const Sessions = () => {
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().split("T")[0]);
   const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
-  const [usingMockData, setUsingMockData] = useState(false);
-
   const isMentor = roles.includes("mentor");
 
   // Fetch bookings
@@ -165,13 +163,9 @@ const Sessions = () => {
             partner_name: pairingNameMap.get(s.pairing_id) || "Unknown",
           }))
         );
-        setUsingMockData(false);
       } else {
-        const mockPairings = isMentor ? MOCK_MENTOR_PAIRINGS : MOCK_MENTEE_PAIRINGS;
-        const mockSessions = isMentor ? MOCK_MENTOR_SESSIONS : MOCK_MENTEE_SESSIONS;
-        setPairings(mockPairings);
-        setSessions(mockSessions);
-        setUsingMockData(true);
+        setPairings([]);
+        setSessions([]);
       }
     };
     fetchData();
