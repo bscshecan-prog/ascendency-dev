@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -24,7 +24,7 @@ import {
   Upload,
   Mail,
   CalendarDays,
-  GraduationCap,
+  Camera,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,6 @@ import AdminMentorImport from "@/components/admin/AdminMentorImport";
 import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 import AdminWorkshops from "@/components/admin/AdminWorkshops";
-import AdminCoursesView from "@/components/courses/AdminCoursesView";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -54,6 +53,9 @@ const Admin = () => {
   const [deletionFilter, setDeletionFilter] = useState("all");
   const [deletionTypeFilter, setDeletionTypeFilter] = useState("all");
   const [recentSelfDeletions, setRecentSelfDeletions] = useState(0);
+  const [targetUserId, setTargetUserId] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const adminFileInputRef = useRef<HTMLInputElement>(null);
 
   const isAdmin = roles.includes("admin");
 
@@ -288,10 +290,60 @@ const Admin = () => {
     }
   };
 
+  const handleAdminAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !targetUserId) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image must be under 2MB.");
+      return;
+    }
+
+    setUploadingAvatar(true);
+    const ext = file.name.split(".").pop();
+    const path = `${targetUserId}/avatar.${ext}`;
+
+    try {
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
+      const url = `${urlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: url })
+        .eq("user_id", targetUserId);
+
+      if (updateError) throw updateError;
+
+      toast.success("User avatar updated successfully!");
+      fetchAll(); // Refresh the list
+    } catch (err: any) {
+      toast.error("Upload failed: " + (err.message || "Unknown error"));
+    } finally {
+      setUploadingAvatar(false);
+      setTargetUserId(null);
+      if (adminFileInputRef.current) adminFileInputRef.current.value = "";
+    }
+  };
+
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
 
   return (
     <AdminLayout>
+      <input
+        type="file"
+        ref={adminFileInputRef}
+        onChange={handleAdminAvatarUpload}
+        accept="image/*"
+        className="hidden"
+      />
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold">Admin Panel</h1>
@@ -333,9 +385,6 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="workshops" className="font-body">
               <CalendarDays className="h-4 w-4 mr-1" /> Workshops
-            </TabsTrigger>
-            <TabsTrigger value="courses" className="font-body">
-              <GraduationCap className="h-4 w-4 mr-1" /> Courses
             </TabsTrigger>
           </TabsList>
 
@@ -470,6 +519,22 @@ const Admin = () => {
                     <p className="font-body text-xs text-muted-foreground">{u.email}</p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary"
+                      onClick={() => {
+                        setTargetUserId(u.user_id);
+                        adminFileInputRef.current?.click();
+                      }}
+                      disabled={uploadingAvatar && targetUserId === u.user_id}
+                    >
+                      {uploadingAvatar && targetUserId === u.user_id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Camera className="h-4 w-4" />
+                      )}
+                    </Button>
                     {u.roles.map((r: string) => (
                       <Badge key={r} variant="secondary" className="font-body text-xs">
                         {r}
@@ -720,10 +785,6 @@ const Admin = () => {
 
           <TabsContent value="workshops" className="mt-4">
             <AdminWorkshops />
-          </TabsContent>
-
-          <TabsContent value="courses" className="mt-4">
-            <AdminCoursesView />
           </TabsContent>
         </Tabs>
 
