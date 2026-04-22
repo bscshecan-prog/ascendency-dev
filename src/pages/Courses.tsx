@@ -6,6 +6,9 @@ import ChecklistCourseCard from "@/components/courses/ChecklistCourseCard";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { BookOpen } from "lucide-react";
+import { Info } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   fetchCoursesForUser,
   fetchChecklistItems,
