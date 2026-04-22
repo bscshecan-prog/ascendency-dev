@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
 import ChecklistCourseCard from "@/components/courses/ChecklistCourseCard";
+import LessonView from "@/components/courses/LessonView";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { BookOpen } from "lucide-react";
@@ -26,6 +27,7 @@ const Courses = () => {
   const [itemsByCourse, setItemsByCourse] = useState<Record<string, DbChecklistItem[]>>({});
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [coursesLoading, setCoursesLoading] = useState(true);
+  const [openLesson, setOpenLesson] = useState<{ courseId: string; itemId: string } | null>(null);
 
   const isMentor = roles.includes("mentor");
   const isMentee = roles.includes("mentee");
@@ -62,33 +64,49 @@ const Courses = () => {
     else if (isAdmin) setCoursesLoading(false);
   }, [user, isAdmin, loadAll]);
 
-  const handleToggle = async (item: DbChecklistItem, complete: boolean) => {
+  const handleMarkComplete = async (item: DbChecklistItem) => {
     if (!user) return;
+    if (completedIds.has(item.id)) return; // idempotent
     const prev = new Set(completedIds);
     const next = new Set(completedIds);
-    if (complete) next.add(item.id);
-    else next.delete(item.id);
+    next.add(item.id);
     setCompletedIds(next);
-
     try {
-      if (complete) {
-        await markItemComplete(user.id, item.course_id, item.id);
-      } else {
-        await unmarkItemComplete(user.id, item.id);
-      }
+      await markItemComplete(user.id, item.course_id, item.id);
     } catch (e: any) {
-      toast.error("Failed to save");
+      toast.error("Failed to save progress");
       setCompletedIds(prev);
     }
+  };
+
+  const openLessonView = (courseId: string, itemId: string) => {
+    setOpenLesson({ courseId, itemId });
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/auth" replace />;
 
+  // Resolve currently open lesson (if any) for non-admin views
+  const activeCourse = openLesson ? courses.find((c) => c.id === openLesson.courseId) : null;
+  const activeLessons = activeCourse ? itemsByCourse[activeCourse.id] || [] : [];
+  const activeLesson = activeCourse
+    ? activeLessons.find((l) => l.id === openLesson?.itemId) || null
+    : null;
+
   return (
     <DashboardLayout>
       {isAdmin ? (
         <AdminCoursesView />
+      ) : activeCourse && activeLesson ? (
+        <LessonView
+          course={activeCourse}
+          lesson={activeLesson}
+          lessons={activeLessons}
+          isCompleted={completedIds.has(activeLesson.id)}
+          onBack={() => setOpenLesson(null)}
+          onMarkComplete={() => handleMarkComplete(activeLesson)}
+          onOpenLesson={(itemId) => setOpenLesson({ courseId: activeCourse.id, itemId })}
+        />
       ) : (
         <div className="space-y-6">
           <h1 className="font-display text-2xl font-bold">Courses</h1>
@@ -123,7 +141,7 @@ const Courses = () => {
                   course={course}
                   items={itemsByCourse[course.id] || []}
                   completedItemIds={completedIds}
-                  onToggle={handleToggle}
+                  onOpenLesson={openLessonView}
                 />
               ))}
             </div>
