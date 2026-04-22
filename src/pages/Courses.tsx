@@ -6,6 +6,9 @@ import ChecklistCourseCard from "@/components/courses/ChecklistCourseCard";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { BookOpen } from "lucide-react";
+import { Info } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   fetchCoursesForUser,
   fetchChecklistItems,
@@ -89,6 +92,19 @@ const Courses = () => {
       ) : (
         <div className="space-y-6">
           <h1 className="font-display text-2xl font-bold">Courses</h1>
+
+          {isMentor && (
+            <Alert className="bg-primary/5 border-primary/20">
+              <Info className="h-4 w-4 text-primary" />
+              <AlertDescription className="font-body text-primary">
+                These are courses for your own growth. To track your mentees' progress, visit the{" "}
+                <Link to="/dashboard/pairings" className="font-bold underline">
+                  Pairings tab
+                </Link>
+                .
+              </AlertDescription>
+            </Alert>
+          )}
 
           {coursesLoading ? (
             <p className="font-body text-sm text-muted-foreground text-center py-8">Loading...</p>
