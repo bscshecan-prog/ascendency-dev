@@ -84,7 +84,7 @@ const LessonView = ({
 
       {/* Lesson body card */}
       <div className="bg-card rounded-lg border border-border shadow-card p-6 md:p-8 space-y-3">
-        <div className="space-y-3">{renderBody(body)}</div>
+        <LessonContent content={body} />
 
         {lesson.resource_url && (
           <div className="pt-4">
