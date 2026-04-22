@@ -321,7 +321,6 @@ const Admin = () => {
         .from("profiles")
         .update({ avatar_url: url })
         .eq("user_id", targetUserId);
-
       if (updateError) throw updateError;
 
       toast.success("User avatar updated successfully!");
