@@ -378,13 +378,13 @@ const AdminCourseBuilder = () => {
 
         {/* Item dialog */}
         <Dialog open={itemDialogOpen} onOpenChange={setItemDialogOpen}>
-          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="font-display">
-                {itemForm.id ? "Edit checklist item" : "New checklist item"}
+                {itemForm.id ? "Edit lesson" : "New lesson"}
               </DialogTitle>
             </DialogHeader>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
                 <Label className="font-body text-xs">Title</Label>
                 <Input
@@ -394,38 +394,43 @@ const AdminCourseBuilder = () => {
                 />
               </div>
               <div>
-                <Label className="font-body text-xs">Description (optional)</Label>
-                <Textarea
+                <div className="flex items-center justify-between mb-1">
+                  <Label className="font-body text-xs">Lesson content</Label>
+                  <span className="font-body text-[10px] text-muted-foreground">
+                    Markdown supported · embed videos with [video](url)
+                  </span>
+                </div>
+                <LessonMarkdownEditor
                   value={itemForm.description}
-                  onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
-                  className="font-body"
-                  rows={2}
+                  onChange={(next) => setItemForm({ ...itemForm, description: next })}
                 />
               </div>
-              <div>
-                <Label className="font-body text-xs">Resource URL (optional)</Label>
-                <Input
-                  value={itemForm.resource_url}
-                  onChange={(e) => setItemForm({ ...itemForm, resource_url: e.target.value })}
-                  className="font-body"
-                  placeholder="https://..."
-                />
-              </div>
-              <div>
-                <Label className="font-body text-xs">Target role</Label>
-                <Select
-                  value={itemForm.target_role}
-                  onValueChange={(v) => setItemForm({ ...itemForm, target_role: v as ChecklistRole })}
-                >
-                  <SelectTrigger className="font-body">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="mentor">Mentor only</SelectItem>
-                    <SelectItem value="mentee">Mentee only</SelectItem>
-                    <SelectItem value="both">Both</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <Label className="font-body text-xs">Resource URL (optional)</Label>
+                  <Input
+                    value={itemForm.resource_url}
+                    onChange={(e) => setItemForm({ ...itemForm, resource_url: e.target.value })}
+                    className="font-body"
+                    placeholder="https://..."
+                  />
+                </div>
+                <div>
+                  <Label className="font-body text-xs">Target role</Label>
+                  <Select
+                    value={itemForm.target_role}
+                    onValueChange={(v) => setItemForm({ ...itemForm, target_role: v as ChecklistRole })}
+                  >
+                    <SelectTrigger className="font-body">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="mentor">Mentor only</SelectItem>
+                      <SelectItem value="mentee">Mentee only</SelectItem>
+                      <SelectItem value="both">Both</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
             <DialogFooter>
