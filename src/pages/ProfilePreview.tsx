@@ -8,6 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle, Globe, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatarUrl } from "@/lib/utils";
 
 interface FormData {
   full_name: string;
@@ -68,12 +69,7 @@ const ProfilePreview = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user || !displayData) return <Navigate to="/mentee-auth" replace />;
 
-  const avatarUrl = displayData.avatar_url
-    ? displayData.avatar_url.startsWith("http")
-      ? displayData.avatar_url
-      : `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/${displayData.avatar_url}`
-    : null;
-
+  const avatarUrl = resolveAvatarUrl(displayData.avatar_url);
   const isPending = isMentor && approvalStatus === "pending";
   const hasUnsavedEdits = !!formData;
 
