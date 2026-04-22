@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2, GripVertical, ArrowLeft, BookOpen, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import LessonMarkdownEditor from "./LessonMarkdownEditor";
 import {
   DndContext,
   PointerSensor,
