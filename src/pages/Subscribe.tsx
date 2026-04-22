@@ -83,6 +83,7 @@ const Subscribe = () => {
   const codeExpiry = getCodeExpiry();
   const isCodeExpired = codeExpiry ? new Date() > codeExpiry : false;
   const daysRemaining = codeExpiry ? Math.max(0, Math.ceil((codeExpiry.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
+  const isLockedToMentee = isActivated && !isCodeExpired;
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -201,6 +202,7 @@ const Subscribe = () => {
         <div className="grid gap-4">
           {plans.map((plan) => {
             const isActive = currentLevel === plan.level;
+            const isLockedOther = isLockedToMentee && plan.level !== "mentee";
             return (
               <Card
                 key={plan.level}
@@ -210,7 +212,7 @@ const Subscribe = () => {
                     : "shadow-card"
                 } ${isActive ? "ring-2 ring-primary" : ""} ${
                   selectedPlan === plan.level ? "border-primary" : ""
-                }`}
+                } ${isLockedOther ? "opacity-50" : ""}`}
               >
                 {plan.highlighted && (
                   <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-body font-semibold px-3 py-1 rounded-bl-md">
@@ -245,12 +247,14 @@ const Subscribe = () => {
                       <Button
                         variant={plan.highlighted ? "default" : "secondary"}
                         className="font-body w-full sm:w-auto"
-                        disabled={subscribing || isActive}
+                        disabled={subscribing || isActive || isLockedOther}
                         onClick={() => handleSubscribe(plan.level)}
                       >
-                        {isActive ? "Current Plan" : "Subscribe"}
+                        {isActive ? "Current Plan" : isLockedOther ? "Locked" : "Subscribe"}
                       </Button>
-                      <p className="font-body text-xs text-muted-foreground mt-1">Cancel anytime</p>
+                      <p className="font-body text-xs text-muted-foreground mt-1">
+                        {isLockedOther ? "Locked while access code is active" : "Cancel anytime"}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
