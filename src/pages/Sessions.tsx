@@ -384,11 +384,10 @@ const Sessions = () => {
                   <CardTitle className="font-body text-base">Log a Session</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <select
+                   <select
                     value={selectedPairing}
                     onChange={(e) => setSelectedPairing(e.target.value)}
                     className="w-full border border-input rounded-md px-3 py-2 font-body text-sm bg-background"
-                    disabled={usingMockData}
                   >
                     <option value="">Select {isMentor ? "mentee" : "mentor"}...</option>
                     {pairings.map((p) => (
@@ -396,18 +395,13 @@ const Sessions = () => {
                     ))}
                   </select>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input type="date" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} className="font-body" disabled={usingMockData} />
-                    <Input type="number" placeholder="Duration (min)" value={duration} onChange={(e) => setDuration(e.target.value)} className="font-body" disabled={usingMockData} />
+                    <Input type="date" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} className="font-body" />
+                    <Input type="number" placeholder="Duration (min)" value={duration} onChange={(e) => setDuration(e.target.value)} className="font-body" />
                   </div>
-                  <Input placeholder="Session notes..." value={notes} onChange={(e) => setNotes(e.target.value)} className="font-body" disabled={usingMockData} />
-                  <Button onClick={logSession} className="font-body" disabled={usingMockData}>
+                  <Input placeholder="Session notes..." value={notes} onChange={(e) => setNotes(e.target.value)} className="font-body" />
+                  <Button onClick={logSession} className="font-body">
                     <Plus className="h-4 w-4 mr-2" /> Log Session
                   </Button>
-                  {usingMockData && (
-                    <p className="font-body text-xs text-muted-foreground">
-                      This is example data. Get paired with a {isMentor ? "mentee" : "mentor"} to start logging sessions.
-                    </p>
-                  )}
                 </CardContent>
               </Card>
             )}
