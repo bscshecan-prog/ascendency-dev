@@ -12,6 +12,7 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { resolveAvatarUrl } from "@/lib/utils";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
 import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
@@ -482,7 +483,7 @@ const Settings = () => {
             <div className="flex items-center gap-6">
               <div className="relative group">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src={avatarUrl || undefined} alt={fullName} />
+                  <AvatarImage src={resolveAvatarUrl(avatarUrl) || undefined} alt={fullName} />
                   <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
                     {fullName?.[0]?.toUpperCase() || "?"}
                   </AvatarFallback>
