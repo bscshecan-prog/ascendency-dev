@@ -199,7 +199,7 @@ const Profile = () => {
         supabase
           .from("profiles")
           .select(
-            "user_id, full_name, bio, email, phone, linkedin_url, expertise, interests, pathway_level, avatar_url",
+            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
           )
           .eq("user_id", userId)
           .single(),
@@ -380,6 +380,20 @@ const Profile = () => {
                   className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
                 >
                   <Linkedin className="h-4 w-4" /> LinkedIn
+                </a>
+              )}
+              {profileData.portfolio_url && (
+                <a
+                  href={
+                    profileData.portfolio_url.startsWith("http")
+                      ? profileData.portfolio_url
+                      : `https://${profileData.portfolio_url}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
+                >
+                  <Globe className="h-4 w-4" /> Portfolio
                 </a>
               )}
             </div>
