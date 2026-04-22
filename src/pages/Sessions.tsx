@@ -59,28 +59,6 @@ interface SessionEntry {
   partner_name?: string;
 }
 
-const MOCK_MENTOR_PAIRINGS: PairingOption[] = [
-  { id: "mock-p1", partner_name: "Amara Osei" },
-  { id: "mock-p2", partner_name: "Fatima Koné" },
-  { id: "mock-p3", partner_name: "Themba Nkosi" },
-];
-
-const MOCK_MENTEE_PAIRINGS: PairingOption[] = [
-  { id: "mock-p4", partner_name: "Dr. Nkechi Adeyemi" },
-  { id: "mock-p5", partner_name: "Sipho Mthembu" },
-];
-
-const MOCK_MENTOR_SESSIONS: SessionEntry[] = [
-  { id: "ms-1", pairing_id: "mock-p1", logged_by: "mock", session_date: "2025-03-20", duration_minutes: 45, notes: "Reviewed career goals and set a 90-day action plan.", created_at: "2025-03-20T10:00:00Z", partner_name: "Amara Osei" },
-  { id: "ms-2", pairing_id: "mock-p2", logged_by: "mock", session_date: "2025-03-18", duration_minutes: 60, notes: "Deep dive into UX research methods.", created_at: "2025-03-18T10:00:00Z", partner_name: "Fatima Koné" },
-  { id: "ms-3", pairing_id: "mock-p3", logged_by: "mock", session_date: "2025-03-15", duration_minutes: 30, notes: "Introductory session — discussed Themba's goals in product management.", created_at: "2025-03-15T10:00:00Z", partner_name: "Themba Nkosi" },
-];
-
-const MOCK_MENTEE_SESSIONS: SessionEntry[] = [
-  { id: "ms-7", pairing_id: "mock-p4", logged_by: "mock", session_date: "2025-03-22", duration_minutes: 60, notes: "Dr. Adeyemi walked me through systems thinking frameworks.", created_at: "2025-03-22T10:00:00Z", partner_name: "Dr. Nkechi Adeyemi" },
-  { id: "ms-8", pairing_id: "mock-p5", logged_by: "mock", session_date: "2025-03-19", duration_minutes: 30, notes: "Sipho shared insights on navigating corporate culture.", created_at: "2025-03-19T10:00:00Z", partner_name: "Sipho Mthembu" },
-];
-
 const Sessions = () => {
   const { user, roles, loading } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
