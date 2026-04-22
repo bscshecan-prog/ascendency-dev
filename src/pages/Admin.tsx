@@ -389,6 +389,9 @@ const Admin = () => {
             <TabsTrigger value="workshops" className="font-body">
               <CalendarDays className="h-4 w-4 mr-1" /> Workshops
             </TabsTrigger>
+            <TabsTrigger value="courses" className="font-body">
+              <BookOpen className="h-4 w-4 mr-1" /> Courses
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="mentors" className="space-y-4 mt-4">
