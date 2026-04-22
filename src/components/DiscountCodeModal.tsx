@@ -80,6 +80,12 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
       return;
     }
 
+    // Auto-set the user's pathway to "mentee" — activated codes lock the user to this tier
+    await supabase
+      .from("profiles")
+      .update({ pathway_level: "mentee" })
+      .eq("user_id", user.id);
+
     setStatus("valid");
     setTimeout(() => {
       onActivated?.();
