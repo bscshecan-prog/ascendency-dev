@@ -44,26 +44,22 @@ const ProfilePreview = () => {
         avatar_url: formData.avatar_url,
       }
     : profile
-    ? {
-        full_name: profile.full_name,
-        bio: profile.bio,
-        country: (profile as any).country,
-        linkedin_url: profile.linkedin_url,
-        portfolio_url: (profile as any).portfolio_url,
-        expertise: profile.expertise,
-        interests: profile.interests,
-        avatar_url: profile.avatar_url,
-      }
-    : null;
+      ? {
+          full_name: profile.full_name,
+          bio: profile.bio,
+          country: (profile as any).country,
+          linkedin_url: profile.linkedin_url,
+          portfolio_url: (profile as any).portfolio_url,
+          expertise: profile.expertise,
+          interests: profile.interests,
+          avatar_url: profile.avatar_url,
+        }
+      : null;
 
   useEffect(() => {
     if (!user || !isMentor) return;
     const fetch = async () => {
-      const { data } = await supabase
-        .from("mentor_details")
-        .select("approval_status")
-        .eq("user_id", user.id)
-        .single();
+      const { data } = await supabase.from("mentor_details").select("approval_status").eq("user_id", user.id).single();
       setApprovalStatus(data?.approval_status || null);
     };
     fetch();
@@ -98,8 +94,8 @@ const ProfilePreview = () => {
                 {isPending
                   ? "Your profile is not yet visible to mentees. It will go live once your application is approved. This preview shows how it will appear."
                   : hasUnsavedEdits
-                  ? "You're previewing unsaved changes. Go back to save them."
-                  : "Any changes must be made through your profile settings."}
+                    ? "You're previewing unsaved changes. Go back to save them."
+                    : "Any changes must be made through your profile settings."}
               </p>
               {isPending && (
                 <div className="flex items-center gap-1.5 mt-2 text-amber-700">
@@ -121,13 +117,17 @@ const ProfilePreview = () => {
 
         {/* Profile card — read-only */}
         <Card className="shadow-elevated overflow-hidden">
-          <div className={`h-24 ${isMentor ? "bg-gradient-to-r from-primary/80 to-primary" : "bg-gradient-to-r from-secondary/80 to-secondary"}`} />
+          <div
+            className={`h-24 ${isMentor ? "bg-gradient-to-r from-primary/80 to-primary" : "bg-gradient-to-r from-secondary/80 to-secondary"}`}
+          />
 
           <CardContent className="relative px-6 pb-6">
             <div className="-mt-14 mb-4">
               <Avatar className="h-24 w-24 border-4 border-background shadow-card">
                 {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayData.full_name} /> : null}
-                <AvatarFallback className={`text-2xl font-bold ${isMentor ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
+                <AvatarFallback
+                  className={`text-2xl font-bold ${isMentor ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
+                >
                   {displayData.full_name?.[0]?.toUpperCase() || "?"}
                 </AvatarFallback>
               </Avatar>
@@ -136,12 +136,23 @@ const ProfilePreview = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="font-display text-2xl font-bold text-foreground">{displayData.full_name}</h1>
               <Badge variant={isMentor ? "default" : "secondary"} className="font-body">
-                {isMentor ? <><GraduationCap className="h-3.5 w-3.5 mr-1" />Mentor</> : <><Users className="h-3.5 w-3.5 mr-1" />Mentee</>}
+                {isMentor ? (
+                  <>
+                    <GraduationCap className="h-3.5 w-3.5 mr-1" />
+                    Mentor
+                  </>
+                ) : (
+                  <>
+                    <Users className="h-3.5 w-3.5 mr-1" />
+                    Mentee
+                  </>
+                )}
               </Badge>
             </div>
             {displayData.country && (
               <p className="font-body text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
-                <MapPin className="h-4 w-4" />{displayData.country}
+                <MapPin className="h-4 w-4" />
+                {displayData.country}
               </p>
             )}
 
@@ -151,14 +162,16 @@ const ProfilePreview = () => {
               <p className="font-body text-muted-foreground mt-3 italic text-sm">No bio added yet.</p>
             )}
 
-            {(displayData.expertise?.length || displayData.interests?.length) ? (
+            {displayData.expertise?.length || displayData.interests?.length ? (
               <div className="mt-4">
                 <h3 className="font-body text-sm font-semibold text-foreground mb-2">
                   {isMentor ? "Expertise" : "Interests"}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {(displayData.expertise || displayData.interests || []).map((tag) => (
-                    <Badge key={tag} variant="outline" className="font-body">{tag}</Badge>
+                    <Badge key={tag} variant="outline" className="font-body">
+                      {tag}
+                    </Badge>
                   ))}
                 </div>
               </div>
@@ -173,14 +186,32 @@ const ProfilePreview = () => {
 
             <div className="flex items-center gap-4 mt-5 text-muted-foreground flex-wrap">
               {displayData.linkedin_url ? (
-                <span className="flex items-center gap-1.5 font-body text-sm">
+                <a
+                  href={
+                    displayData.linkedin_url.startsWith("http")
+                      ? displayData.linkedin_url
+                      : `https://${displayData.linkedin_url}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
+                >
                   <Linkedin className="h-4 w-4" /> LinkedIn
-                </span>
+                </a>
               ) : null}
               {displayData.portfolio_url ? (
-                <span className="flex items-center gap-1.5 font-body text-sm">
+                <a
+                  href={
+                    displayData.portfolio_url.startsWith("http")
+                      ? displayData.portfolio_url
+                      : `https://${displayData.portfolio_url}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
+                >
                   <Globe className="h-4 w-4" /> Portfolio
-                </span>
+                </a>
               ) : null}
               {!displayData.linkedin_url && !displayData.portfolio_url && (
                 <span className="font-body text-sm italic">No links added yet.</span>
