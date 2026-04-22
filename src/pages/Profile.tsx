@@ -272,7 +272,8 @@ const Profile = () => {
       toast.info("You already have a pairing request pending with this mentor.");
       return;
     }
-    if (!hasSubscription) {
+    // Activated mentees bypass the subscription paywall for pairing requests
+    if (!hasSubscription && !isActivated) {
       setPaywallType("pathway");
       setPaywallOpen(true);
       return;

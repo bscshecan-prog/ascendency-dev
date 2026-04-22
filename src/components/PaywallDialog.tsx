@@ -16,21 +16,24 @@ const pathways = [
   {
     level: "curious",
     title: "Curious",
-    price: "GH₵20/mo",
-    features: ["AI mentor matching", "1 session/month", "Learning resources"],
+    subtitle: "Foundation Builder",
+    price: "$1/mo",
+    features: ["Vetted mentor directory", "On-demand masterclasses", "Monthly technical workshops"],
   },
   {
     level: "mentee",
     title: "Mentee",
-    price: "GH₵50/mo",
-    features: ["2 sessions/month", "Priority matching", "Mastermind groups"],
+    subtitle: "Acceleration",
+    price: "$10/mo",
+    features: ["Monthly 1:1 mentor meetings", "Leadership workshops", "Featured marketplace listing"],
     highlighted: true,
   },
   {
     level: "apprentsis",
     title: "ApprentSis",
-    price: "GH₵99/mo",
-    features: ["Unlimited sessions", "Executive network", "Leadership retreats"],
+    subtitle: "Career Launchpad",
+    price: "$25/mo",
+    features: ["Bloom & Build Brunches", "Networking opportunities", "Placement support"],
   },
 ];
 
