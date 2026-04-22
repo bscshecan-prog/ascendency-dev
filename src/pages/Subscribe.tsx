@@ -161,7 +161,7 @@ const Subscribe = () => {
                   <p className="font-body text-sm text-muted-foreground mt-1">
                     You used your one-time access code <span className="font-mono font-semibold text-foreground">{codeUsed}</span> on{" "}
                     {new Date(activatedAt!).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
-                    This grants you full platform access for <strong>6 months</strong>.
+                    This grants you full platform access on the <strong>Mentee</strong> pathway for <strong>6 months</strong>.
                   </p>
                   <div className="flex items-center gap-2 mt-3">
                     <Clock className="h-4 w-4 text-muted-foreground" />
@@ -170,7 +170,7 @@ const Subscribe = () => {
                     </span>
                   </div>
                   <p className="font-body text-xs text-muted-foreground mt-2">
-                    If you cancel before your code expires, you'll need to subscribe to a paid plan to regain access.
+                    Your pathway is locked to Mentee while your code is active. You can cancel anytime, but you'll need a paid plan to regain access.
                   </p>
                 </div>
               </div>
