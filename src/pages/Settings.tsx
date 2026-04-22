@@ -801,9 +801,6 @@ const Settings = () => {
           </Card>
         )}
 
-        {/* Mentor Availability (mentors only) */}
-        {isMentor && user && <MentorBookingSettings userId={user.id} />}
-
         <div className="flex justify-end pb-8">
           <Button onClick={handleSave} disabled={saving} className="font-body px-8">
             {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}

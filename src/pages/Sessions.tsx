@@ -15,6 +15,7 @@ import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "l
 import { cn } from "@/lib/utils";
 import { format, isPast, isToday, parseISO, differenceInCalendarDays } from "date-fns";
 import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
+import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
