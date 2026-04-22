@@ -360,7 +360,11 @@ const Profile = () => {
             <div className="flex items-center gap-4 mt-5 text-muted-foreground">
               {profileData.linkedin_url && (
                 <a
-                  href={profileData.linkedin_url}
+                  href={
+                    profileData.linkedin_url.startsWith("http")
+                      ? profileData.linkedin_url
+                      : `https://${profileData.linkedin_url}`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 font-body text-sm hover:text-primary transition-colors"
