@@ -13,6 +13,7 @@ import LockedFeaturePrompt from "@/components/LockedFeaturePrompt";
 import BookingCalendarDialog from "@/components/BookingCalendarDialog";
 import { useActivation } from "@/hooks/useActivation";
 import { toast } from "sonner";
+import { resolveAvatarUrl } from "@/lib/utils";
 
 interface ProfileData {
   user_id: string;
@@ -228,9 +229,7 @@ const Profile = () => {
 
   const isMentor = profileRole === "mentor";
   const isOwnProfile = user.id === profileData.user_id;
-  const avatarUrl = profileData.avatar_url
-    ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/${profileData.avatar_url}`
-    : null;
+  const avatarUrl = resolveAvatarUrl(profileData.avatar_url);
 
   // Mentees need activation to access mentor features
   const canAccessMentorFeatures = !isMentee || isActivated;
