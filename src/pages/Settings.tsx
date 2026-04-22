@@ -16,13 +16,7 @@ import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
 import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const COUNTRY_CODES = [
   // Africa (all 54 countries)
@@ -130,33 +124,100 @@ const COUNTRY_CODES = [
 ].sort((a, b) => a.country.localeCompare(b.country));
 
 const TECHNICAL_SKILLS = [
-  "Agile Methodologies", "Android Development", "Angular", "API Design",
-  "Artificial Intelligence", "AWS", "Azure", "Blockchain",
-  "Business Analysis", "C++", "Cloud Architecture", "Cybersecurity",
-  "Data Analysis", "Data Engineering", "Data Science", "Database Management",
-  "DevOps", "Django", "Docker", "Embedded Systems",
-  "Financial Modeling", "Flutter", "Go", "Google Cloud",
-  "GraphQL", "HTML/CSS", "iOS Development", "Java",
-  "JavaScript", "Kotlin", "Kubernetes", "Machine Learning",
-  "Marketing Analytics", "MATLAB", "Microservices", "MongoDB",
-  "Natural Language Processing", "Node.js", "NoSQL", "PHP",
-  "PostgreSQL", "Product Management", "Python", "R",
-  "React", "React Native", "REST APIs", "Ruby",
-  "Rust", "Salesforce", "Scala", "Scrum",
-  "SQL", "Swift", "Tableau", "TensorFlow",
-  "TypeScript", "UI/UX Design", "Unity", "Vue.js",
+  "Agile Methodologies",
+  "Android Development",
+  "Angular",
+  "API Design",
+  "Artificial Intelligence",
+  "AWS",
+  "Azure",
+  "Blockchain",
+  "Business Analysis",
+  "C++",
+  "Cloud Architecture",
+  "Cybersecurity",
+  "Data Analysis",
+  "Data Engineering",
+  "Data Science",
+  "Database Management",
+  "DevOps",
+  "Django",
+  "Docker",
+  "Embedded Systems",
+  "Financial Modeling",
+  "Flutter",
+  "Go",
+  "Google Cloud",
+  "GraphQL",
+  "HTML/CSS",
+  "iOS Development",
+  "Java",
+  "JavaScript",
+  "Kotlin",
+  "Kubernetes",
+  "Machine Learning",
+  "Marketing Analytics",
+  "MATLAB",
+  "Microservices",
+  "MongoDB",
+  "Natural Language Processing",
+  "Node.js",
+  "NoSQL",
+  "PHP",
+  "PostgreSQL",
+  "Product Management",
+  "Python",
+  "R",
+  "React",
+  "React Native",
+  "REST APIs",
+  "Ruby",
+  "Rust",
+  "Salesforce",
+  "Scala",
+  "Scrum",
+  "SQL",
+  "Swift",
+  "Tableau",
+  "TensorFlow",
+  "TypeScript",
+  "UI/UX Design",
+  "Unity",
+  "Vue.js",
   "Web Development",
 ].sort();
 
 const SOFT_SKILLS = [
-  "Adaptability", "Coaching", "Communication", "Conflict Resolution",
-  "Creative Thinking", "Critical Thinking", "Decision Making", "Delegation",
-  "Emotional Intelligence", "Empathy", "Entrepreneurship", "Facilitation",
-  "Giving Feedback", "Goal Setting", "Innovation", "Leadership",
-  "Mentoring", "Negotiation", "Networking", "Organizational Skills",
-  "Presentation Skills", "Problem Solving", "Project Management",
-  "Public Speaking", "Resilience", "Self-Motivation", "Strategic Thinking",
-  "Teamwork", "Time Management", "Work-Life Balance",
+  "Adaptability",
+  "Coaching",
+  "Communication",
+  "Conflict Resolution",
+  "Creative Thinking",
+  "Critical Thinking",
+  "Decision Making",
+  "Delegation",
+  "Emotional Intelligence",
+  "Empathy",
+  "Entrepreneurship",
+  "Facilitation",
+  "Giving Feedback",
+  "Goal Setting",
+  "Innovation",
+  "Leadership",
+  "Mentoring",
+  "Negotiation",
+  "Networking",
+  "Organizational Skills",
+  "Presentation Skills",
+  "Problem Solving",
+  "Project Management",
+  "Public Speaking",
+  "Resilience",
+  "Self-Motivation",
+  "Strategic Thinking",
+  "Teamwork",
+  "Time Management",
+  "Work-Life Balance",
 ].sort();
 
 const Settings = () => {
@@ -240,9 +301,7 @@ const Settings = () => {
     const ext = file.name.split(".").pop();
     const path = `${user.id}/avatar.${ext}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from("avatars")
-      .upload(path, file, { upsert: true });
+    const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
 
     if (uploadError) {
       toast.error("Upload failed. Please try again.");
@@ -347,7 +406,12 @@ const Settings = () => {
       return;
     }
 
-    setSaving(true);
+    const normalizeUrl = (u: string) => {
+      const trimmed = u.trim();
+      if (!trimmed) return "";
+      if (trimmed.startsWith("http")) return trimmed;
+      return `https://${trimmed}`;
+    };
     const { error } = await supabase
       .from("profiles")
       .update({
@@ -356,8 +420,8 @@ const Settings = () => {
         email: email.trim(),
         country: country.trim(),
         phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
-        linkedin_url: linkedinUrl.trim(),
-        portfolio_url: portfolioUrl.trim(),
+        linkedin_url: normalizeUrl(linkedinUrl),
+        portfolio_url: normalizeUrl(portfolioUrl),
         expertise,
         interests,
       } as any)
@@ -386,22 +450,24 @@ const Settings = () => {
             variant="outline"
             size="sm"
             className="font-body shrink-0"
-            onClick={() => navigate("/dashboard/profile/preview", {
-               state: {
-                formData: {
-                  full_name: fullName,
-                  bio,
-                  email,
-                  country,
-                  phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
-                  linkedin_url: linkedinUrl,
-                  portfolio_url: portfolioUrl,
-                  expertise,
-                  interests,
-                  avatar_url: avatarUrl,
+            onClick={() =>
+              navigate("/dashboard/profile/preview", {
+                state: {
+                  formData: {
+                    full_name: fullName,
+                    bio,
+                    email,
+                    country,
+                    phone: phone.trim() ? `${countryCode} ${phone.trim()}` : "",
+                    linkedin_url: linkedinUrl,
+                    portfolio_url: portfolioUrl,
+                    expertise,
+                    interests,
+                    avatar_url: avatarUrl,
+                  },
                 },
-              },
-            })}
+              })
+            }
           >
             <Eye className="h-4 w-4 mr-1.5" /> Preview my profile
           </Button>
@@ -456,10 +522,15 @@ const Settings = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label className="font-body">Full Name <span className="text-destructive">*</span></Label>
+              <Label className="font-body">
+                Full Name <span className="text-destructive">*</span>
+              </Label>
               <Input
                 value={fullName}
-                onChange={(e) => { setFullName(e.target.value); setErrors((p) => ({ ...p, fullName: "" })); }}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  setErrors((p) => ({ ...p, fullName: "" }));
+                }}
                 placeholder="Your full name"
                 className={`font-body mt-1.5 ${errors.fullName ? "border-destructive" : ""}`}
               />
@@ -480,7 +551,10 @@ const Settings = () => {
               <Label className="font-body">LinkedIn URL</Label>
               <Input
                 value={linkedinUrl}
-                onChange={(e) => { setLinkedinUrl(e.target.value); setErrors((p) => ({ ...p, linkedinUrl: "" })); }}
+                onChange={(e) => {
+                  setLinkedinUrl(e.target.value);
+                  setErrors((p) => ({ ...p, linkedinUrl: "" }));
+                }}
                 placeholder="https://linkedin.com/in/yourprofile"
                 className={`font-body mt-1.5 ${errors.linkedinUrl ? "border-destructive" : ""}`}
               />
@@ -490,7 +564,10 @@ const Settings = () => {
               <Label className="font-body">Portfolio / Website</Label>
               <Input
                 value={portfolioUrl}
-                onChange={(e) => { setPortfolioUrl(e.target.value); setErrors((p) => ({ ...p, portfolioUrl: "" })); }}
+                onChange={(e) => {
+                  setPortfolioUrl(e.target.value);
+                  setErrors((p) => ({ ...p, portfolioUrl: "" }));
+                }}
                 placeholder="https://yourwebsite.com"
                 className={`font-body mt-1.5 ${errors.portfolioUrl ? "border-destructive" : ""}`}
               />
@@ -509,7 +586,7 @@ const Settings = () => {
         </Card>
 
         {/* Contact */}
-         <Card>
+        <Card>
           <CardHeader>
             <CardTitle className="font-body text-lg">Contact Details</CardTitle>
             <p className="font-body text-sm text-muted-foreground">
@@ -522,7 +599,10 @@ const Settings = () => {
               <Input
                 type="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: "" })); }}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((p) => ({ ...p, email: "" }));
+                }}
                 placeholder="your@email.com"
                 className={`font-body mt-1.5 ${errors.email ? "border-destructive" : ""}`}
               />
@@ -595,13 +675,7 @@ const Settings = () => {
                   placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="outline"
-                  onClick={addSkill}
-                  disabled={expertise.length >= 6}
-                >
+                <Button type="button" size="icon" variant="outline" onClick={addSkill} disabled={expertise.length >= 6}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -663,7 +737,13 @@ const Settings = () => {
                   placeholder="Or type a custom skill..."
                   className="font-body"
                 />
-                <Button type="button" size="icon" variant="outline" onClick={addInterest} disabled={interests.length >= 6}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={addInterest}
+                  disabled={interests.length >= 6}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -742,12 +822,7 @@ const Settings = () => {
             <p className="font-body text-sm text-muted-foreground">
               Permanently delete your account and all associated data. This action cannot be undone.
             </p>
-            <Button
-              variant="destructive"
-              size="sm"
-              className="font-body"
-              onClick={() => setShowDeleteDialog(true)}
-            >
+            <Button variant="destructive" size="sm" className="font-body" onClick={() => setShowDeleteDialog(true)}>
               Delete my account
             </Button>
           </CardContent>
