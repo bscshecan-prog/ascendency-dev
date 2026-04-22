@@ -79,7 +79,7 @@ const UpcomingWorkshopsWidget = ({ variant = "card", limit }: Props) => {
                   )}
                   {w.link && (
                     <a
-                      href={w.link}
+                      href={/^https?:\/\//i.test(w.link) ? w.link : `https://${w.link}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1 font-body text-primary hover:underline"
