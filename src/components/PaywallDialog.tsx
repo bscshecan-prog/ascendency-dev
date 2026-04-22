@@ -77,7 +77,10 @@ const PaywallDialog = ({ open, onOpenChange, feature = "this feature", type = "p
                 )}
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="font-display font-bold text-foreground">{p.title}</h4>
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <h4 className="font-display font-bold text-foreground">{p.title}</h4>
+                      <span className="font-body text-xs text-primary">{p.subtitle}</span>
+                    </div>
                     <span className="font-body text-sm font-semibold text-primary">{p.price}</span>
                   </div>
                   <Button
