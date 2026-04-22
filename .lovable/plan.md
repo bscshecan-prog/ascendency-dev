@@ -1,39 +1,40 @@
 
 
-# Add Meeting Links to Booking Confirmations
+## Goal
 
-## Problem
-When a session is booked, confirmation emails contain no video call link. Mentors and mentees must coordinate separately to set up a meeting.
+Close the small remaining gaps from your local sync. Most of what you listed is already in place — only one real fix is needed (Profile portfolio link), plus an optional avatar polish in Admin.
 
-## Recommended Approach: Mentor-Configured Meeting Link
+## Current state (verified against the codebase)
 
-Full Google Meet API integration requires Google OAuth, token storage, and Calendar API calls — significant complexity. A simpler, effective approach: let mentors set a default meeting link (Google Meet, Zoom, etc.) in their settings, and auto-include it in every booking confirmation email.
+| Item | Status |
+|---|---|
+| `AdminPairingsManagement.tsx` | Already exists — no placeholder needed |
+| `AdminWorkshops.tsx` | Already exists — no placeholder needed |
+| `resolveAvatarUrl` in `src/lib/utils.ts` | Already present (handles Google Drive + Supabase storage paths) |
+| `Explore.tsx` uses `resolveAvatarUrl` | Done |
+| `Profile.tsx` uses `resolveAvatarUrl` | Done |
+| `ProfilePreview.tsx` uses `resolveAvatarUrl` | Done |
+| Admin Camera icon + direct upload | Done (`handleAdminAvatarUpload`) |
+| `fetchAll()` after upload | Done (called inside upload handler) |
+| LinkedIn link absolute (`https://` prepend) | Done in `Profile.tsx` and `ProfilePreview.tsx` |
+| Portfolio link in `Profile.tsx` | **Missing** — only LinkedIn is rendered |
 
-## Steps
+## Changes to apply
 
-### 1. Database Migration
-- Add a `meeting_link TEXT` column to `mentor_details` table (nullable, default null)
+### 1. `src/pages/Profile.tsx` — add portfolio link
 
-### 2. Mentor Settings UI
-- Add a "Meeting Link" input field in the existing `MentorBookingSettings` component
-- Placeholder text: "https://meet.google.com/xxx-xxxx-xxx"
-- Save to / load from `mentor_details.meeting_link`
+- Add `portfolio_url: string | null` to the `ProfileData` interface.
+- Include `portfolio_url` in the `profiles` SELECT query.
+- Add a `portfolio_url` field on each entry in the `mockUsers` array (set to `null`).
+- In the contact links block (next to the LinkedIn link), render a Portfolio link when `profileData.portfolio_url` is set, using the same `startsWith("http") ? url : ` + "https://" + url` absolute-URL guard already used for LinkedIn, with a `Globe` icon from `lucide-react`.
 
-### 3. Booking Flow Update
-- In `BookingCalendarDialog.tsx`, after creating a booking, fetch the mentor's `meeting_link` from `mentor_details`
-- Pass `meetingLink` into the transactional email template data for both confirmation emails
+### 2. `src/pages/Admin.tsx` — show avatar thumbnail in All Users (small polish)
 
-### 4. Email Template Updates
-- Update `booking-confirmation-mentor.tsx` and `booking-confirmation-booker.tsx` to accept an optional `meetingLink` prop
-- If present, render a clickable "Join Meeting" link in the email body
-- Update `booking-reminder-booker.tsx` and `booking-reminder-mentor.tsx` similarly
+In the "All Users" tab, replace the plain-text user name block with a small avatar thumbnail (using `resolveAvatarUrl(u.avatar_url)`) next to the name, so admins can see whether an upload succeeded without leaving the page. The Camera button stays as-is.
 
-### 5. Deploy
-- Deploy updated edge functions (`send-transactional-email` and related)
+## Out of scope / not doing
 
-## Technical Details
-- No external API keys or OAuth required
-- Mentors control their own link (can use Google Meet, Zoom, Teams, etc.)
-- Link is optional — emails gracefully omit the section if no link is set
-- Future enhancement: full Google Calendar API integration for auto-generated unique Meet links per session
+- No new placeholder `AdminPairingsManagement` / `AdminWorkshops` files — the real ones already exist and are wired in. Creating placeholders would overwrite working features.
+- No changes to `resolveAvatarUrl` — current implementation already handles Google Drive `/d/<id>/` and `id=<id>` URL forms plus Supabase storage paths.
+- No DB / migration changes — `portfolio_url` already exists on `profiles` (used by Settings and ProfilePreview).
 
