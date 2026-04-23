@@ -204,18 +204,7 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
 
     setSaving(true);
 
-    // Save username
-    if (username.trim()) {
-      const { error: unameErr } = await supabase
-        .from("profiles")
-        .update({ username: username.trim().toLowerCase() } as any)
-        .eq("user_id", userId);
-      if (unameErr && (unameErr as any).code === "23505") {
-        toast.error("Username already taken. Choose another.");
-        setSaving(false);
-        return;
-      }
-    }
+    // Username is auto-generated at signup and intentionally immutable.
 
     // Delete all existing and re-insert availability
     await Promise.all([
