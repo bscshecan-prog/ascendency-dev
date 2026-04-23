@@ -22,14 +22,15 @@ const Auth = () => {
 
   const getRedirectUrl = (path: string = "/auth") => {
     const origin = window.location.origin;
-    // If we're on a lovable preview domain, redirect to the production site
-    // to ensure the reset/confirm link works for everyone even if they aren't logged into Lovable.
-    if (
-      origin.includes("lovable.app") ||
-      origin.includes("gpt-engineer.lovable.app") ||
-      origin.includes("lovableproject.com")
-    ) {
-      return `https://becauseshecan.tech${path}`;
+    // If we're on a Lovable preview/sandbox domain, send users to the
+    // published production site so the reset/confirm link works for everyone
+    // (preview URLs require Lovable login and will 404 for end users).
+    const isPreview =
+      origin.includes("id-preview--") ||
+      origin.includes("lovableproject.com") ||
+      origin.includes("gpt-engineer.lovable.app");
+    if (isPreview) {
+      return `https://bscascend.lovable.app${path}`;
     }
     return `${origin}${path}`;
   };
