@@ -81,6 +81,13 @@ const BookMentor = () => {
       const { data: { user } } = await supabase.auth.getUser();
       setCurrentUser(user);
 
+      // Gate: visitors must sign in/up first, then we send them to the
+      // mentor's profile page (booking happens from the profile flow).
+      if (!user) {
+        navigate(`/auth?next=/book/${username}`, { replace: true });
+        return;
+      }
+
       // Find mentor by username
       // @ts-ignore - username column added via migration
       const profileResult = await supabase
@@ -96,41 +103,11 @@ const BookMentor = () => {
         return;
       }
 
-      setMentor(profileData as any);
-
-      // Pre-fill if logged in
-      if (user) {
-        const { data: userProfile } = await supabase.from("profiles").select("full_name, email").eq("user_id", user.id).maybeSingle();
-        if (userProfile) {
-          setGuestName(userProfile.full_name || "");
-          setGuestEmail(userProfile.email || "");
-        }
-      }
-
-      // Fetch availability, blocked dates, bookings, settings
-      const [{ data: avail }, { data: blocked }, { data: bookings }, { data: bSettings }] = await Promise.all([
-        supabase.from("mentor_availability").select("day_of_week, start_time, end_time").eq("mentor_id", (profileData as any).user_id),
-        supabase.from("mentor_blocked_dates").select("blocked_date").eq("mentor_id", (profileData as any).user_id),
-        supabase.from("bookings").select("booking_date, start_time, end_time").eq("mentor_id", (profileData as any).user_id).eq("status", "confirmed"),
-        supabase.from("mentor_booking_settings" as any).select("*").eq("mentor_id", (profileData as any).user_id).maybeSingle(),
-      ]);
-
-      setAvailability((avail as AvailabilitySlot[]) || []);
-      setBlockedDates(new Set((blocked || []).map((b: any) => b.blocked_date)));
-      setExistingBookings(bookings || []);
-      if (bSettings) {
-        setBookingSettings({
-          session_duration: (bSettings as any).session_duration || 30,
-          buffer_minutes: (bSettings as any).buffer_minutes || 0,
-          max_bookings_per_day: (bSettings as any).max_bookings_per_day || 4,
-          minimum_notice: (bSettings as any).minimum_notice || "1 day",
-        });
-      }
-
-      setPageLoading(false);
+      // Signed-in visitors are sent straight to the mentor's profile page.
+      navigate(`/dashboard/profile/${profileData.user_id}`, { replace: true });
     };
     load();
-  }, [username]);
+  }, [username, navigate]);
 
   const getMinDate = () => {
     const now = new Date();
