@@ -204,18 +204,7 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
 
     setSaving(true);
 
-    // Save username
-    if (username.trim()) {
-      const { error: unameErr } = await supabase
-        .from("profiles")
-        .update({ username: username.trim().toLowerCase() } as any)
-        .eq("user_id", userId);
-      if (unameErr && (unameErr as any).code === "23505") {
-        toast.error("Username already taken. Choose another.");
-        setSaving(false);
-        return;
-      }
-    }
+    // Username is auto-generated at signup and intentionally immutable.
 
     // Delete all existing and re-insert availability
     await Promise.all([
@@ -296,18 +285,14 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
             <LinkIcon className="h-5 w-5" /> Booking Page Link
           </CardTitle>
           <p className="font-body text-sm text-muted-foreground">
-            Set a username to create your shareable booking page.
+            Your booking link is generated automatically and is permanent. Share it with anyone you'd like to book a session.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="font-body text-sm text-muted-foreground">{window.location.origin}/book/</span>
-            <Input
-              value={username}
-              onChange={e => setUsername(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))}
-              placeholder="your-username"
-              className="font-body w-48"
-            />
+          <div className="flex items-center gap-2 rounded-md border border-input bg-muted/40 px-3 py-2">
+            <span className="font-body text-sm text-muted-foreground truncate">
+              {window.location.origin}/book/{username || "…"}
+            </span>
           </div>
           {username && (
             <Button variant="outline" size="sm" onClick={copyBookingLink} className="font-body">
