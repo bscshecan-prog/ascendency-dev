@@ -82,21 +82,27 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
     if (lastSignIns[user.id] !== undefined) {
       return lastSignIns[user.id] === null;
     }
-    // Fallback: If no login data yet, assume inactive if email logs say they haven't been invited
-    // or just show everyone if the RPC fails.
+    // Fallback: If no login data yet, assume inactive
     return true;
   };
 
-  const filteredMentors = mentors.filter((m) => {
-    if (!showOnlyInactive) return true;
-    return isInactive(m);
+  // PENDING = imported mentors (never signed in) AND not yet invited.
+  // This list is strictly limited to imported, uninvited mentors regardless of the toggle.
+  const notInvitedMentors = mentors.filter(
+    (m) => isInactive(m) && !invitedEmails.has(m.email.toLowerCase())
+  );
+
+  // ALREADY INVITED = anyone who has received the invite email OR has signed in.
+  // The toggle controls whether we hide signed-in mentors from this list.
+  const invitedMentors = mentors.filter((m) => {
+    const wasInvited = invitedEmails.has(m.email.toLowerCase());
+    const hasSignedIn = !isInactive(m);
+    if (showOnlyInactive) {
+      // Only show invited mentors who haven't signed in yet
+      return wasInvited && !hasSignedIn;
+    }
+    return wasInvited || hasSignedIn;
   });
-
-  // A mentor belongs to "Pending" if they haven't been invited AND haven't logged in
-  const notInvitedMentors = filteredMentors.filter((m) => !invitedEmails.has(m.email.toLowerCase()) && isInactive(m));
-
-  // A mentor belongs to "Already Invited" if they are in the invite logs OR if they've already logged in
-  const invitedMentors = filteredMentors.filter((m) => invitedEmails.has(m.email.toLowerCase()) || !isInactive(m));
 
   const toggleSelection = (email: string) => {
     const newSelection = new Set(selectedEmails);
@@ -147,8 +153,15 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
       }
 
       toast.success(`Finished sending ${emailsToInvite.length} invite emails!`);
-      // clear selection and refresh list
+      // Optimistically move sent emails out of "pending" immediately so the UI updates
+      // without waiting for the async email log write to be readable.
+      setInvitedEmails((prev) => {
+        const next = new Set(prev);
+        emailsToInvite.forEach((e) => next.add(e.toLowerCase()));
+        return next;
+      });
       setSelectedEmails(new Set());
+      // Refresh from the server in the background to confirm
       await fetchEmailLogs();
     } catch (err: any) {
       toast.error("Failed to send emails: " + (err.message || "Unknown error"));
