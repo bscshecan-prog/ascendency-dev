@@ -899,6 +899,7 @@ export type Database = {
         Args: { p_content: string; p_receiver_id: string }
         Returns: undefined
       }
+      was_email_invited: { Args: { check_email: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "mentor" | "mentee"
