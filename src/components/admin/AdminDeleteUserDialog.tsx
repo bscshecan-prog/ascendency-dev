@@ -22,12 +22,14 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
   const [reason, setReason] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [activePairings, setActivePairings] = useState(0);
+  const [skipEmail, setSkipEmail] = useState(false);
 
   useEffect(() => {
     if (!open || !user) return;
     setConfirmText("");
     setBlockEmail(false);
     setReason("");
+    setSkipEmail(false);
 
     supabase
       .from("pairings")
@@ -35,6 +37,34 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
       .eq("status", "active")
       .or(`mentor_id.eq.${user.user_id},mentee_id.eq.${user.user_id}`)
       .then(({ count }) => setActivePairings(count || 0));
+
+    // Detect imported-but-never-invited mentors: no mentor-pool-invite email log
+    // for their address AND they have never signed in. For these accounts we skip
+    // the deletion notification email since they were never actually onboarded.
+    (async () => {
+      try {
+        const emailLower = user.email.toLowerCase();
+        const [{ data: inviteLogs }, { data: lastSignIns }] = await Promise.all([
+          supabase
+            .from("email_send_log")
+            .select("id")
+            .eq("template_name", "mentor-pool-invite")
+            .ilike("recipient_email", emailLower)
+            .not("status", "eq", "failed")
+            .limit(1),
+          (supabase as any).rpc("get_mentors_last_sign_in"),
+        ]);
+        const wasInvited = (inviteLogs?.length ?? 0) > 0;
+        const signInRow = Array.isArray(lastSignIns)
+          ? lastSignIns.find((r: any) => r.user_id === user.user_id)
+          : null;
+        const hasSignedIn = !!signInRow?.last_sign_in_at;
+        setSkipEmail(!wasInvited && !hasSignedIn);
+      } catch (err) {
+        console.warn("Could not determine invite status", err);
+        setSkipEmail(false);
+      }
+    })();
   }, [open, user]);
 
   const handleDelete = async () => {
@@ -45,8 +75,10 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
       const adminUser = (await supabase.auth.getUser()).data.user;
       const userRole = user.roles.includes("mentor") ? "mentor" : "mentee";
 
-      // Send account deletion email via server-side function before deleting
-      if (user.email) {
+      // Send account deletion email via server-side function before deleting.
+      // Skip for imported mentors who were never invited or signed in — they
+      // have no relationship with the platform yet, so the email would be noise.
+      if (user.email && !skipEmail) {
         await supabase.functions.invoke("handle-admin-email", {
           body: {
             action: "account-deleted",
@@ -128,7 +160,13 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
               <li>Role assignments</li>
             </ul>
 
-            <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
+            {skipEmail ? (
+              <p className="p-2 rounded-md bg-muted text-xs">
+                No deletion email will be sent — this account was imported but never invited or signed in.
+              </p>
+            ) : (
+              <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
+            )}
 
             <div>
               <Label className="font-body text-sm">Reason for deletion (optional)</Label>
