@@ -44,17 +44,11 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
     (async () => {
       try {
         const emailLower = user.email.toLowerCase();
-        const [{ data: inviteLogs }, { data: lastSignIns }] = await Promise.all([
-          supabase
-            .from("email_send_log")
-            .select("id")
-            .eq("template_name", "mentor-pool-invite")
-            .ilike("recipient_email", emailLower)
-            .not("status", "eq", "failed")
-            .limit(1),
+        const [{ data: wasInvitedData }, { data: lastSignIns }] = await Promise.all([
+          (supabase as any).rpc("was_email_invited", { check_email: emailLower }),
           (supabase as any).rpc("get_mentors_last_sign_in"),
         ]);
-        const wasInvited = (inviteLogs?.length ?? 0) > 0;
+        const wasInvited = wasInvitedData === true;
         const signInRow = Array.isArray(lastSignIns)
           ? lastSignIns.find((r: any) => r.user_id === user.user_id)
           : null;
