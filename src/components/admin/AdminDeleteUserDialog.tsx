@@ -160,7 +160,13 @@ const AdminDeleteUserDialog = ({ open, onOpenChange, user, onDeleted }: AdminDel
               <li>Role assignments</li>
             </ul>
 
-            <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
+            {skipEmail ? (
+              <p className="p-2 rounded-md bg-muted text-xs">
+                No deletion email will be sent — this account was imported but never invited or signed in.
+              </p>
+            ) : (
+              <p>An automated email will be sent to <strong>{user.email}</strong> notifying them of the deletion.</p>
+            )}
 
             <div>
               <Label className="font-body text-sm">Reason for deletion (optional)</Label>
