@@ -62,7 +62,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
         const userIds = new Set<string>();
         data.forEach((b: any) => { userIds.add(b.mentor_id); userIds.add(b.booker_id); });
         const { data: profiles } = await supabase
-          .from("public_profiles")
+          .from("profiles")
           .select("user_id, full_name, avatar_url")
           .in("user_id", Array.from(userIds));
         const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);

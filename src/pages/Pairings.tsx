@@ -48,7 +48,7 @@ const Pairings = () => {
 
         const menteeIds = rows.map((r) => r.mentee_id);
         const { data: profiles } = await supabase
-          .from("public_profiles")
+          .from("profiles")
           .select("user_id, full_name, avatar_url")
           .in("user_id", menteeIds);
         const profileMap = new Map(profiles?.map((p) => [p.user_id, p]) || []);
@@ -92,7 +92,7 @@ const Pairings = () => {
 
         if (active) {
           const { data: profile } = await supabase
-            .from("public_profiles")
+            .from("profiles")
             .select("user_id, full_name, avatar_url, bio")
             .eq("user_id", active.mentor_id)
             .maybeSingle();

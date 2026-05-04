@@ -195,26 +195,17 @@ const Profile = () => {
     // Otherwise fetch from DB
     const fetchProfile = async () => {
       setLoadingProfile(true);
-      const isOwn = user?.id === userId;
       const [{ data: prof }, { data: mentorData }] = await Promise.all([
-        isOwn
-          ? supabase
-              .from("profiles")
-              .select(
-                "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
-              )
-              .eq("user_id", userId)
-              .single()
-          : supabase
-              .from("public_profiles")
-              .select(
-                "user_id, full_name, bio, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
-              )
-              .eq("user_id", userId)
-              .single(),
+        supabase
+          .from("profiles")
+          .select(
+            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
+          )
+          .eq("user_id", userId)
+          .single(),
         supabase.from("mentor_details").select("user_id").eq("user_id", userId).eq("approval_status", "approved"),
       ]);
-      setProfileData(prof ? ({ email: null, phone: null, ...prof } as ProfileData) : null);
+      setProfileData(prof);
       setProfileRole(mentorData && mentorData.length > 0 ? "mentor" : "mentee");
       setLoadingProfile(false);
     };

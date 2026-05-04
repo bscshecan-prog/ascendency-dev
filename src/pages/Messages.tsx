@@ -115,7 +115,7 @@ const Messages = () => {
 
     if (userIds.length > 0) {
       const { data: profiles } = await supabase
-        .from("public_profiles")
+        .from("profiles")
         .select("user_id, full_name")
         .in("user_id", userIds);
 
@@ -164,7 +164,7 @@ const Messages = () => {
       }
 
       const { data: profiles } = await supabase
-        .from("public_profiles")
+        .from("profiles")
         .select("user_id, full_name")
         .in("user_id", Array.from(pairedIds));
 
@@ -208,7 +208,7 @@ const Messages = () => {
         setContactNameLoading(false);
       } else {
         const { data: profile } = await supabase
-          .from("public_profiles")
+          .from("profiles")
           .select("full_name")
           .eq("user_id", selectedContact)
           .single();

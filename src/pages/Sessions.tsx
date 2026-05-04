@@ -84,7 +84,7 @@ const Sessions = () => {
         const userIds = new Set<string>();
         data.forEach((b: any) => { userIds.add(b.mentor_id); userIds.add(b.booker_id); });
         const { data: profiles } = await supabase
-          .from("public_profiles")
+          .from("profiles")
           .select("user_id, full_name, avatar_url")
           .in("user_id", Array.from(userIds));
 
@@ -111,7 +111,7 @@ const Sessions = () => {
         const b = payload.new as any;
         if (b.mentor_id !== user.id && b.booker_id !== user.id) return;
         const { data: profiles } = await supabase
-          .from("public_profiles")
+          .from("profiles")
           .select("user_id, full_name, avatar_url")
           .in("user_id", [b.mentor_id, b.booker_id]);
         const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
@@ -140,7 +140,7 @@ const Sessions = () => {
 
       if (pairingData?.length) {
         const partnerIds = pairingData.map((p) => isMentor ? p.mentee_id : p.mentor_id);
-        const { data: profiles } = await supabase.from("public_profiles").select("user_id, full_name").in("user_id", partnerIds);
+        const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", partnerIds);
         const profileMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
 
         const pairingOptions = pairingData.map((p) => ({

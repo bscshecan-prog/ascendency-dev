@@ -28,6 +28,8 @@ const CancelBooking = () => {
   const [booking, setBooking] = useState<any>(null);
   const [mentorName, setMentorName] = useState("");
   const [bookerName, setBookerName] = useState("");
+  const [mentorEmail, setMentorEmail] = useState("");
+  const [bookerEmail, setBookerEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [cancelled, setCancelled] = useState(false);
@@ -57,17 +59,19 @@ const CancelBooking = () => {
 
       setBooking(data);
 
-      // Get profiles (names only — emails are resolved server-side at send time)
+      // Get profiles
       const { data: profiles } = await supabase
-        .from("public_profiles")
-        .select("user_id, full_name")
+        .from("profiles")
+        .select("user_id, full_name, email")
         .in("user_id", [(data as any).mentor_id, (data as any).booker_id]);
 
-      const profileMap = new Map(profiles?.map((p: any) => [p.user_id, p]) || []);
+      const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
       const mentor = profileMap.get((data as any).mentor_id);
       const booker = profileMap.get((data as any).booker_id);
       setMentorName(mentor?.full_name || "Mentor");
       setBookerName(booker?.full_name || "Mentee");
+      setMentorEmail(mentor?.email || "");
+      setBookerEmail(booker?.email || "");
 
       setLoading(false);
     };
@@ -97,7 +101,7 @@ const CancelBooking = () => {
       supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "booking-cancelled",
-          recipientUserId: booking.mentor_id,
+          recipientEmail: mentorEmail,
           idempotencyKey: `cancel-mentor-${booking.id}`,
           templateData: {
             recipientName: mentorName,
@@ -111,7 +115,7 @@ const CancelBooking = () => {
       supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "booking-cancelled",
-          recipientUserId: booking.booker_id,
+          recipientEmail: bookerEmail,
           idempotencyKey: `cancel-booker-${booking.id}`,
           templateData: {
             recipientName: bookerName,
