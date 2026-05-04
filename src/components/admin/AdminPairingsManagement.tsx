@@ -88,7 +88,7 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
 
     const userIds = Array.from(new Set(rows.flatMap((r) => [r.mentor_id, r.mentee_id])));
     const { data: profiles } = await supabase
-      .from("profiles")
+      .from("public_profiles")
       .select("user_id, full_name")
       .in("user_id", userIds);
     const profileMap = new Map(profiles?.map((p) => [p.user_id, p.full_name]) || []);
