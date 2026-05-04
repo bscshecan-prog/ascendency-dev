@@ -854,9 +854,65 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          country: string | null
+          created_at: string | null
+          expertise: string[] | null
+          full_name: string | null
+          interests: string[] | null
+          linkedin_url: string | null
+          pathway_level: string | null
+          portfolio_url: string | null
+          updated_at: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          country?: string | null
+          created_at?: string | null
+          expertise?: string[] | null
+          full_name?: string | null
+          interests?: string[] | null
+          linkedin_url?: string | null
+          pathway_level?: string | null
+          portfolio_url?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          country?: string | null
+          created_at?: string | null
+          expertise?: string[] | null
+          full_name?: string | null
+          interests?: string[] | null
+          linkedin_url?: string | null
+          pathway_level?: string | null
+          portfolio_url?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      admin_get_profile_contacts: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          email: string
+          full_name: string
+          phone: string
+          user_id: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
