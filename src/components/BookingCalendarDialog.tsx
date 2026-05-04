@@ -209,10 +209,11 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
       return;
     }
 
-    // Send confirmation emails
+    // Send confirmation emails — only fetch own email; recipient emails resolved
+    // server-side by the edge function via recipientUserId for privacy.
     const [{ data: bookerProfile }, { data: mentorProfile }, { data: mentorDetails }] = await Promise.all([
       supabase.from("profiles").select("full_name, email").eq("user_id", user.id).maybeSingle(),
-      supabase.from("profiles").select("full_name, email").eq("user_id", mentorId).maybeSingle(),
+      supabase.from("public_profiles").select("full_name").eq("user_id", mentorId).maybeSingle(),
       supabase.from("mentor_details").select("meeting_link").eq("user_id", mentorId).maybeSingle(),
     ]);
 
@@ -225,7 +226,7 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
       supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "booking-confirmation-mentor",
-          recipientEmail: mentorProfile?.email,
+          recipientUserId: mentorId,
           idempotencyKey: `booking-mentor-${bookingId}`,
           templateData: {
             mentorName: mentorProfile?.full_name,
