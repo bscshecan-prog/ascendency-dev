@@ -59,19 +59,17 @@ const CancelBooking = () => {
 
       setBooking(data);
 
-      // Get profiles
+      // Get profiles (names only — emails are resolved server-side at send time)
       const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, email")
+        .from("public_profiles")
+        .select("user_id, full_name")
         .in("user_id", [(data as any).mentor_id, (data as any).booker_id]);
 
-      const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
+      const profileMap = new Map(profiles?.map((p: any) => [p.user_id, p]) || []);
       const mentor = profileMap.get((data as any).mentor_id);
       const booker = profileMap.get((data as any).booker_id);
       setMentorName(mentor?.full_name || "Mentor");
       setBookerName(booker?.full_name || "Mentee");
-      setMentorEmail(mentor?.email || "");
-      setBookerEmail(booker?.email || "");
 
       setLoading(false);
     };
@@ -101,7 +99,7 @@ const CancelBooking = () => {
       supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "booking-cancelled",
-          recipientEmail: mentorEmail,
+          recipientUserId: booking.mentor_id,
           idempotencyKey: `cancel-mentor-${booking.id}`,
           templateData: {
             recipientName: mentorName,
@@ -115,7 +113,7 @@ const CancelBooking = () => {
       supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "booking-cancelled",
-          recipientEmail: bookerEmail,
+          recipientUserId: booking.booker_id,
           idempotencyKey: `cancel-booker-${booking.id}`,
           templateData: {
             recipientName: bookerName,
