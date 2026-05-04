@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { CalendarClock, User } from "lucide-react";
+import PairingGoals from "./PairingGoals";
 
 export interface MentorPairingViewModel {
   id: string;
@@ -85,6 +86,10 @@ const MentorPairingCard = ({ pairing }: { pairing: MentorPairingViewModel }) => 
             <span className="font-body text-xs sora-semibold">{pairing.courseProgressPct}%</span>
           </div>
           <Progress value={pairing.courseProgressPct} className="h-2" />
+        </div>
+
+        <div className="pt-2 border-t border-border">
+          <PairingGoals pairingId={pairing.id} compact />
         </div>
 
         <Link to={`/dashboard/profile/${pairing.menteeId}`} className="block">
