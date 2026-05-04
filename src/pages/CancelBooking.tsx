@@ -28,8 +28,6 @@ const CancelBooking = () => {
   const [booking, setBooking] = useState<any>(null);
   const [mentorName, setMentorName] = useState("");
   const [bookerName, setBookerName] = useState("");
-  const [mentorEmail, setMentorEmail] = useState("");
-  const [bookerEmail, setBookerEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [cancelled, setCancelled] = useState(false);
