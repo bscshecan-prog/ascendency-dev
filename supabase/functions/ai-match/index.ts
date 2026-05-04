@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 Suggest optimal pairings using ALL of the following weighted criteria:
 1. Industry / domain overlap — strongest signal. Compare mentor expertise + specializations against mentee interests and bio. Reward direct overlap (e.g. "Product Management" mentor ↔ "PM" mentee) and closely related fields (e.g. "Backend" ↔ "Full Stack").
 2. Years of experience vs pathway level — match seniority to need.
-   - "curious" mentees → mentors with 2+ years (broad guidance)
+   - "curious" mentees → have LESS than 2 years of experience themselves; pair with mentors offering broad, foundational guidance (any seniority works, but approachability matters more than deep specialization)
    - "mentee" / early-career → mentors with 3+ years
    - "apprentice" / advanced → mentors with 5+ years and deep specialization
    Penalise mentors whose experience is clearly too junior for the mentee's pathway.
