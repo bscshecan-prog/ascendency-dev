@@ -6,7 +6,7 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap, Store } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, addHours } from "date-fns";
@@ -49,6 +49,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar, dot: hasUpcomingSession },
+    { label: "Marketplace", href: "/dashboard/marketplace", icon: Store, badge: "Soon" },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
@@ -92,6 +93,11 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
                   {item.label}
                   {"dot" in item && item.dot && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-destructive" />
+                  )}
+                  {"badge" in item && item.badge && (
+                    <span className="ml-auto text-[10px] font-body uppercase tracking-wide px-1.5 py-0.5 rounded bg-crimson-light text-primary">
+                      {item.badge}
+                    </span>
                   )}
                 </Link>
               );

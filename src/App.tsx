@@ -19,6 +19,7 @@ import Settings from "./pages/Settings.tsx";
 import Subscribe from "./pages/Subscribe.tsx";
 import Profile from "./pages/Profile.tsx";
 import Courses from "./pages/Courses.tsx";
+import Marketplace from "./pages/Marketplace.tsx";
 import ProfilePreview from "./pages/ProfilePreview.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import VerifyEmail from "./pages/VerifyEmail.tsx";
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/dashboard/settings" element={<Settings />} />
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
             <Route path="/dashboard/courses" element={<Courses />} />
+            <Route path="/dashboard/marketplace" element={<Marketplace />} />
             <Route path="/dashboard/profile/preview" element={<ProfilePreview />} />
             <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
