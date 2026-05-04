@@ -6,7 +6,7 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap, Store } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, addHours } from "date-fns";
@@ -49,6 +49,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar, dot: hasUpcomingSession },
+    { label: "Marketplace", href: "/dashboard/marketplace", icon: Store, badge: "Soon" },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
