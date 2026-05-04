@@ -66,11 +66,11 @@ Deno.serve(async (req) => {
     // Build prompt for AI
     const mentorSummaries = mentorProfiles.map((m: any) => {
       const details = approvedMentors?.find((d: any) => d.user_id === m.user_id);
-      return `Mentor [${m.user_id}] "${m.full_name}": expertise=${(m.expertise || []).join(", ")}, specializations=${(details?.specializations || []).join(", ")}, bio="${m.bio || ""}", experience=${details?.years_experience || 0} years`;
+      return `Mentor [${m.user_id}] "${m.full_name}": country=${m.country || "unknown"}, expertise=${(m.expertise || []).join(", ")}, specializations=${(details?.specializations || []).join(", ")}, experience=${details?.years_experience || 0} years, bio="${m.bio || ""}"`;
     }).join("\n");
 
     const menteeSummaries = menteeProfiles.map((m: any) =>
-      `Mentee [${m.user_id}] "${m.full_name}": interests=${(m.interests || []).join(", ")}, pathway=${m.pathway_level || "curious"}, bio="${m.bio || ""}"`
+      `Mentee [${m.user_id}] "${m.full_name}": country=${m.country || "unknown"}, interests=${(m.interests || []).join(", ")}, pathway=${m.pathway_level || "curious"}, bio="${m.bio || ""}"`
     ).join("\n");
 
     const existingPairsStr = existingPairs.size > 0
@@ -79,7 +79,23 @@ Deno.serve(async (req) => {
 
     const prompt = `You are an AI matching system for the Ascendency mentorship program by Because She Can.
 
-Given these mentors and mentees, suggest optimal pairings based on expertise-interest alignment, pathway level compatibility, and complementary backgrounds.
+Suggest optimal pairings using ALL of the following weighted criteria:
+1. Industry / domain overlap — strongest signal. Compare mentor expertise + specializations against mentee interests and bio. Reward direct overlap (e.g. "Product Management" mentor ↔ "PM" mentee) and closely related fields (e.g. "Backend" ↔ "Full Stack").
+2. Years of experience vs pathway level — match seniority to need.
+   - "curious" mentees → mentors with 2+ years (broad guidance)
+   - "mentee" / early-career → mentors with 3+ years
+   - "apprentice" / advanced → mentors with 5+ years and deep specialization
+   Penalise mentors whose experience is clearly too junior for the mentee's pathway.
+3. Country proximity — prefer same country, then same African region (West, East, North, Southern, Central Africa), then same continent. Cross-continent matches are allowed but should score lower unless industry fit is exceptional.
+4. Complementary backgrounds and bio context.
+
+Scoring guidance (0-100):
+- 90-100: strong industry overlap + appropriate seniority + same country/region
+- 75-89: solid industry overlap + appropriate seniority, possibly different country
+- 60-74: partial overlap or seniority gap
+- below 60: do not return
+
+In each "reason", explicitly mention the industry overlap, the experience-vs-pathway fit, and the country/region relationship.
 
 MENTORS:
 ${mentorSummaries}
@@ -88,13 +104,7 @@ MENTEES:
 ${menteeSummaries}
 ${existingPairsStr}
 
-Return a JSON array of suggestions. Each suggestion must have:
-- mentor_id: UUID string
-- mentee_id: UUID string
-- score: number 1-100 (match quality)
-- reason: brief explanation of why they're a good match
-
-Only suggest pairs that don't already exist. Suggest up to 10 matches.`;
+Only suggest pairs that don't already exist. Return up to 10 matches, sorted by score descending.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -103,8 +113,9 @@ Only suggest pairs that don't already exist. Suggest up to 10 matches.`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        model: "google/gemini-2.5-pro",
         messages: [
-          { role: "system", content: "You are an expert mentorship matching AI. Return only valid JSON arrays." },
+          { role: "system", content: "You are an expert mentorship matching AI for an Africa-focused women-in-tech program. You weigh industry overlap, years of experience vs pathway level, and country/region proximity. Return only valid structured tool calls." },
           { role: "user", content: prompt },
         ],
         tools: [{
