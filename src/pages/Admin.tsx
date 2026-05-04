@@ -38,6 +38,7 @@ import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 import AdminWorkshops from "@/components/admin/AdminWorkshops";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
+import AdminAiMatching from "@/components/admin/AdminAiMatching";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -350,10 +351,6 @@ const Admin = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold">Admin Panel</h1>
-          <Button onClick={runAiMatching} disabled={aiLoading} className="font-body">
-            <Sparkles className="h-4 w-4 mr-2" />
-            {aiLoading ? "Running AI..." : "Run AI Matching"}
-          </Button>
         </div>
 
         <Tabs defaultValue="mentors">
@@ -361,7 +358,9 @@ const Admin = () => {
             <TabsTrigger value="mentors">Pending Mentors ({pendingMentors.length})</TabsTrigger>
             <TabsTrigger value="pairings">Pending Pairings ({pendingPairings.length})</TabsTrigger>
             <TabsTrigger value="active-pairings">Active Pairings</TabsTrigger>
-            <TabsTrigger value="ai">AI Suggestions ({aiSuggestions.length})</TabsTrigger>
+            <TabsTrigger value="ai">
+              <Sparkles className="h-4 w-4 mr-1" /> AI Matching
+            </TabsTrigger>
             <TabsTrigger value="users">All Users ({allUsers.length})</TabsTrigger>
             <TabsTrigger value="codes">
               <Ticket className="h-4 w-4 mr-1" /> Codes ({codeStats.total})
@@ -457,42 +456,8 @@ const Admin = () => {
             <AdminPairingsManagement allUsers={allUsers} />
           </TabsContent>
 
-          <TabsContent value="ai" className="space-y-4 mt-4">
-            {aiSuggestions.map((s, i) => (
-              <Card key={i} className="shadow-card border-l-4 border-l-primary">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="font-body text-sm">
-                      <span className="font-semibold">{s.mentee_name}</span>
-                      <span className="text-muted-foreground"> ↔ </span>
-                      <span className="font-semibold">{s.mentor_name}</span>
-                    </p>
-                    <p className="font-body text-xs text-muted-foreground mt-1">
-                      Score: {s.score}% — {s.reason}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => acceptAiMatch(s)} className="font-body">
-                      <Check className="h-4 w-4 mr-1" /> Accept
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setAiSuggestions((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="font-body"
-                    >
-                      <X className="h-4 w-4 mr-1" /> Dismiss
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-            {aiSuggestions.length === 0 && (
-              <div className="text-center py-8">
-                <Sparkles className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                <p className="font-body text-muted-foreground">Click "Run AI Matching" to generate suggestions.</p>
-              </div>
-            )}
+          <TabsContent value="ai" className="mt-4">
+            <AdminAiMatching />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-4 mt-4">
