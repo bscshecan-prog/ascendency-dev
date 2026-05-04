@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CalendarClock, MessageCircle, User } from "lucide-react";
+import PairingGoals from "./PairingGoals";
 
 export interface MenteePairingViewModel {
   id: string;
@@ -89,6 +90,10 @@ const MenteePairingCard = ({ pairing }: { pairing: MenteePairingViewModel }) => 
               View profile
             </Button>
           </Link>
+        </div>
+
+        <div className="pt-4 border-t border-border">
+          <PairingGoals pairingId={pairing.id} />
         </div>
       </CardContent>
     </Card>
