@@ -130,7 +130,7 @@ const Explore = () => {
       // Fetch mentor profiles
       if (approvedMentorIds.length > 0) {
         const { data: mentorProfiles } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", approvedMentorIds);
 
@@ -145,7 +145,7 @@ const Explore = () => {
       // Fetch mentee profiles
       if (menteeIds.length > 0) {
         const { data: menteeProfiles } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("user_id, full_name, bio, expertise, interests, pathway_level, avatar_url, country")
           .in("user_id", menteeIds);
 
