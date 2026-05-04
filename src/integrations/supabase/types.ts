@@ -904,6 +904,15 @@ export type Database = {
       }
     }
     Functions: {
+      admin_get_profile_contacts: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          email: string
+          full_name: string
+          phone: string
+          user_id: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
