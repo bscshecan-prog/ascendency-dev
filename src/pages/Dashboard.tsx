@@ -20,7 +20,7 @@ const Dashboard = () => {
       const isMentor = roles.includes("mentor");
       const pairingCol = isMentor ? "mentor_id" : "mentee_id";
 
-      const [pairings, messages, sessions] = await Promise.all([
+      const [pairings, messages, sessions, pairingIdsRes] = await Promise.all([
         supabase
           .from("pairings")
           .select("id", { count: "exact", head: true })
@@ -32,13 +32,28 @@ const Dashboard = () => {
           .eq("receiver_id", user.id)
           .eq("read", false),
         supabase.from("session_logs").select("id", { count: "exact", head: true }).eq("logged_by", user.id),
+        supabase
+          .from("pairings")
+          .select("id")
+          .eq(pairingCol, user.id),
       ]);
+
+      const pairingIds = (pairingIdsRes.data || []).map((p) => p.id);
+      let goalsCount = 0;
+      if (pairingIds.length > 0) {
+        const { count } = await supabase
+          .from("goals")
+          .select("id", { count: "exact", head: true })
+          .in("pairing_id", pairingIds)
+          .eq("completed", false);
+        goalsCount = count || 0;
+      }
 
       setStats({
         pairings: pairings.count || 0,
         messages: messages.count || 0,
         sessions: sessions.count || 0,
-        goals: 0,
+        goals: goalsCount,
       });
     };
     fetchStats();
