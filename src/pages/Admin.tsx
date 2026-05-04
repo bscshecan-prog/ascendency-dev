@@ -38,6 +38,7 @@ import AdminMentorInvites from "@/components/admin/AdminMentorInvites";
 import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement";
 import AdminWorkshops from "@/components/admin/AdminWorkshops";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
+import AdminAiMatching from "@/components/admin/AdminAiMatching";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
