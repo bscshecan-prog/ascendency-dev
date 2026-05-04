@@ -214,7 +214,7 @@ const Profile = () => {
               .single(),
         supabase.from("mentor_details").select("user_id").eq("user_id", userId).eq("approval_status", "approved"),
       ]);
-      setProfileData(prof);
+      setProfileData(prof ? ({ email: null, phone: null, ...prof } as ProfileData) : null);
       setProfileRole(mentorData && mentorData.length > 0 ? "mentor" : "mentee");
       setLoadingProfile(false);
     };
