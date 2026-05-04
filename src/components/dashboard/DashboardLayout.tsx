@@ -94,6 +94,11 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
                   {"dot" in item && item.dot && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-destructive" />
                   )}
+                  {"badge" in item && item.badge && (
+                    <span className="ml-auto text-[10px] font-body uppercase tracking-wide px-1.5 py-0.5 rounded bg-crimson-light text-primary">
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}
