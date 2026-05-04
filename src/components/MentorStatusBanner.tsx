@@ -97,7 +97,7 @@ const MentorStatusBanner = () => {
               Your profile is now live on the Explore page. Mentees can send you pairing requests, you can book sessions, and message your mentees directly.
             </p>
             <p className="font-body text-xs text-emerald-600 mt-2">
-              Make sure your profile and availability are up to date so mentees can connect with you.
+              Head over to the <strong>Settings</strong> page to update your profile and availability so mentees can connect with you.
             </p>
           </div>
         </div>
