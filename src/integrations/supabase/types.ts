@@ -854,6 +854,21 @@ export type Database = {
       }
     }
     Views: {
+      profiles_directory: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          country: string | null
+          expertise: string[] | null
+          full_name: string | null
+          interests: string[] | null
+          pathway_level: string | null
+          role: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Relationships: []
+      }
       public_profiles: {
         Row: {
           avatar_url: string | null
