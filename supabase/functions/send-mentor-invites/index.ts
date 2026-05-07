@@ -90,9 +90,10 @@ Deno.serve(async (req) => {
       const full_name = profile?.full_name || "";
       const first_name = full_name ? full_name.split(" ")[0] : "";
 
-      // Generate a magic link for this user to login and set their password
+      // Generate a recovery link — this forces the mentor to set a password
+      // before being signed in, instead of auto-logging them in (magiclink).
       const { data: linkData, error: linkError } = await serviceClient.auth.admin.generateLink({
-        type: "magiclink",
+        type: "recovery",
         email,
         options: {
           redirectTo: `https://becauseshecan.tech/onboarding`,

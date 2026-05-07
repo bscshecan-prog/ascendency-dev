@@ -18,7 +18,9 @@ const AuthRecoveryRedirect = () => {
     const hash = window.location.hash;
     if (!hash || !hash.includes("type=recovery")) return;
 
-    if (location.pathname !== "/reset-password") {
+    // /onboarding is the mentor invite flow — it also handles recovery tokens
+    // (forces the mentor to set a password). Don't redirect away from it.
+    if (location.pathname !== "/reset-password" && location.pathname !== "/onboarding") {
       // Preserve the hash so Supabase can parse the tokens on /reset-password
       navigate(`/reset-password${hash}`, { replace: true });
     }
