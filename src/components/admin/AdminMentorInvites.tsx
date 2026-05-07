@@ -53,15 +53,19 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
         console.warn("RPC get_mentors_last_sign_in not available yet or failed", loginData.error);
       }
 
-      const emails = new Set<string>();
-      if (emailLogs.data) {
-        emailLogs.data.forEach((log: any) => {
-          if (log.recipient_email) {
-            emails.add(log.recipient_email.toLowerCase());
-          }
-        });
-      }
-      setInvitedEmails(emails);
+      setInvitedEmails((prev) => {
+        // Merge server data with any optimistic additions so newly-sent
+        // invites aren't wiped out before the email_send_log row is written.
+        const merged = new Set(prev);
+        if (emailLogs.data) {
+          emailLogs.data.forEach((log: any) => {
+            if (log.recipient_email) {
+              merged.add(log.recipient_email.toLowerCase());
+            }
+          });
+        }
+        return merged;
+      });
 
       if (loginData.data) {
         const logins: Record<string, string | null> = {};
