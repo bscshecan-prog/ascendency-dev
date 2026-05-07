@@ -86,6 +86,23 @@ const Auth = () => {
         });
         if (error) throw error;
 
+        // Supabase returns a "fake" user with empty identities when signing
+        // up an email that already exists (anti-enumeration). No email is
+        // sent in that case — so don't send the user to /verify-email to
+        // wait forever. Tell them to sign in instead. This is the situation
+        // imported mentors hit when they finish onboarding, get signed out,
+        // and try to "create an account" with their existing email.
+        const identities = signUpData?.user?.identities ?? [];
+        if (signUpData?.user && identities.length === 0) {
+          toast.error(
+            "An account with this email already exists. Please sign in instead — use 'Forgot password?' if you don't remember your password.",
+          );
+          setView("signin");
+          setPassword("");
+          setLoading(false);
+          return;
+        }
+
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
       } else if (view === "signin") {
         const { error } = await supabase.auth.signInWithPassword({
