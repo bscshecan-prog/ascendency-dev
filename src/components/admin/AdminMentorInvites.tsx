@@ -36,17 +36,16 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
     }
 
     try {
-      // Fetch logs to see who already received the invite
+      // Fetch logs to see who already received the invite.
+      // email_send_log is service-role only, so we go through an admin RPC.
       const [emailLogs, loginData] = await Promise.all([
-        supabase
-          .from("email_send_log")
-          .select("recipient_email, status")
-          .eq("template_name", "mentor-pool-invite")
-          .not("status", "eq", "failed"),
+        (supabase as any).rpc("admin_get_invited_mentor_emails"),
         (supabase as any).rpc("get_mentors_last_sign_in"),
       ]);
 
-      if (emailLogs.error) throw emailLogs.error;
+      if (emailLogs.error) {
+        console.error("admin_get_invited_mentor_emails failed", emailLogs.error);
+      }
       // We ignore loginData error in case the RPC hasn't been deployed yet
       // but we log it for debugging
       if (loginData.error) {
@@ -58,9 +57,10 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
         // invites aren't wiped out before the email_send_log row is written.
         const merged = new Set(prev);
         if (emailLogs.data) {
-          emailLogs.data.forEach((log: any) => {
-            if (log.recipient_email) {
-              merged.add(log.recipient_email.toLowerCase());
+          emailLogs.data.forEach((row: any) => {
+            const email = row.recipient_email || row;
+            if (email && typeof email === "string") {
+              merged.add(email.toLowerCase());
             }
           });
         }
