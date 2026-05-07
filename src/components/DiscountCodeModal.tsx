@@ -46,7 +46,7 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
       .select("id", { count: "exact", head: true })
       .not("redeemed_by", "is", null);
 
-    if ((count || 0) >= 100) {
+    if ((count || 0) >= 250) {
       setStatus("exhausted");
       return;
     }
