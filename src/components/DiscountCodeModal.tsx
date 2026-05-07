@@ -40,57 +40,32 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
     if (!user) return;
     setStatus("checking");
 
-    // Check total redeemed count
-    const { count } = await supabase
-      .from("discount_codes")
-      .select("id", { count: "exact", head: true })
-      .not("redeemed_by", "is", null);
+    const { data, error } = await supabase.rpc("redeem_discount_code", { p_code: inputCode });
 
-    if ((count || 0) >= 250) {
-      setStatus("exhausted");
-      return;
-    }
-
-    // Find the code
-    const { data: codeRow } = await supabase
-      .from("discount_codes")
-      .select("id, redeemed_by")
-      .eq("code", inputCode)
-      .maybeSingle();
-
-    if (!codeRow) {
+    if (error) {
       setStatus("invalid");
       return;
     }
 
-    if (codeRow.redeemed_by) {
-      setStatus("claimed");
-      return;
+    const result = data as { status: string };
+    switch (result?.status) {
+      case "valid":
+      case "already_active":
+        setStatus("valid");
+        setTimeout(() => {
+          onActivated?.();
+          onOpenChange(false);
+        }, 1200);
+        break;
+      case "claimed":
+        setStatus("claimed");
+        break;
+      case "exhausted":
+        setStatus("exhausted");
+        break;
+      default:
+        setStatus("invalid");
     }
-
-    // Redeem it
-    const { error } = await supabase
-      .from("discount_codes")
-      .update({ redeemed_by: user.id, redeemed_at: new Date().toISOString() })
-      .eq("id", codeRow.id)
-      .is("redeemed_by", null);
-
-    if (error) {
-      setStatus("claimed");
-      return;
-    }
-
-    // Auto-set the user's pathway to "mentee" — activated codes lock the user to this tier
-    await supabase
-      .from("profiles")
-      .update({ pathway_level: "mentee" })
-      .eq("user_id", user.id);
-
-    setStatus("valid");
-    setTimeout(() => {
-      onActivated?.();
-      onOpenChange(false);
-    }, 1200);
   };
 
   const handleSkip = () => {
