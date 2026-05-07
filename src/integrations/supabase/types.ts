@@ -951,6 +951,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      redeem_discount_code: { Args: { p_code: string }; Returns: Json }
       send_system_message: {
         Args: { p_content: string; p_receiver_id: string }
         Returns: undefined
