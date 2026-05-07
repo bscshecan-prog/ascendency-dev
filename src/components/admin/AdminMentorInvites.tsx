@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, CheckSquare, Square, Loader2, Users, Info } from "lucide-react";
+import { Mail, CheckSquare, Square, Loader2, Users, Info, RotateCw, AlertTriangle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
@@ -21,6 +21,7 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
   const [progress, setProgress] = useState(0);
   const [lastSignIns, setLastSignIns] = useState<Record<string, string | null>>({});
   const [showOnlyInactive, setShowOnlyInactive] = useState(true);
+  const [resendingEmail, setResendingEmail] = useState<string | null>(null);
 
   // Filter users to only those with 'mentor' role
   const mentors = allUsers.filter((u) => u.roles?.includes("mentor") && u.email);
@@ -174,6 +175,31 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
     }
   };
 
+  // Resend a fresh recovery link to a single mentor (e.g. their previous link expired).
+  const resendInvite = async (email: string) => {
+    if (!email) return;
+    setResendingEmail(email);
+    try {
+      const { error } = await supabase.functions.invoke("send-mentor-invites", {
+        body: { emails: [email] },
+      });
+      if (error) {
+        toast.error("Failed to resend: " + error.message);
+      } else {
+        toast.success(`Fresh invite link sent to ${email}`);
+        setInvitedEmails((prev) => {
+          const next = new Set(prev);
+          next.add(email.toLowerCase());
+          return next;
+        });
+      }
+    } catch (err: any) {
+      toast.error("Failed to resend: " + (err.message || "Unknown error"));
+    } finally {
+      setResendingEmail(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center py-12">
@@ -184,6 +210,18 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Context banner explaining link expiry */}
+      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="text-xs font-body text-amber-900 leading-relaxed">
+          <strong>Invite links expire after ~1 hour.</strong> If a mentor reports they
+          can't sign in or the link says "expired/invalid", use the <em>Resend</em>{" "}
+          button next to their name in the <em>Already Invited</em> list to send a
+          fresh link. "Never signed in" simply means they haven't completed password
+          setup yet — it does not mean the email failed to deliver.
+        </div>
+      </div>
+
       {/* Filter Toggle */}
       <div className="flex items-center justify-between bg-muted/30 p-4 rounded-lg border border-dashed border-muted-foreground/20">
         <div className="flex items-center gap-3">
@@ -341,9 +379,25 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                               Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-amber-600">Never opened link</span>
+                            <span className="text-[10px] text-amber-600">Not signed in yet</span>
                           )}
                         </div>
+                      </td>
+                      <td className="px-4 py-3 text-right w-32">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={resendingEmail === m.email}
+                          onClick={() => resendInvite(m.email)}
+                          className="font-body text-xs h-8"
+                        >
+                          {resendingEmail === m.email ? (
+                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          ) : (
+                            <RotateCw className="h-3 w-3 mr-1" />
+                          )}
+                          Resend
+                        </Button>
                       </td>
                     </tr>
                   ))}
