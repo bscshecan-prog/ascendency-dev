@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
         type: "magiclink",
         email,
         options: {
-          redirectTo: `https://becauseshecan.tech/auth?next=/dashboard/settings`,
+          redirectTo: `https://becauseshecan.tech/onboarding`,
         },
       });
 
