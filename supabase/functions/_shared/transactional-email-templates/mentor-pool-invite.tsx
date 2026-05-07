@@ -70,6 +70,11 @@ const MentorPoolInviteEmail = ({ name, inviteUrl }: MentorPoolInviteProps) => (
             the Ascendency platform — so you're in a trusted, curated space from day one. If at any point you'd prefer
             not to be on the platform, simply reply to this email and we'll take care of it, no questions asked.
           </Text>
+          <Text style={noteText}>
+            One quick tip: clicking the button above will sign you straight in — no password needed. Once you're on the
+            site, look for the <strong>three dashes (☰)</strong> in the top corner. That's your menu — tap it to access
+            your dashboard, settings, and profile so you can finish setting things up.
+          </Text>
         </Section>
 
         <Hr style={hr} />
