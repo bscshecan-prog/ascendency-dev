@@ -947,6 +947,13 @@ export type Database = {
         Returns: number
       }
       generate_unique_username: { Args: { seed: string }; Returns: string }
+      get_mentors_last_sign_in: {
+        Args: never
+        Returns: {
+          last_sign_in_at: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
