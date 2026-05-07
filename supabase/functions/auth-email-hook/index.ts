@@ -225,11 +225,27 @@ async function handleWebhook(req: Request): Promise<Response> {
   let confirmationUrl = rawUrl;
 
   try {
-    // If the URL contains a redirect_to parameter pointing to Lovable, replace it with the public domain
+    // If the URL contains a redirect_to parameter pointing to a Lovable preview
+    // domain, swap ONLY the host with the public domain — preserve the original
+    // path (e.g. /onboarding for mentor invites) and query.
     if (confirmationUrl.includes("redirect_to=")) {
       confirmationUrl = confirmationUrl.replace(
-        /redirect_to=https%3A%2F%2F[^&]+/g,
-        `redirect_to=${encodeURIComponent(publicDomain + "/auth")}`,
+        /redirect_to=(https?%3A%2F%2F[^&]+)/g,
+        (_match, encoded) => {
+          try {
+            const decoded = decodeURIComponent(encoded);
+            const r = new URL(decoded);
+            const isLovable =
+              r.hostname.endsWith("lovable.app") ||
+              r.hostname.endsWith("lovableproject.com");
+            const finalUrl = isLovable
+              ? `${publicDomain}${r.pathname}${r.search}${r.hash}`
+              : decoded;
+            return `redirect_to=${encodeURIComponent(finalUrl)}`;
+          } catch {
+            return `redirect_to=${encodeURIComponent(publicDomain + "/auth")}`;
+          }
+        },
       );
     }
 
