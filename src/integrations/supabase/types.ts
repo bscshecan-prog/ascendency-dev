@@ -919,6 +919,12 @@ export type Database = {
       }
     }
     Functions: {
+      admin_get_invited_mentor_emails: {
+        Args: never
+        Returns: {
+          recipient_email: string
+        }[]
+      }
       admin_get_profile_contacts: {
         Args: { _user_ids: string[] }
         Returns: {
