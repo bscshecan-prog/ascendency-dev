@@ -46,7 +46,7 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
       .select("id", { count: "exact", head: true })
       .not("redeemed_by", "is", null);
 
-    if ((count || 0) >= 100) {
+    if ((count || 0) >= 250) {
       setStatus("exhausted");
       return;
     }
@@ -127,7 +127,7 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
       case "exhausted":
         return (
           <div className="flex items-center gap-2 text-destructive font-body text-sm mt-2">
-            <X className="h-4 w-4" /> All 100 access codes have been claimed.
+            <X className="h-4 w-4" /> All access codes have been claimed.
           </div>
         );
       default:
@@ -144,7 +144,7 @@ const DiscountCodeModal = ({ open, onOpenChange, onActivated, onSkip }: Discount
             <DialogTitle className="font-display text-xl">Enter Access Code</DialogTitle>
           </div>
           <DialogDescription className="font-body">
-            A discount code is required to unlock full mentorship access — including pairing with mentors, booking sessions, and direct messaging. Only 100 codes are available for this launch.
+            A discount code is required to unlock full mentorship access — including pairing with mentors, booking sessions, and direct messaging. A limited number of codes are available for this launch.
           </DialogDescription>
         </DialogHeader>
 
