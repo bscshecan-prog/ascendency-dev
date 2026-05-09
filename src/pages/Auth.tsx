@@ -87,20 +87,18 @@ const Auth = () => {
         if (error) throw error;
 
         // Supabase returns a "fake" user with empty identities when signing
-        // up an email that already exists (anti-enumeration). No email is
-        // sent in that case — so don't send the user to /verify-email to
-        // wait forever. Tell them to sign in instead. This is the situation
-        // imported mentors hit when they finish onboarding, get signed out,
-        // and try to "create an account" with their existing email.
+        // up an email that already exists (anti-enumeration). The signup
+        // confirmation email is NOT sent in that case. This is what imported
+        // mentors hit — their auth user was pre-created (email_confirm=true,
+        // no password), so a regular signup silently no-ops.
+        // To keep the "signup → check your email" flow working for them,
+        // fall back to a password reset email so they still receive a link
+        // they can use to set a password and sign in.
         const identities = signUpData?.user?.identities ?? [];
         if (signUpData?.user && identities.length === 0) {
-          toast.error(
-            "An account with this email already exists. Please sign in instead — use 'Forgot password?' if you don't remember your password.",
-          );
-          setView("signin");
-          setPassword("");
-          setLoading(false);
-          return;
+          await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: getRedirectUrl("/reset-password"),
+          });
         }
 
         navigate(`/verify-email?email=${encodeURIComponent(email)}`);
