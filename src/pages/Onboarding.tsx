@@ -37,10 +37,8 @@ const Onboarding = () => {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       setDone(true);
-      toast.success("Password set. Please sign in to continue.");
-      // Sign them out so they log in fresh with their new password.
-      await supabase.auth.signOut();
-      setTimeout(() => navigate("/auth", { replace: true }), 1500);
+      toast.success("Password set. Taking you to your dashboard...");
+      setTimeout(() => navigate("/dashboard", { replace: true }), 1200);
     } catch (err: any) {
       toast.error(err.message || "Something went wrong.");
     } finally {
@@ -69,7 +67,7 @@ const Onboarding = () => {
             <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
             <p className="font-body sora-semibold text-foreground">All set!</p>
             <p className="font-body text-sm text-muted-foreground">
-              Redirecting you to sign in...
+              Redirecting you to your dashboard...
             </p>
           </div>
         ) : (
@@ -81,7 +79,7 @@ const Onboarding = () => {
                   Step 1 of 1 — Create your password
                 </p>
                 <p className="font-body text-xs text-muted-foreground mt-0.5">
-                  After this, you'll sign in normally to access your dashboard, profile, and settings.
+                  After this, you'll go straight to your dashboard, profile, and settings.
                 </p>
               </div>
             </div>
