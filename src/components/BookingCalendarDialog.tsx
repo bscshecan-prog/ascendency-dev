@@ -209,50 +209,10 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
       return;
     }
 
-    // Send confirmation emails
-    const [{ data: bookerProfile }, { data: mentorProfile }, { data: mentorDetails }] = await Promise.all([
-      supabase.from("profiles").select("full_name, email").eq("user_id", user.id).maybeSingle(),
-      supabase.from("profiles").select("full_name, email").eq("user_id", mentorId).maybeSingle(),
-      supabase.from("mentor_details").select("meeting_link").eq("user_id", mentorId).maybeSingle(),
-    ]);
-
-    const formattedDate = format(selectedDate, "EEEE, MMMM d, yyyy");
-    const formattedTime = utcTimeToLocal(selectedDate, selectedSlot);
-    const meetingLink = (mentorDetails as any)?.meeting_link || undefined;
-
-    // Send both emails in parallel
-    await Promise.all([
-      supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "booking-confirmation-mentor",
-          recipientEmail: mentorProfile?.email,
-          idempotencyKey: `booking-mentor-${bookingId}`,
-          templateData: {
-            mentorName: mentorProfile?.full_name,
-            bookerName: bookerProfile?.full_name,
-            date: formattedDate,
-            time: formattedTime,
-            timezone: userTimezone,
-            meetingLink,
-          },
-        },
-      }),
-      supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "booking-confirmation-booker",
-          recipientEmail: bookerProfile?.email,
-          idempotencyKey: `booking-booker-${bookingId}`,
-          templateData: {
-            bookerName: bookerProfile?.full_name,
-            mentorName: mentorProfile?.full_name,
-            date: formattedDate,
-            time: formattedTime,
-            timezone: userTimezone,
-            meetingLink,
-          },
-        },
-      }),
-    ]);
+    // Server-side: validates participation, resolves recipients, sends both emails.
+    await supabase.functions.invoke("dispatch-booking-emails", {
+      body: { bookingId, flow: "confirm" },
+    });
 
     toast.success(`Session booked with ${mentorName}!`);
     setSubmitting(false);
