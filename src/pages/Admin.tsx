@@ -179,14 +179,9 @@ const Admin = () => {
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
 
     // Send approval email via server-side function
-    if (mentor?.profile?.email) {
+    {
       const { error: emailError } = await supabase.functions.invoke("handle-admin-email", {
-        body: {
-          action: "mentor-approved",
-          recipientEmail: mentor.profile.email,
-          mentorUserId: userId,
-          name: mentor.profile.full_name?.split(" ")[0] || "",
-        },
+        body: { action: "mentor-approved", mentorUserId: userId },
       });
       if (emailError) {
         toast.error("Mentor approved but approval email failed to send. You may need to resend it manually.");
@@ -210,14 +205,9 @@ const Admin = () => {
     setPendingMentors((prev) => prev.filter((m) => m.user_id !== userId));
 
     // Send rejection email via server-side function
-    if (mentor?.profile?.email) {
+    {
       const { error: emailError } = await supabase.functions.invoke("handle-admin-email", {
-        body: {
-          action: "mentor-rejected",
-          recipientEmail: mentor.profile.email,
-          mentorUserId: userId,
-          name: mentor.profile.full_name?.split(" ")[0] || "",
-        },
+        body: { action: "mentor-rejected", mentorUserId: userId },
       });
       if (emailError) {
         toast.error("Mentor rejected but rejection email failed to send.");

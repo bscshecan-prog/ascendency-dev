@@ -56,18 +56,20 @@ Deno.serve(async (req) => {
   const token = authHeader.replace('Bearer ', '')
   const isServiceRole = token === supabaseServiceKey
 
+  let callerEmail: string | null = null
   if (!isServiceRole) {
     // Validate as a user JWT
     const tempClient = createClient(supabaseUrl!, supabaseAnonKey!, {
       global: { headers: { Authorization: authHeader } },
     })
-    const { error: claimsError } = await tempClient.auth.getClaims(token)
-    if (claimsError) {
+    const { data: claimsData, error: claimsError } = await tempClient.auth.getClaims(token)
+    if (claimsError || !claimsData?.claims) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
+    callerEmail = ((claimsData.claims as any).email as string | undefined)?.toLowerCase() ?? null
   }
 
   if (!supabaseUrl || !supabaseServiceKey) {
@@ -147,6 +149,22 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     )
+  }
+
+  // Authorisation gate for non-service callers: a signed-in user may only send
+  // a transactional email TO THEMSELVES. All cross-user sends (booking emails,
+  // admin notices, message reminders, etc.) must originate from another edge
+  // function using the service role.
+  if (!isServiceRole) {
+    if (!callerEmail || callerEmail !== effectiveRecipient.toLowerCase()) {
+      console.warn('Blocked non-self transactional send', {
+        templateName, callerEmail, effectiveRecipient,
+      })
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: cannot send to another address' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
   }
 
   // Create Supabase client with service role (bypasses RLS)

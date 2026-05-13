@@ -91,49 +91,87 @@ Deno.serve(async (req) => {
   // Now invoke send-transactional-email server-side with service role key
   let emailBody: any = null
 
+  // Helper: resolve a user's email from their user_id using service role (bypasses column RLS).
+  // Never trust caller-supplied recipient emails for admin-targeted templates.
+  const resolveProfile = async (uid: string): Promise<{ email: string | null; full_name: string | null }> => {
+    const { data } = await serviceClient
+      .from('profiles')
+      .select('email, full_name')
+      .eq('user_id', uid)
+      .maybeSingle()
+    return { email: (data as any)?.email ?? null, full_name: (data as any)?.full_name ?? null }
+  }
+
   switch (action) {
     case 'mentor-approved':
-      if (!body.recipientEmail) {
-        return new Response(JSON.stringify({ error: 'recipientEmail required' }), {
+      if (!body.mentorUserId) {
+        return new Response(JSON.stringify({ error: 'mentorUserId required' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         })
       }
+      {
+        const p = await resolveProfile(body.mentorUserId)
+        if (!p.email) {
+          return new Response(JSON.stringify({ error: 'Mentor email not found' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
       emailBody = {
         templateName: 'mentor-approved',
-        recipientEmail: body.recipientEmail,
-        idempotencyKey: `mentor-approved-${body.mentorUserId || Date.now()}`,
-        templateData: { name: body.name || '' },
+        recipientEmail: p.email,
+        idempotencyKey: `mentor-approved-${body.mentorUserId}`,
+        templateData: { name: (p.full_name || '').split(' ')[0] || '' },
+      }
       }
       break
 
     case 'mentor-rejected':
-      if (!body.recipientEmail) {
-        return new Response(JSON.stringify({ error: 'recipientEmail required' }), {
+      if (!body.mentorUserId) {
+        return new Response(JSON.stringify({ error: 'mentorUserId required' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         })
       }
+      {
+        const p = await resolveProfile(body.mentorUserId)
+        if (!p.email) {
+          return new Response(JSON.stringify({ error: 'Mentor email not found' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
       emailBody = {
         templateName: 'mentor-rejected',
-        recipientEmail: body.recipientEmail,
-        idempotencyKey: `mentor-rejected-${body.mentorUserId || Date.now()}`,
-        templateData: { name: body.name || '' },
+        recipientEmail: p.email,
+        idempotencyKey: `mentor-rejected-${body.mentorUserId}`,
+        templateData: { name: (p.full_name || '').split(' ')[0] || '' },
+      }
       }
       break
 
     case 'account-deleted':
-      if (!body.recipientEmail) {
-        return new Response(JSON.stringify({ error: 'recipientEmail required' }), {
+      if (!body.targetUserId) {
+        return new Response(JSON.stringify({ error: 'targetUserId required' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         })
       }
+      {
+        const p = await resolveProfile(body.targetUserId)
+        if (!p.email) {
+          return new Response(JSON.stringify({ error: 'Target user email not found' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
       emailBody = {
         templateName: 'account-deleted',
-        recipientEmail: body.recipientEmail,
-        idempotencyKey: `account-deleted-${body.targetUserId || Date.now()}`,
-        templateData: { name: body.name || '' },
+        recipientEmail: p.email,
+        idempotencyKey: `account-deleted-${body.targetUserId}`,
+        templateData: { name: (p.full_name || '').split(' ')[0] || '' },
+      }
       }
       break
 
@@ -151,11 +189,21 @@ Deno.serve(async (req) => {
       break
 
     case 'account-self-deleted':
+      {
+        // Resolve recipient from caller's own profile — never trust body.recipientEmail.
+        const p = await resolveProfile(userId)
+        if (!p.email) {
+          return new Response(JSON.stringify({ error: 'Caller email not found' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
       emailBody = {
         templateName: 'account-self-deleted',
-        recipientEmail: body.recipientEmail,
+        recipientEmail: p.email,
         idempotencyKey: `account-self-deleted-${userId}`,
-        templateData: { name: body.name || '' },
+        templateData: { name: (p.full_name || '').split(' ')[0] || '' },
+      }
       }
       break
 

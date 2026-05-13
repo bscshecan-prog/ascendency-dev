@@ -35,12 +35,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("user_id", userId)
-      .single();
-    setProfile(data);
+    // email and phone are restricted at the column level; fetch them via RPC for the owner.
+    const [{ data }, { data: contact }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, user_id, full_name, bio, country, username, avatar_url, linkedin_url, portfolio_url, expertise, interests, pathway_level, created_at, updated_at")
+        .eq("user_id", userId)
+        .single(),
+      supabase.rpc("get_my_contact_info" as any),
+    ]);
+    const c = Array.isArray(contact) ? (contact as any[])[0] : null;
+    setProfile(data ? ({ ...(data as any), email: c?.email ?? null, phone: c?.phone ?? null } as any) : null);
   };
 
   const fetchRoles = async (userId: string) => {

@@ -957,6 +957,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_my_contact_info: {
+        Args: never
+        Returns: {
+          email: string
+          phone: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
