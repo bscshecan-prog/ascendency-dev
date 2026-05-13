@@ -106,7 +106,7 @@ const Admin = () => {
     const allRoles = allRolesRes.data;
 
     // Build a profile map from all profiles for mentor/pairing lookups
-    const allProfileMap = new Map(allProfiles?.map((p) => [p.user_id, p]) || []);
+    const allProfileMap = new Map(allProfiles.map((p) => [p.user_id, p]));
 
     // Pending mentors — enrich with profile data
     if (mentors?.length) {
