@@ -59,10 +59,10 @@ const CancelBooking = () => {
 
       setBooking(data);
 
-      // Get profiles
+      // Names only — emails are resolved server-side by the cancel function.
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, full_name, email")
+        .select("user_id, full_name")
         .in("user_id", [(data as any).mentor_id, (data as any).booker_id]);
 
       const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
@@ -70,8 +70,6 @@ const CancelBooking = () => {
       const booker = profileMap.get((data as any).booker_id);
       setMentorName(mentor?.full_name || "Mentor");
       setBookerName(booker?.full_name || "Mentee");
-      setMentorEmail(mentor?.email || "");
-      setBookerEmail(booker?.email || "");
 
       setLoading(false);
     };
@@ -82,52 +80,14 @@ const CancelBooking = () => {
     if (!booking) return;
     setCancelling(true);
 
-    const { error } = await supabase
-      .from("bookings")
-      .update({ status: "cancelled" })
-      .eq("id", booking.id);
-
+    const { error } = await supabase.functions.invoke("cancel-booking-by-token", {
+      body: { cancelToken: token },
+    });
     if (error) {
       toast.error("Failed to cancel booking.");
       setCancelling(false);
       return;
     }
-
-    const formattedDate = format(parseISO(booking.booking_date), "EEEE, MMMM d, yyyy");
-    const formattedTime = utcTimeToLocal(booking.booking_date, booking.start_time.slice(0, 5));
-
-    // Send cancellation emails to both
-    await Promise.all([
-      supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "booking-cancelled",
-          recipientEmail: mentorEmail,
-          idempotencyKey: `cancel-mentor-${booking.id}`,
-          templateData: {
-            recipientName: mentorName,
-            otherPartyName: bookerName,
-            date: formattedDate,
-            time: formattedTime,
-            timezone: booking.timezone || userTimezone,
-          },
-        },
-      }),
-      supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "booking-cancelled",
-          recipientEmail: bookerEmail,
-          idempotencyKey: `cancel-booker-${booking.id}`,
-          templateData: {
-            recipientName: bookerName,
-            otherPartyName: mentorName,
-            date: formattedDate,
-            time: formattedTime,
-            timezone: booking.timezone || userTimezone,
-          },
-        },
-      }),
-    ]);
-
     setCancelled(true);
     setCancelling(false);
     toast.success("Booking cancelled.");
