@@ -87,9 +87,10 @@ const Messages = () => {
     if (!user) return;
     const { data: msgs } = await supabase
       .from("messages")
-      .select("*")
+      .select("sender_id, receiver_id, content, read, created_at")
       .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     const contactMap = new Map<string, { lastMessage: string; unread: number }>();
     (msgs || []).forEach((m) => {
@@ -199,11 +200,12 @@ const Messages = () => {
     const fetchMessages = async () => {
       const { data } = await supabase
         .from("messages")
-        .select("*")
+        .select("id, sender_id, receiver_id, content, read, created_at")
         .or(
           `and(sender_id.eq.${user.id},receiver_id.eq.${selectedContact}),and(sender_id.eq.${selectedContact},receiver_id.eq.${user.id})`
         )
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(500);
 
       setMessages(data || []);
 

@@ -57,7 +57,12 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
       const [{ data: avail }, { data: blocked }, { data: bookingData }] = await Promise.all([
         supabase.from("mentor_availability").select("day_of_week").eq("mentor_id", userId),
         supabase.from("mentor_blocked_dates").select("blocked_date").eq("mentor_id", userId),
-        supabase.from("bookings").select("*").eq("mentor_id", userId).eq("status", "confirmed"),
+        supabase
+          .from("bookings")
+          .select("id, booking_date, start_time, end_time, notes, booker_id, cancel_token")
+          .eq("mentor_id", userId)
+          .eq("status", "confirmed")
+          .gte("booking_date", new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)),
       ]);
 
       setAvailableDays(new Set((avail || []).map((a: any) => a.day_of_week)));
