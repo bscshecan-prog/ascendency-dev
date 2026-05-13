@@ -42,6 +42,19 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+function formatMessageTime(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const isYesterday = new Date(now.getTime() - 86400000).toDateString() === date.toDateString();
+
+  const timeStr = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  if (isToday) return timeStr;
+  if (isYesterday) return `Yesterday, ${timeStr}`;
+  return `${date.toLocaleDateString([], { month: "short", day: "numeric" })}, ${timeStr}`;
+}
+
 const BSCAvatar = ({ size = "sm" }: { size?: "sm" | "md" }) => {
   const dims = size === "md" ? "w-8 h-8" : "w-8 h-8";
   return (
