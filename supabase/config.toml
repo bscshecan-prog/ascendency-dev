@@ -15,3 +15,5 @@ project_id = "jqaqmuvkfqqgncgushng"
     verify_jwt = false
   [functions.handle-admin-email]
     verify_jwt = false
+  [functions.cancel-booking-by-token]
+    verify_jwt = false
