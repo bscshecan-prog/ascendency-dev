@@ -55,6 +55,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
         .select("*")
         .eq("status", "confirmed")
         .gte("booking_date", today)
+        .or(`mentor_id.eq.${userId},booker_id.eq.${userId}`)
         .order("booking_date", { ascending: true })
         .limit(10);
 
