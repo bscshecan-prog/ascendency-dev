@@ -92,7 +92,7 @@ const BookMentor = () => {
       // @ts-ignore - username column added via migration
       const profileResult = await supabase
         .from("profiles")
-        .select("user_id, full_name, avatar_url, bio, email")
+        .select("user_id, full_name, avatar_url, bio")
         .eq("username", username)
         .maybeSingle();
       const profileData = profileResult.data as any;
