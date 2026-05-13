@@ -42,6 +42,19 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+function formatMessageTime(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const isYesterday = new Date(now.getTime() - 86400000).toDateString() === date.toDateString();
+
+  const timeStr = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  if (isToday) return timeStr;
+  if (isYesterday) return `Yesterday, ${timeStr}`;
+  return `${date.toLocaleDateString([], { month: "short", day: "numeric" })}, ${timeStr}`;
+}
+
 const BSCAvatar = ({ size = "sm" }: { size?: "sm" | "md" }) => {
   const dims = size === "md" ? "w-8 h-8" : "w-8 h-8";
   return (
@@ -452,16 +465,30 @@ const Messages = () => {
                     key={m.id}
                     className={`flex ${m.sender_id === user.id ? "justify-end" : "justify-start"}`}
                   >
-                    <div
-                      className={`max-w-[70%] rounded-lg px-4 py-2 font-body text-sm whitespace-pre-line ${
-                        m.sender_id === user.id
-                          ? "bg-primary text-primary-foreground"
-                          : m.sender_id === BSC_COORDINATOR_ID
-                          ? "bg-accent/10 text-foreground border border-accent/20"
-                          : "bg-muted text-foreground"
-                      }`}
-                    >
-                      {m.content}
+                    <div className="max-w-[70%] flex flex-col">
+                      <div
+                        className={`rounded-lg px-4 py-2 font-body text-sm whitespace-pre-line ${
+                          m.sender_id === user.id
+                            ? "bg-primary text-primary-foreground"
+                            : m.sender_id === BSC_COORDINATOR_ID
+                            ? "bg-accent/10 text-foreground border border-accent/20"
+                            : "bg-muted text-foreground"
+                        }`}
+                      >
+                        {m.content}
+                      </div>
+                      <span
+                        className={`font-body text-[10px] text-muted-foreground mt-1 ${
+                          m.sender_id === user.id ? "text-right" : "text-left"
+                        }`}
+                      >
+                        {formatMessageTime(m.created_at)}
+                        {m.sender_id === user.id && (
+                          <span className="ml-1">
+                            {m.read ? "· Read" : "· Sent"}
+                          </span>
+                        )}
+                      </span>
                     </div>
                   </div>
                 ))}
