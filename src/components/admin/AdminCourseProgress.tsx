@@ -53,16 +53,26 @@ const AdminCourseProgress = () => {
     let alive = true;
     (async () => {
       try {
-        const [c, comp, profilesRes, rolesRes] = await Promise.all([
+        const [c, comp, profilesRes, rolesRes, contactsRes] = await Promise.all([
           fetchAllCourses(),
           fetchAllCompletions(),
-          supabase.from("profiles").select("user_id, full_name, email"),
+          supabase.from("profiles").select("user_id, full_name"),
           supabase.from("user_roles").select("user_id, role"),
+          supabase.rpc("admin_get_profile_contacts", { _user_ids: null as any }),
         ]);
         if (!alive) return;
         setCourses(c);
         setCompletions(comp);
-        setProfiles((profilesRes.data || []) as ProfileLite[]);
+        {
+          const emailMap = new Map<string, string>(
+            ((contactsRes.data as any[]) || []).map((r: any) => [r.user_id, r.email]),
+          );
+          const merged = ((profilesRes.data as any[]) || []).map((p: any) => ({
+            ...p,
+            email: emailMap.get(p.user_id) ?? null,
+          }));
+          setProfiles(merged as ProfileLite[]);
+        }
         setUserRoles((rolesRes.data || []) as RoleRow[]);
 
         if (c.length > 0) {
