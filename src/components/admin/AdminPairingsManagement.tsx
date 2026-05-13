@@ -129,17 +129,48 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
       return;
     }
     setCreating(true);
-    const { error } = await supabase.from("pairings").insert({
-      mentor_id: selectedMentor,
-      mentee_id: selectedMentee,
-      status: "active",
-      matched_by: "admin",
-      admin_approved: true,
-    });
+
+    // A previous pairing for this (mentor, mentee) may still exist with status
+ // 'cancelled' — the unique constraint on (mentor_id, mentee_id) blocks a
+    // fresh insert, so reactivate it instead.
+    const { data: existing } = await supabase
+      .from("pairings")
+      .select("id, status")
+      .eq("mentor_id", selectedMentor)
+      .eq("mentee_id", selectedMentee)
+      .maybeSingle();
+
+    let error = null as { code?: string } | null;
+    if (existing) {
+      if (existing.status === "active") {
+        setCreating(false);
+        toast.info("This pairing already exists and is active.");
+        return;
+      }
+      const res = await supabase
+        .from("pairings")
+        .update({
+          status: "active",
+          matched_by: "admin",
+          admin_approved: true,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id);
+      error = res.error;
+    } else {
+      const res = await supabase.from("pairings").insert({
+        mentor_id: selectedMentor,
+        mentee_id: selectedMentee,
+        status: "active",
+        matched_by: "admin",
+        admin_approved: true,
+      });
+      error = res.error;
+    }
+
     setCreating(false);
     if (error) {
-      if (error.code === "23505") toast.info("This pairing already exists.");
-      else toast.error("Failed to create pairing.");
+      toast.error("Failed to create pairing.");
       return;
     }
     toast.success("Pairing created and activated.");
