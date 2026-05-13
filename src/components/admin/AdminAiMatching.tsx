@@ -92,11 +92,7 @@ const AdminAiMatching = () => {
     }
   };
 
-  useEffect(() => {
-    // Auto-load suggestions on first mount for convenience
-    runAiMatching();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Do not auto-run on mount — admin must click "Run AI" explicitly.
 
   const suggestionKey = (s: AiSuggestion) => `${s.mentor_id}:${s.mentee_id}`;
 
