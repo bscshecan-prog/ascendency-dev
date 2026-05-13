@@ -52,7 +52,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
       const today = format(new Date(), "yyyy-MM-dd");
       const { data } = await supabase
         .from("bookings")
-        .select("*")
+        .select("id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, title, status, cancel_token")
         .eq("status", "confirmed")
         .gte("booking_date", today)
         .or(`mentor_id.eq.${userId},booker_id.eq.${userId}`)
