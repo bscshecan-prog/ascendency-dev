@@ -85,16 +85,24 @@ const Admin = () => {
 
   const fetchAll = async () => {
     // Fire all initial queries in parallel
-    const [mentorsRes, pairingsRes, allProfilesRes, allRolesRes] = await Promise.all([
+    const [mentorsRes, pairingsRes, allProfilesRes, allRolesRes, contactsRes] = await Promise.all([
       supabase.from("mentor_details").select("*").eq("approval_status", "pending"),
       supabase.from("pairings").select("*").eq("admin_approved", false).eq("status", "pending"),
       supabase.from("profiles").select("*"),
       supabase.from("user_roles").select("*"),
+      supabase.rpc("admin_get_profile_contacts", { _user_ids: null as any }),
     ]);
 
     const mentors = mentorsRes.data;
     const pairings = pairingsRes.data;
-    const allProfiles = allProfilesRes.data;
+    const contactMap = new Map<string, { email: string | null; phone: string | null }>(
+      ((contactsRes.data as any[]) || []).map((r: any) => [r.user_id, { email: r.email, phone: r.phone }]),
+    );
+    const allProfiles = ((allProfilesRes.data as any[]) || []).map((p: any) => ({
+      ...p,
+      email: contactMap.get(p.user_id)?.email ?? p.email ?? null,
+      phone: contactMap.get(p.user_id)?.phone ?? p.phone ?? null,
+    }));
     const allRoles = allRolesRes.data;
 
     // Build a profile map from all profiles for mentor/pairing lookups
