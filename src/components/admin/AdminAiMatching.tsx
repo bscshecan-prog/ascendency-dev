@@ -3,7 +3,7 @@
  * via the `ai-match` edge function and lets the admin give final approval
  * (creates an active pairing) or reject each suggestion.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -92,11 +92,7 @@ const AdminAiMatching = () => {
     }
   };
 
-  useEffect(() => {
-    // Auto-load suggestions on first mount for convenience
-    runAiMatching();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Do not auto-run on mount — admin must click "Run AI" explicitly.
 
   const suggestionKey = (s: AiSuggestion) => `${s.mentor_id}:${s.mentee_id}`;
 
@@ -203,7 +199,7 @@ const AdminAiMatching = () => {
             ) : (
               <Sparkles className="h-4 w-4 mr-1" />
             )}
-            {loading ? "Running…" : "Re-run AI"}
+            {loading ? "Running…" : lastRunAt ? "Re-run AI" : "Run AI matching"}
           </Button>
         </CardHeader>
       </Card>
@@ -222,14 +218,17 @@ const AdminAiMatching = () => {
           <CardContent className="py-12 flex flex-col items-center text-center gap-3">
             <Sparkles className="h-8 w-8 text-muted-foreground" />
             <div className="space-y-1">
-              <p className="font-body sora-semibold">No suggestions right now</p>
+              <p className="font-body sora-semibold">
+                {lastRunAt ? "No suggestions right now" : "Ready when you are"}
+              </p>
               <p className="font-body text-sm text-muted-foreground max-w-md">
-                Either there aren't enough mentors and mentees on the platform yet, or every possible pair has already
-                been matched. Try again after new sign-ups.
+                {lastRunAt
+                  ? "Either there aren't enough mentors and mentees on the platform yet, or every possible pair has already been matched. Try again after new sign-ups."
+                  : "Click below to ask the AI to suggest mentor↔mentee pairings. Nothing happens until you approve a suggestion."}
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={runAiMatching} className="font-body">
-              <Sparkles className="h-4 w-4 mr-1" /> Re-run AI
+              <Sparkles className="h-4 w-4 mr-1" /> {lastRunAt ? "Re-run AI" : "Run AI matching"}
             </Button>
           </CardContent>
         </Card>
