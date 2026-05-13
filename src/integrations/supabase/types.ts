@@ -601,6 +601,7 @@ export type Database = {
           pairing_id: string | null
           read: boolean | null
           receiver_id: string
+          reminders_sent: number
           sender_id: string
         }
         Insert: {
@@ -610,6 +611,7 @@ export type Database = {
           pairing_id?: string | null
           read?: boolean | null
           receiver_id: string
+          reminders_sent?: number
           sender_id: string
         }
         Update: {
@@ -619,6 +621,7 @@ export type Database = {
           pairing_id?: string | null
           read?: boolean | null
           receiver_id?: string
+          reminders_sent?: number
           sender_id?: string
         }
         Relationships: [
