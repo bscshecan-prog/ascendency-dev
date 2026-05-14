@@ -77,16 +77,9 @@ Deno.serve(async (req) => {
     }
   }
 
-  // For self-deletion notice, verify user is deleting themselves
-  if (action === 'admin-deletion-notice-self') {
-    // This is the self-deletion admin notification — userId must match the body
-    if (body.userId && body.userId !== userId) {
-      return new Response(JSON.stringify({ error: 'Forbidden' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-  }
+  // No client-supplied identity is trusted for admin-deletion-notice-self;
+  // the deletedEmail/deletedRole values are resolved server-side from the
+  // caller's authenticated identity below.
 
   // Now invoke send-transactional-email server-side with service role key
   let emailBody: any = null
@@ -176,15 +169,38 @@ Deno.serve(async (req) => {
       break
 
     case 'admin-deletion-notice-self':
-      emailBody = {
-        templateName: 'admin-deletion-notice',
-        recipientEmail: 'mentorship@becauseshecan.tech',
-        idempotencyKey: `admin-deletion-notice-${userId}`,
-        templateData: {
-          deletedEmail: body.deletedEmail || '',
-          deletedRole: body.deletedRole || '',
-          deletedAt: new Date().toISOString(),
-        },
+      {
+        // Resolve the deleted user's email and role server-side from the caller's
+        // own identity. NEVER trust client-supplied deletedEmail/deletedRole —
+        // doing so would let any authenticated user send spoofed admin alerts.
+        const p = await resolveProfile(userId)
+        if (!p.email) {
+          return new Response(JSON.stringify({ error: 'Caller email not found' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
+        const { data: rolesData } = await serviceClient
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', userId)
+        const roleList = (rolesData || []).map((r: any) => r.role)
+        const resolvedRole = roleList.includes('mentor')
+          ? 'mentor'
+          : roleList.includes('mentee')
+            ? 'mentee'
+            : (roleList[0] || 'unknown')
+
+        emailBody = {
+          templateName: 'admin-deletion-notice',
+          recipientEmail: 'mentorship@becauseshecan.tech',
+          idempotencyKey: `admin-deletion-notice-${userId}`,
+          templateData: {
+            deletedEmail: p.email,
+            deletedRole: resolvedRole,
+            deletedAt: new Date().toISOString(),
+          },
+        }
       }
       break
 
