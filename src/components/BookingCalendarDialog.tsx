@@ -96,23 +96,8 @@ const BookingCalendarDialog = ({ open, onOpenChange, mentorId, mentorName }: Boo
     setStep("calendar");
   }, [open, mentorId]);
 
-  // Subscribe to realtime booking changes
-  useEffect(() => {
-    if (!open) return;
-    const channel = supabase
-      .channel(`bookings-${mentorId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "bookings", filter: `mentor_id=eq.${mentorId}` }, (payload) => {
-        if (payload.eventType === "INSERT" && (payload.new as any).status === "confirmed") {
-          setExistingBookings(prev => [...prev, {
-            booking_date: (payload.new as any).booking_date,
-            start_time: (payload.new as any).start_time,
-            end_time: (payload.new as any).end_time,
-          }]);
-        }
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [open, mentorId]);
+  // Realtime subscription on bookings was removed for security; existing bookings
+  // are refetched each time the dialog opens.
 
   const availableDaysOfWeek = useMemo(() => new Set(availability.map(a => a.day_of_week)), [availability]);
   const blockedDateSet = useMemo(() => new Set(blockedDates.map(b => b.blocked_date)), [blockedDates]);
