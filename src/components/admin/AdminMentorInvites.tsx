@@ -371,15 +371,22 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                       <td className="px-4 py-3 text-muted-foreground">{m.email}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex flex-col items-end gap-1">
-                          <Badge variant="secondary" className="bg-green-50 text-green-700">
-                            Invited
-                          </Badge>
                           {lastSignIns[m.id] ? (
-                            <span className="text-[10px] text-muted-foreground">
-                              Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
-                            </span>
+                            <>
+                              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                                Signed In
+                              </Badge>
+                              <span className="text-[10px] text-muted-foreground">
+                                Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
+                              </span>
+                            </>
                           ) : (
-                            <span className="text-[10px] text-amber-600">Not signed in yet</span>
+                            <>
+                              <Badge variant="secondary" className="bg-green-50 text-green-700">
+                                Invited
+                              </Badge>
+                              <span className="text-[10px] text-amber-600">Not signed in yet</span>
+                            </>
                           )}
                         </div>
                       </td>
