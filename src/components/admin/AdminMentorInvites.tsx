@@ -20,7 +20,6 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
   const [sendingEmails, setSendingEmails] = useState(false);
   const [progress, setProgress] = useState(0);
   const [lastSignIns, setLastSignIns] = useState<Record<string, string | null>>({});
-  const [hasPassword, setHasPassword] = useState<Record<string, boolean>>({});
   const [showOnlyInactive, setShowOnlyInactive] = useState(true);
   const [resendingEmail, setResendingEmail] = useState<string | null>(null);
 
@@ -71,13 +70,10 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
 
       if (loginData.data) {
         const logins: Record<string, string | null> = {};
-        const passwords: Record<string, boolean> = {};
         loginData.data.forEach((item: any) => {
           logins[item.user_id] = item.last_sign_in_at;
-          passwords[item.user_id] = !!item.has_password;
         });
         setLastSignIns(logins);
-        setHasPassword(passwords);
       }
     } catch (error) {
       console.error("Error fetching admin data", error);
@@ -86,13 +82,12 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
     }
   };
 
-  // A mentor is considered "active" once they've completed onboarding by setting
-  // a password. Clicking the recovery link alone updates last_sign_in_at but
-  // doesn't mean they finished setup, so we gate on has_password.
   const isInactive = (user: any) => {
-    if (hasPassword[user.id] !== undefined) {
-      return !hasPassword[user.id];
+    // If we have login data, check if last_sign_in_at is null
+    if (lastSignIns[user.id] !== undefined) {
+      return lastSignIns[user.id] === null;
     }
+    // Fallback: If no login data yet, assume inactive
     return true;
   };
 
@@ -376,24 +371,15 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                       <td className="px-4 py-3 text-muted-foreground">{m.email}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex flex-col items-end gap-1">
-                          {hasPassword[m.id] ? (
-                            <>
-                              <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
-                                Signed In
-                              </Badge>
-                              {lastSignIns[m.id] && (
-                                <span className="text-[10px] text-muted-foreground">
-                                  Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
-                                </span>
-                              )}
-                            </>
+                          <Badge variant="secondary" className="bg-green-50 text-green-700">
+                            Invited
+                          </Badge>
+                          {lastSignIns[m.id] ? (
+                            <span className="text-[10px] text-muted-foreground">
+                              Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
+                            </span>
                           ) : (
-                            <>
-                              <Badge variant="secondary" className="bg-green-50 text-green-700">
-                                Invited
-                              </Badge>
-                              <span className="text-[10px] text-amber-600">Not signed in yet</span>
-                            </>
+                            <span className="text-[10px] text-amber-600">Not signed in yet</span>
                           )}
                         </div>
                       </td>

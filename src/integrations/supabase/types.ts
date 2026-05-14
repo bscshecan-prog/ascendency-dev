@@ -953,7 +953,6 @@ export type Database = {
       get_mentors_last_sign_in: {
         Args: never
         Returns: {
-          has_password: boolean
           last_sign_in_at: string
           user_id: string
         }[]
@@ -966,10 +965,6 @@ export type Database = {
         }[]
       }
       get_my_mentor_meeting_link: { Args: never; Returns: string }
-      get_user_ids_with_role: {
-        Args: { _role: Database["public"]["Enums"]["app_role"] }
-        Returns: string[]
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
