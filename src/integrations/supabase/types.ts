@@ -953,6 +953,7 @@ export type Database = {
       get_mentors_last_sign_in: {
         Args: never
         Returns: {
+          has_password: boolean
           last_sign_in_at: string
           user_id: string
         }[]
