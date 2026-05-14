@@ -199,7 +199,7 @@ const Profile = () => {
         supabase
           .from("profiles")
           .select(
-            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
+            "user_id, full_name, bio, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
           )
           .eq("user_id", userId)
           .single(),
