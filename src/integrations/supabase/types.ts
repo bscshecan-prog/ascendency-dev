@@ -965,6 +965,10 @@ export type Database = {
         }[]
       }
       get_my_mentor_meeting_link: { Args: never; Returns: string }
+      get_user_ids_with_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: string[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
