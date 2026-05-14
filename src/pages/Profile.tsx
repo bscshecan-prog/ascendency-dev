@@ -199,13 +199,13 @@ const Profile = () => {
         supabase
           .from("profiles")
           .select(
-            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
+            "user_id, full_name, bio, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
           )
           .eq("user_id", userId)
           .single(),
         supabase.from("mentor_details").select("user_id").eq("user_id", userId).eq("approval_status", "approved"),
       ]);
-      setProfileData(prof);
+      setProfileData(prof ? ({ ...prof, email: null, phone: null } as ProfileData) : null);
       setProfileRole(mentorData && mentorData.length > 0 ? "mentor" : "mentee");
       setLoadingProfile(false);
     };
