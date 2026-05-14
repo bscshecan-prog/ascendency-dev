@@ -90,8 +90,8 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
   // a password. Clicking the recovery link alone updates last_sign_in_at but
   // doesn't mean they finished setup, so we gate on has_password.
   const isInactive = (user: any) => {
-    if (hasPassword[user.id] !== undefined) {
-      return !hasPassword[user.id];
+    if (hasPassword[user.user_id] !== undefined) {
+      return !hasPassword[user.user_id];
     }
     return true;
   };
@@ -376,14 +376,14 @@ const AdminMentorInvites = ({ allUsers }: AdminMentorInvitesProps) => {
                       <td className="px-4 py-3 text-muted-foreground">{m.email}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex flex-col items-end gap-1">
-                          {hasPassword[m.id] ? (
+                          {hasPassword[m.user_id] ? (
                             <>
                               <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
                                 Signed In
                               </Badge>
-                              {lastSignIns[m.id] && (
+                              {lastSignIns[m.user_id] && (
                                 <span className="text-[10px] text-muted-foreground">
-                                  Active since {new Date(lastSignIns[m.id]!).toLocaleDateString()}
+                                  Active since {new Date(lastSignIns[m.user_id]!).toLocaleDateString()}
                                 </span>
                               )}
                             </>
