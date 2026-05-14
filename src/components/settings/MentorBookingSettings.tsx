@@ -82,12 +82,12 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
 
   useEffect(() => {
     const fetchAll = async () => {
-      const [{ data: slots }, { data: blocked }, { data: bSettings }, { data: profileData }, { data: mentorData }] = await Promise.all([
+      const [{ data: slots }, { data: blocked }, { data: bSettings }, { data: profileData }, { data: meetingLinkData }] = await Promise.all([
         supabase.from("mentor_availability").select("*").eq("mentor_id", userId),
         supabase.from("mentor_blocked_dates").select("*").eq("mentor_id", userId),
         supabase.from("mentor_booking_settings" as any).select("*").eq("mentor_id", userId).maybeSingle(),
         supabase.from("profiles").select("username").eq("user_id", userId).maybeSingle(),
-        supabase.from("mentor_details").select("meeting_link").eq("user_id", userId).maybeSingle(),
+        supabase.rpc("get_my_mentor_meeting_link" as any),
       ]);
 
       if (slots?.length) {
@@ -126,8 +126,8 @@ const MentorBookingSettings = ({ userId }: MentorBookingSettingsProps) => {
         setUsername((profileData as any).username);
       }
 
-      if ((mentorData as any)?.meeting_link) {
-        setMeetingLink((mentorData as any).meeting_link);
+      if (typeof meetingLinkData === "string" && meetingLinkData) {
+        setMeetingLink(meetingLinkData);
       }
 
       setLoading(false);
