@@ -964,6 +964,7 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_mentor_meeting_link: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
