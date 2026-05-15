@@ -59,7 +59,7 @@ REVOKE EXECUTE ON FUNCTION public.generate_unique_username(text) FROM PUBLIC, an
 REVOKE EXECUTE ON FUNCTION public.is_email_blocked(text) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.was_email_invited(text) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.admin_get_invited_mentor_emails() FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.admin_get_profile_contacts(uuid[]) FROM PUBLIC, anon;
+-- REVOKE EXECUTE ON FUNCTION public.admin_get_profile_contacts(uuid[]) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.get_mentors_last_sign_in() FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.delete_user_account(uuid) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.redeem_discount_code(text) FROM PUBLIC, anon;
