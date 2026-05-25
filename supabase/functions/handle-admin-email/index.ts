@@ -176,15 +176,24 @@ Deno.serve(async (req) => {
       break
 
     case 'admin-deletion-notice-self':
-      emailBody = {
-        templateName: 'admin-deletion-notice',
-        recipientEmail: 'mentorship@becauseshecan.tech',
-        idempotencyKey: `admin-deletion-notice-${userId}`,
-        templateData: {
-          deletedEmail: body.deletedEmail || '',
-          deletedRole: body.deletedRole || '',
-          deletedAt: new Date().toISOString(),
-        },
+      {
+        const [p, { data: rolesData }] = await Promise.all([
+          resolveProfile(userId),
+          serviceClient.from('user_roles').select('role').eq('user_id', userId)
+        ])
+        const deletedEmail = p.email || ''
+        const deletedRole = rolesData ? rolesData.map((r: any) => r.role).join(', ') : ''
+
+        emailBody = {
+          templateName: 'admin-deletion-notice',
+          recipientEmail: 'mentorship@becauseshecan.tech',
+          idempotencyKey: `admin-deletion-notice-${userId}`,
+          templateData: {
+            deletedEmail: deletedEmail,
+            deletedRole: deletedRole,
+            deletedAt: new Date().toISOString(),
+          },
+        }
       }
       break
 

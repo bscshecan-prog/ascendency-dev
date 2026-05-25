@@ -18,3 +18,18 @@ WITH CHECK (
   admin_approved = false AND
   matched_by IN ('manual', 'ai')
 );
+
+-- Fix realtime.messages access to prevent unauthorized topic subscriptions
+ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Secure Realtime Channels" ON realtime.messages;
+
+CREATE POLICY "Secure Realtime Channels"
+ON realtime.messages
+FOR ALL TO authenticated
+USING (
+  topic LIKE auth.uid() || '-%'
+)
+WITH CHECK (
+  topic LIKE auth.uid() || '-%'
+);
