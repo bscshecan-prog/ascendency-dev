@@ -6,7 +6,20 @@ import { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, MessageSquare, Target, Calendar, LogOut, Menu, X, Settings, CreditCard, GraduationCap, Store } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  MessageSquare,
+  Target,
+  Calendar,
+  LogOut,
+  Menu,
+  X,
+  Settings,
+  CreditCard,
+  GraduationCap,
+  Store,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, addHours } from "date-fns";
@@ -54,7 +67,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     ...(isMentee && !isMentor ? [{ label: "Subscribe", href: "/dashboard/subscribe", icon: CreditCard }] : []),
   ];
 
-
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
@@ -63,18 +75,18 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="min-h-screen bg-muted flex">
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform md:translate-x-0 md:sticky md:top-0 md:h-screen ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform md:translate-x-0 md:static ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
         <div className="flex flex-col h-full">
           <div className="p-6 border-b border-border">
             <Link to="/" className="font-display text-xl font-bold text-accent tracking-tight">
               Ascendency
             </Link>
-            <p className="font-body text-xs text-muted-foreground mt-1">
-              {isMentor ? "Mentor" : "Mentee"} Dashboard
-            </p>
+            <p className="font-body text-xs text-muted-foreground mt-1">{isMentor ? "Mentor" : "Mentee"} Dashboard</p>
           </div>
 
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 px-4 pt-2 pb-4 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href;
