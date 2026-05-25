@@ -106,7 +106,7 @@ const Sessions = () => {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel("my-bookings")
+      .channel(`${user.id}-bookings`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings" }, async (payload) => {
         const b = payload.new as any;
         if (b.mentor_id !== user.id && b.booker_id !== user.id) return;

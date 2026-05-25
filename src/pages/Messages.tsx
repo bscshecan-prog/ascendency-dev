@@ -235,7 +235,7 @@ const Messages = () => {
 
     // Subscribe to new messages
     const channel = supabase
-      .channel("messages")
+      .channel(`${user.id}-messages`)
       .on(
         "postgres_changes",
         {
