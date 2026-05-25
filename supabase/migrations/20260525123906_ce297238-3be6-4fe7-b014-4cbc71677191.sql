@@ -1,7 +1,34 @@
+-- Create public.admin_get_profile_contacts function if it does not exist
+CREATE OR REPLACE FUNCTION public.admin_get_profile_contacts(_user_ids uuid[] DEFAULT NULL)
+RETURNS TABLE(email text, full_name text, phone text, user_id uuid)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Security guard: must be admin to access contact info
+  IF NOT public.has_role(auth.uid(), 'admin'::app_role) THEN
+    RAISE EXCEPTION 'Not authorized';
+  END IF;
+
+  RETURN QUERY
+  SELECT 
+    p.email::text, 
+    p.full_name::text, 
+    p.phone::text, 
+    p.user_id
+  FROM public.profiles p
+  WHERE _user_ids IS NULL 
+     OR p.user_id = ANY(_user_ids);
+END;
+$$;
+
 -- 1) Revoke direct EXECUTE on admin_get_profile_contacts so column-level REVOKE on profiles.email/phone can't be bypassed by any authenticated user. Function still has internal has_role() guard.
 REVOKE EXECUTE ON FUNCTION public.admin_get_profile_contacts(uuid[]) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.admin_get_profile_contacts(uuid[]) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.admin_get_profile_contacts(uuid[]) FROM authenticated;
+
 
 -- 2) Enforce email-blocklist server-side at signup. Replaces reliance on client-side RPC check
 -- which fails open because is_email_blocked EXECUTE was revoked.
