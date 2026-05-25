@@ -120,8 +120,8 @@ const Explore = () => {
 
       const approvedMentorIds = (mentorRows || []).map((r) => r.user_id);
 
-      // Fetch mentee role user IDs
-      const { data: menteeRoleRows } = await supabase.from("user_roles").select("user_id").eq("role", "mentee");
+      // Fetch mentee role user IDs via SECURITY DEFINER RPC (user_roles SELECT is restricted)
+      const { data: menteeRoleRows } = await supabase.rpc("get_user_ids_with_role", { _role: "mentee" });
 
       const menteeIds = (menteeRoleRows || []).map((r) => r.user_id);
 
