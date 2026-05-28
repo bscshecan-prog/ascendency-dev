@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Star } from "lucide-react";
+import { Plus, Trash2, Pencil, Star, Copy } from "lucide-react";
 
 const SelectAggregate = ({ counts, total }: { counts: Record<string, number>; total: number }) => {
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -80,6 +80,9 @@ const AdminFeedback = () => {
 
   const [editing, setEditing] = useState<Question | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  const [copySource, setCopySource] = useState<Question | null>(null);
+  const [copyTarget, setCopyTarget] = useState<string>("");
   const [draft, setDraft] = useState<Partial<Question>>({
     question: "",
     question_type: "text",
@@ -271,6 +274,58 @@ const AdminFeedback = () => {
     fetchAll();
   };
 
+  const addMonths = (iso: string, n: number) => {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCMonth(d.getUTCMonth() + n);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0, 10);
+  };
+
+  const cloneQuestionsToMonth = async (sources: Question[], targetMonth: string) => {
+    if (sources.length === 0) {
+      toast.error("No questions to duplicate.");
+      return;
+    }
+    const payloads = sources.map((q) => ({
+      question: q.question,
+      question_type: q.question_type,
+      target_role: q.target_role,
+      sort_order: q.sort_order,
+      is_active: q.is_active,
+      options: q.options || [],
+      allow_other: q.allow_other,
+      scope: q.scope,
+      period_month: targetMonth,
+    }));
+    const { error } = await supabase.from("feedback_questions" as any).insert(payloads);
+    if (error) return toast.error("Duplicate failed.");
+    toast.success(
+      `Duplicated ${sources.length} question${sources.length === 1 ? "" : "s"} to ${new Date(targetMonth + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}.`,
+    );
+    setMonth(targetMonth);
+    fetchAll();
+  };
+
+  const duplicateAllToNextMonth = async () => {
+    const target = addMonths(month, 1);
+    const targetLabel = new Date(target + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
+    const sources = questionsForMonth;
+    if (!confirm(`Duplicate ${sources.length} question${sources.length === 1 ? "" : "s"} to ${targetLabel}? Always-on questions will be copied as month-specific to ${targetLabel}.`)) return;
+    await cloneQuestionsToMonth(sources, target);
+  };
+
+  const openCopySingle = (q: Question) => {
+    setCopySource(q);
+    setCopyTarget(addMonths(q.period_month || month, 1));
+    setCopyDialogOpen(true);
+  };
+
+  const confirmCopySingle = async () => {
+    if (!copySource || !copyTarget) return;
+    await cloneQuestionsToMonth([copySource], copyTarget);
+    setCopyDialogOpen(false);
+    setCopySource(null);
+  };
+
   return (
     <Tabs defaultValue="responses">
       <TabsList>
@@ -430,9 +485,19 @@ const AdminFeedback = () => {
               Showing questions for this month plus always-on questions.
             </p>
           </div>
-          <Button onClick={openNew} className="font-body">
-            <Plus className="h-4 w-4 mr-1" /> New question
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={duplicateAllToNextMonth}
+              disabled={questionsForMonth.length === 0}
+              className="font-body"
+            >
+              <Copy className="h-4 w-4 mr-1" /> Copy to next month
+            </Button>
+            <Button onClick={openNew} className="font-body">
+              <Plus className="h-4 w-4 mr-1" /> New question
+            </Button>
+          </div>
         </div>
         {questionsForMonth.length === 0 ? (
           <p className="font-body text-muted-foreground text-center py-8">No questions yet.</p>
@@ -460,6 +525,9 @@ const AdminFeedback = () => {
                   </div>
                 </div>
                 <div className="flex gap-1 shrink-0">
+                  <Button size="sm" variant="ghost" onClick={() => openCopySingle(q)} title="Duplicate to another month">
+                    <Copy className="h-4 w-4" />
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => openEdit(q)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -635,6 +703,38 @@ const AdminFeedback = () => {
                 Cancel
               </Button>
               <Button onClick={saveQuestion} className="font-body">Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="font-display">Duplicate question</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              {copySource && (
+                <p className="font-body text-sm text-muted-foreground">
+                  Duplicating: <span className="text-foreground">{copySource.question}</span>
+                </p>
+              )}
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Copy to month</label>
+                <Input
+                  type="month"
+                  value={copyTarget ? copyTarget.slice(0, 7) : ""}
+                  onChange={(e) => setCopyTarget(e.target.value ? `${e.target.value}-01` : "")}
+                  className="font-body"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCopyDialogOpen(false)} className="font-body">
+                Cancel
+              </Button>
+              <Button onClick={confirmCopySingle} disabled={!copyTarget} className="font-body">
+                Duplicate
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
