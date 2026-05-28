@@ -809,6 +809,8 @@ const Settings = () => {
           </Button>
         </div>
 
+        <TestimonialManager />
+
         {/* Delete Account */}
         <Card className="border-destructive/30">
           <CardHeader>
