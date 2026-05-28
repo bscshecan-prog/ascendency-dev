@@ -21,7 +21,10 @@ type Question = {
   sort_order: number;
   options?: string[];
   allow_other?: boolean;
+  scope: "general" | "per_pairing";
 };
+
+type Pairing = { id: string; partner_id: string; partner_name: string };
 
 const monthStartISO = () => {
   const d = new Date();
@@ -168,6 +171,7 @@ const Feedback = () => {
   const [existing, setExisting] = useState<any>(null);
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pairings, setPairings] = useState<Pairing[]>([]);
 
   const role: "mentor" | "mentee" | null = roles.includes("mentor")
     ? "mentor"
@@ -183,7 +187,7 @@ const Feedback = () => {
   useEffect(() => {
     if (!user || !role) return;
     (async () => {
-      const [qRes, rRes] = await Promise.all([
+      const [qRes, rRes, pRes] = await Promise.all([
         supabase
           .from("feedback_questions" as any)
           .select("*")
@@ -195,6 +199,10 @@ const Feedback = () => {
           .eq("user_id", user.id)
           .eq("period_month", monthStartISO())
           .maybeSingle(),
+        supabase
+          .from("pairings")
+          .select("id, mentor_id, mentee_id, status, admin_approved")
+          .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`),
       ]);
       const qs = ((qRes.data as any[]) || [])
         .filter((q) => q.target_role === "both" || q.target_role === role)
@@ -202,12 +210,37 @@ const Feedback = () => {
           ...q,
           options: Array.isArray(q.options) ? q.options : [],
           allow_other: !!q.allow_other,
+          scope: q.scope === "per_pairing" ? "per_pairing" : "general",
         })) as Question[];
       setQuestions(qs);
       if (rRes.data) {
         setExisting(rRes.data);
         setAnswers(((rRes.data as any).answers as Record<string, any>) || {});
       }
+      const accepted = ((pRes.data as any[]) || []).filter(
+        (p) => p.admin_approved && (p.status === "accepted" || p.status === "active"),
+      );
+      const partnerIds = accepted.map((p) =>
+        p.mentor_id === user.id ? p.mentee_id : p.mentor_id,
+      );
+      let nameMap = new Map<string, string>();
+      if (partnerIds.length > 0) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("user_id, full_name")
+          .in("user_id", partnerIds);
+        nameMap = new Map((profs || []).map((p: any) => [p.user_id, p.full_name || "Partner"]));
+      }
+      setPairings(
+        accepted.map((p) => {
+          const partner_id = p.mentor_id === user.id ? p.mentee_id : p.mentor_id;
+          return {
+            id: p.id,
+            partner_id,
+            partner_name: nameMap.get(partner_id) || "Partner",
+          };
+        }),
+      );
       setLoadingData(false);
     })();
   }, [user, role]);
@@ -217,14 +250,15 @@ const Feedback = () => {
   if (!role) return <Navigate to="/dashboard" replace />;
 
   const submit = async () => {
-    // Require at least one non-empty answer
-    const hasAny = Object.values(answers).some((v) =>
-      typeof v === "string"
-        ? v.trim().length > 0
-        : Array.isArray(v)
-          ? v.length > 0
-          : Boolean(v),
-    );
+    // Require at least one non-empty answer (across general + per-pairing)
+    const isFilled = (v: any) =>
+      typeof v === "string" ? v.trim().length > 0 : Array.isArray(v) ? v.length > 0 : Boolean(v);
+    const hasAny = Object.values(answers).some((v) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        return Object.values(v).some(isFilled);
+      }
+      return isFilled(v);
+    });
     if (!hasAny) {
       toast.error("Please answer at least one question.");
       return;
