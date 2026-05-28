@@ -48,6 +48,119 @@ const RatingInput = ({ value, onChange }: { value: number; onChange: (v: number)
   </div>
 );
 
+const OTHER = "__other__";
+
+const QuestionInput = ({
+  q,
+  value,
+  onChange,
+}: {
+  q: Question;
+  value: any;
+  onChange: (v: any) => void;
+}) => {
+  if (q.question_type === "rating") {
+    return <RatingInput value={Number(value) || 0} onChange={onChange} />;
+  }
+
+  if (q.question_type === "single_select") {
+    const opts = q.options || [];
+    const isOther = q.allow_other && typeof value === "string" && value && !opts.includes(value);
+    const selectValue = isOther ? OTHER : (value as string) || "";
+    return (
+      <div className="space-y-2">
+        <Select
+          value={selectValue}
+          onValueChange={(v) => onChange(v === OTHER ? "" : v)}
+        >
+          <SelectTrigger className="font-body">
+            <SelectValue placeholder="Select an answer..." />
+          </SelectTrigger>
+          <SelectContent>
+            {opts.map((o) => (
+              <SelectItem key={o} value={o} className="font-body">
+                {o}
+              </SelectItem>
+            ))}
+            {q.allow_other && (
+              <SelectItem value={OTHER} className="font-body">
+                Other
+              </SelectItem>
+            )}
+          </SelectContent>
+        </Select>
+        {q.allow_other && (selectValue === OTHER || isOther) && (
+          <Input
+            value={isOther ? (value as string) : ""}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Please specify..."
+            className="font-body"
+            maxLength={300}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (q.question_type === "multi_select") {
+    const opts = q.options || [];
+    const arr: string[] = Array.isArray(value) ? value : [];
+    const otherValue = arr.find((a) => !opts.includes(a)) || "";
+    const otherChecked = q.allow_other && otherValue !== "";
+    const toggle = (opt: string, checked: boolean) => {
+      const next = checked ? [...arr.filter((a) => a !== opt), opt] : arr.filter((a) => a !== opt);
+      onChange(next);
+    };
+    return (
+      <div className="space-y-2">
+        {opts.map((o) => (
+          <label key={o} className="flex items-center gap-2 font-body text-sm cursor-pointer">
+            <Checkbox checked={arr.includes(o)} onCheckedChange={(c) => toggle(o, !!c)} />
+            {o}
+          </label>
+        ))}
+        {q.allow_other && (
+          <div className="space-y-1">
+            <label className="flex items-center gap-2 font-body text-sm cursor-pointer">
+              <Checkbox
+                checked={otherChecked}
+                onCheckedChange={(c) => {
+                  const cleaned = arr.filter((a) => opts.includes(a));
+                  onChange(c ? [...cleaned, ""] : cleaned);
+                }}
+              />
+              Other
+            </label>
+            {otherChecked && (
+              <Input
+                value={otherValue}
+                onChange={(e) => {
+                  const cleaned = arr.filter((a) => opts.includes(a));
+                  onChange([...cleaned, e.target.value]);
+                }}
+                placeholder="Please specify..."
+                className="font-body ml-6 w-[calc(100%-1.5rem)]"
+                maxLength={300}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Textarea
+      value={(value as string) || ""}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Your answer..."
+      rows={4}
+      maxLength={1500}
+      className="font-body"
+    />
+  );
+};
+
 const Feedback = () => {
   const { user, roles, loading, profile } = useAuth();
   const [questions, setQuestions] = useState<Question[]>([]);
