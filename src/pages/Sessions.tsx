@@ -15,6 +15,7 @@ import { Plus, Calendar, Clock, Users, BarChart3, Globe, CalendarClock } from "l
 import { cn } from "@/lib/utils";
 import { format, isPast, isToday, parseISO, differenceInCalendarDays } from "date-fns";
 import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
+import PastWorkshopsRatings from "@/components/dashboard/PastWorkshopsRatings";
 import MentorBookingSettings from "@/components/settings/MentorBookingSettings";
 
 const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -279,6 +280,7 @@ const Sessions = () => {
         <h1 className="font-display text-2xl font-bold">Sessions</h1>
 
         <UpcomingWorkshopsWidget />
+        <PastWorkshopsRatings />
 
         {/* Summary Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
