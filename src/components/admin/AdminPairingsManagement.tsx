@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, Plus, Trash2, Users } from "lucide-react";
+import { ChevronRight, Loader2, Plus, Trash2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -228,14 +228,16 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
                     <TableHead className="font-body text-center">Progress</TableHead>
                     <TableHead className="font-body">Started</TableHead>
                     <TableHead className="font-body text-right">Actions</TableHead>
+                    <TableHead className="font-body w-8 sr-only">Open</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {activePairings.map((p) => (
                     <TableRow
                       key={p.id}
-                      className="cursor-pointer hover:bg-muted/50"
+                      className="cursor-pointer hover:bg-muted/50 group"
                       onClick={() => setDetailsFor(p)}
+                      title="Click to view pairing details"
                     >
                       <TableCell className="font-body font-medium">{p.mentor_name}</TableCell>
                       <TableCell className="font-body">{p.mentee_name}</TableCell>
@@ -265,6 +267,9 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
                             <Trash2 className="h-4 w-4" />
                           )}
                         </Button>
+                      </TableCell>
+                      <TableCell className="text-right pr-2 text-muted-foreground">
+                        <ChevronRight className="h-4 w-4 inline-block opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                       </TableCell>
                     </TableRow>
                   ))}
