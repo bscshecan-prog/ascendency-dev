@@ -52,6 +52,7 @@ type Question = {
   options: string[];
   allow_other: boolean;
   scope: "general" | "per_pairing";
+  period_month: string | null;
 };
 
 type Response = {
@@ -88,6 +89,7 @@ const AdminFeedback = () => {
     options: [],
     allow_other: false,
     scope: "general",
+    period_month: null,
   });
 
   const fetchAll = async () => {
@@ -102,6 +104,7 @@ const AdminFeedback = () => {
         options: Array.isArray(q.options) ? q.options : [],
         allow_other: !!q.allow_other,
         scope: q.scope === "per_pairing" ? "per_pairing" : "general",
+        period_month: q.period_month ?? null,
       })),
     );
     const list = (rRes.data as any[]) || [];
@@ -132,15 +135,24 @@ const AdminFeedback = () => {
 
   const months = useMemo(() => {
     const set = new Set(responses.map((r) => r.period_month));
+    questions.forEach((q) => {
+      if (q.period_month) set.add(q.period_month);
+    });
     set.add(currentMonthISO());
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [responses]);
+  }, [responses, questions]);
 
   const filteredResponses = responses.filter(
     (r) => r.period_month === month && (roleFilter === "all" || r.role === roleFilter),
   );
 
   const qById = new Map(questions.map((q) => [q.id, q]));
+
+  // Questions that apply to the selected month (no period set = always-on)
+  const questionsForMonth = useMemo(
+    () => questions.filter((q) => !q.period_month || q.period_month === month),
+    [questions, month],
+  );
 
   // Aggregates: ratings averaged, text answers listed
   const aggregates = useMemo(() => {
@@ -151,7 +163,7 @@ const AdminFeedback = () => {
       counts: Record<string, number>;
       total: number;
     }[] = [];
-    const relevant = questions.filter(
+    const relevant = questionsForMonth.filter(
       (q) => roleFilter === "all" || q.target_role === "both" || q.target_role === roleFilter,
     );
     for (const q of relevant) {
@@ -190,7 +202,7 @@ const AdminFeedback = () => {
       result.push({ question: q, ratings, texts, counts, total });
     }
     return result;
-  }, [questions, filteredResponses, roleFilter]);
+  }, [questionsForMonth, filteredResponses, roleFilter]);
 
   const openNew = () => {
     setEditing(null);
@@ -203,6 +215,7 @@ const AdminFeedback = () => {
       options: [],
       allow_other: false,
       scope: "general",
+      period_month: month || null,
     });
     setDialogOpen(true);
   };
@@ -235,6 +248,7 @@ const AdminFeedback = () => {
       options: cleanOptions,
       allow_other: isSelect ? !!draft.allow_other : false,
       scope: draft.scope === "per_pairing" ? "per_pairing" : "general",
+      period_month: draft.period_month || null,
     };
     if (editing) {
       const { error } = await supabase.from("feedback_questions" as any).update(payload).eq("id", editing.id);
@@ -399,15 +413,31 @@ const AdminFeedback = () => {
       </TabsContent>
 
       <TabsContent value="questions" className="mt-4 space-y-3">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap gap-2 items-end justify-between">
+          <div>
+            <label className="font-body text-xs text-muted-foreground block mb-1">Month</label>
+            <Select value={month} onValueChange={setMonth}>
+              <SelectTrigger className="w-48 font-body"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {months.map((m) => (
+                  <SelectItem key={m} value={m} className="font-body">
+                    {new Date(m + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="font-body text-xs text-muted-foreground mt-1">
+              Showing questions for this month plus always-on questions.
+            </p>
+          </div>
           <Button onClick={openNew} className="font-body">
             <Plus className="h-4 w-4 mr-1" /> New question
           </Button>
         </div>
-        {questions.length === 0 ? (
+        {questionsForMonth.length === 0 ? (
           <p className="font-body text-muted-foreground text-center py-8">No questions yet.</p>
         ) : (
-          questions.map((q) => (
+          questionsForMonth.map((q) => (
             <Card key={q.id} className="shadow-card">
               <CardContent className="p-4 flex items-start justify-between gap-3">
                 <div className="flex-1">
@@ -417,6 +447,11 @@ const AdminFeedback = () => {
                     <Badge variant="outline" className="font-body text-xs">{q.question_type.replace("_", " ")}</Badge>
                     <Badge variant="outline" className="font-body text-xs">
                       {q.scope === "per_pairing" ? "Per pairing" : "General"}
+                    </Badge>
+                    <Badge variant="outline" className="font-body text-xs">
+                      {q.period_month
+                        ? new Date(q.period_month + "T00:00:00Z").toLocaleString(undefined, { month: "short", year: "numeric", timeZone: "UTC" })
+                        : "Always on"}
                     </Badge>
                     <Badge variant={q.is_active ? "default" : "secondary"} className="font-body text-xs">
                       {q.is_active ? "Active" : "Inactive"}
@@ -529,6 +564,26 @@ const AdminFeedback = () => {
                 </Select>
                 <p className="font-body text-xs text-muted-foreground mt-1">
                   Per-pairing questions repeat for each of the user's accepted pairings, labelled with the partner's name.
+                </p>
+              </div>
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Period</label>
+                <Select
+                  value={draft.period_month ? draft.period_month : "__always__"}
+                  onValueChange={(v) => setDraft({ ...draft, period_month: v === "__always__" ? null : v })}
+                >
+                  <SelectTrigger className="font-body"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__always__" className="font-body">Always on (every month)</SelectItem>
+                    {months.map((m) => (
+                      <SelectItem key={m} value={m} className="font-body">
+                        {new Date(m + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="font-body text-xs text-muted-foreground mt-1">
+                  Pick a month to only show this question to users during that month, or keep "Always on" to ask it every month.
                 </p>
               </div>
               {(draft.question_type === "single_select" || draft.question_type === "multi_select") && (

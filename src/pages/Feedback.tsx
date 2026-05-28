@@ -22,6 +22,7 @@ type Question = {
   options?: string[];
   allow_other?: boolean;
   scope: "general" | "per_pairing";
+  period_month?: string | null;
 };
 
 type Pairing = { id: string; partner_id: string; partner_name: string };
@@ -206,6 +207,7 @@ const Feedback = () => {
       ]);
       const qs = ((qRes.data as any[]) || [])
         .filter((q) => q.target_role === "both" || q.target_role === role)
+        .filter((q) => !q.period_month || q.period_month === monthStartISO())
         .map((q) => ({
           ...q,
           options: Array.isArray(q.options) ? q.options : [],
