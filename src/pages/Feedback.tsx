@@ -5,6 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -13,9 +16,11 @@ import { Star, CheckCircle2 } from "lucide-react";
 type Question = {
   id: string;
   question: string;
-  question_type: "text" | "rating";
+  question_type: "text" | "rating" | "single_select" | "multi_select";
   target_role: "mentor" | "mentee" | "both";
   sort_order: number;
+  options?: string[];
+  allow_other?: boolean;
 };
 
 const monthStartISO = () => {
@@ -78,9 +83,13 @@ const Feedback = () => {
           .eq("period_month", monthStartISO())
           .maybeSingle(),
       ]);
-      const qs = ((qRes.data as any[]) || []).filter(
-        (q) => q.target_role === "both" || q.target_role === role,
-      ) as Question[];
+      const qs = ((qRes.data as any[]) || [])
+        .filter((q) => q.target_role === "both" || q.target_role === role)
+        .map((q) => ({
+          ...q,
+          options: Array.isArray(q.options) ? q.options : [],
+          allow_other: !!q.allow_other,
+        })) as Question[];
       setQuestions(qs);
       if (rRes.data) {
         setExisting(rRes.data);
@@ -97,7 +106,11 @@ const Feedback = () => {
   const submit = async () => {
     // Require at least one non-empty answer
     const hasAny = Object.values(answers).some((v) =>
-      typeof v === "string" ? v.trim().length > 0 : Boolean(v),
+      typeof v === "string"
+        ? v.trim().length > 0
+        : Array.isArray(v)
+          ? v.length > 0
+          : Boolean(v),
     );
     if (!hasAny) {
       toast.error("Please answer at least one question.");
@@ -164,21 +177,11 @@ const Feedback = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {q.question_type === "rating" ? (
-                    <RatingInput
-                      value={Number(answers[q.id]) || 0}
-                      onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
-                    />
-                  ) : (
-                    <Textarea
-                      value={(answers[q.id] as string) || ""}
-                      onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
-                      placeholder="Your answer..."
-                      rows={4}
-                      maxLength={1500}
-                      className="font-body"
-                    />
-                  )}
+                  <QuestionInput
+                    q={q}
+                    value={answers[q.id]}
+                    onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+                  />
                 </CardContent>
               </Card>
             ))}
