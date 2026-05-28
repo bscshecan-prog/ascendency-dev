@@ -706,6 +706,38 @@ const AdminFeedback = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <Dialog open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="font-display">Duplicate question</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              {copySource && (
+                <p className="font-body text-sm text-muted-foreground">
+                  Duplicating: <span className="text-foreground">{copySource.question}</span>
+                </p>
+              )}
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Copy to month</label>
+                <Input
+                  type="month"
+                  value={copyTarget ? copyTarget.slice(0, 7) : ""}
+                  onChange={(e) => setCopyTarget(e.target.value ? `${e.target.value}-01` : "")}
+                  className="font-body"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCopyDialogOpen(false)} className="font-body">
+                Cancel
+              </Button>
+              <Button onClick={confirmCopySingle} disabled={!copyTarget} className="font-body">
+                Duplicate
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </TabsContent>
     </Tabs>
   );
