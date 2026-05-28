@@ -5,13 +5,14 @@
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const levels = [
   {
     number: "1",
     title: "Curious",
     subtitle: "Foundation Builder",
-    price: "$1",
+    priceUsd: 1,
     period: "/month",
     description:
       "Start your growth journey. Get access to vetted mentors, masterclasses, workshops, and AI-powered career tools — all for less than a cup of coffee.",
@@ -47,7 +48,7 @@ const levels = [
     number: "2",
     title: "Mentee",
     subtitle: "Acceleration",
-    price: "$10",
+    priceUsd: 10,
     period: "/month",
     description:
       "Go further with dedicated mentorship. Get paired with a personal mentor, join leadership workshops, and accelerate your career with structured support.",
@@ -80,7 +81,7 @@ const levels = [
     number: "3",
     title: "ApprentSis",
     subtitle: "Career Launchpad",
-    price: "$25",
+    priceUsd: 25,
     period: "/month",
     description:
       "Our ApprentSis programme is open to mentees who have completed our three-month programme. We help you find a placement to take you to the next step in your career.",
@@ -116,6 +117,8 @@ const mentorTier = {
 
 const PathwaysSection = () => {
   const navigate = useNavigate();
+  const { format, detected, useLocal, setUseLocal } = useCurrency();
+  const showToggle = detected && detected.code !== "USD";
 
   return (
     <section id="pathways" className="py-20 md:py-28 section-warm">
@@ -127,6 +130,30 @@ const PathwaysSection = () => {
           <p className="font-body text-sm md:text-base text-foreground/70 sora-regular">
             Your monthly platform for growth. Vetted mentors, masterclasses, workshops, a marketplace, and AI-powered tools — all in one place.
           </p>
+          {showToggle && (
+            <div className="mt-6 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card">
+              <button
+                type="button"
+                onClick={() => setUseLocal(false)}
+                className={`px-4 py-1.5 rounded-full font-body text-xs sora-semibold transition-colors ${
+                  !useLocal ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+                }`}
+                aria-pressed={!useLocal}
+              >
+                USD
+              </button>
+              <button
+                type="button"
+                onClick={() => setUseLocal(true)}
+                className={`px-4 py-1.5 rounded-full font-body text-xs sora-semibold transition-colors ${
+                  useLocal ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+                }`}
+                aria-pressed={useLocal}
+              >
+                {detected!.code}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Pathway tiers */}
@@ -186,7 +213,7 @@ const PathwaysSection = () => {
                 <div className="shrink-0 text-center lg:text-right">
                   <div className="mb-4">
                     <span className="font-bold text-accent font-sans text-5xl">
-                      {level.price}
+                      {format(level.priceUsd)}
                     </span>
                     <span className="font-body text-muted-foreground sora-light">
                       {level.period}
@@ -267,7 +294,7 @@ const PathwaysSection = () => {
             Book a single mentorship session with any mentor for a flat fee. But a monthly pathway gives you more sessions, learning resources, and marketplace access — making it far more valuable long term.
           </p>
           <Button variant="outline" className="font-body sora-semibold">
-            Book a Single Session — from $35
+            Book a Single Session — from {format(35)}
           </Button>
         </div>
       </div>
