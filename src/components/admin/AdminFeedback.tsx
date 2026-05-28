@@ -431,7 +431,12 @@ const AdminFeedback = () => {
             }
           }}
         >
-          <DialogContent>
+          <DialogContent
+            className="max-h-[90vh] overflow-y-auto"
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onInteractOutside={(e) => e.preventDefault()}
+            onEscapeKeyDown={(e) => e.preventDefault()}
+          >
             <DialogHeader>
               <DialogTitle className="font-display">
                 {editing ? "Edit question" : "New question"}
