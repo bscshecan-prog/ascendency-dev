@@ -12,6 +12,34 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, Star } from "lucide-react";
 
+const SelectAggregate = ({ counts, total }: { counts: Record<string, number>; total: number }) => {
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) {
+    return <p className="font-body text-sm text-muted-foreground">No answers yet.</p>;
+  }
+  const max = Math.max(...entries.map(([, c]) => c));
+  return (
+    <div className="space-y-2">
+      {entries.map(([opt, c]) => (
+        <div key={opt}>
+          <div className="flex justify-between text-sm font-body mb-1">
+            <span>{opt}</span>
+            <span className="text-muted-foreground">
+              {c} ({total > 0 ? Math.round((c / total) * 100) : 0}%)
+            </span>
+          </div>
+          <div className="h-2 bg-muted rounded">
+            <div
+              className="h-2 bg-primary rounded"
+              style={{ width: `${(c / max) * 100}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 type QuestionType = "text" | "rating" | "single_select" | "multi_select";
 
 type Question = {
