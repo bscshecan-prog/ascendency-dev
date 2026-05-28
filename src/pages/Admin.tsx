@@ -41,6 +41,8 @@ import AdminWorkshops from "@/components/admin/AdminWorkshops";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
 import AdminAiMatching from "@/components/admin/AdminAiMatching";
 import AdminForum from "@/components/admin/AdminForum";
+import AdminTestimonials from "@/components/admin/AdminTestimonials";
+import AdminFeedback from "@/components/admin/AdminFeedback";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();

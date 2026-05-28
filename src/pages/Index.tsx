@@ -7,6 +7,7 @@ import B2BSection from "@/components/B2BSection";
 import CohortCallBanner from "@/components/CohortCallBanner";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
+import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 
 const Index = () => {
   return (
@@ -16,6 +17,7 @@ const Index = () => {
         <HeroSection />
         <PathwaysSection />
         <FeaturesSection />
+        <TestimonialsCarousel />
         <MarketplaceSection />
         <CohortCallBanner />
         <B2BSection />
