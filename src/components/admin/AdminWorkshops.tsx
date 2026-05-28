@@ -7,8 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, CalendarDays, Clock } from "lucide-react";
+import { Plus, Pencil, Trash2, CalendarDays, Clock, Star, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 import {
   fetchAllWorkshops,
   createWorkshop,
@@ -49,10 +51,52 @@ const AdminWorkshops = () => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [ratingsByWs, setRatingsByWs] = useState<
+    Record<string, { rating: number; comment: string | null; created_at: string; name: string; role: string }[]>
+  >({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const loadRatings = async (ids: string[]) => {
+    if (!ids.length) return;
+    const { data: rows } = await supabase
+      .from("workshop_ratings" as any)
+      .select("workshop_id, user_id, rating, comment, created_at")
+      .in("workshop_id", ids)
+      .order("created_at", { ascending: false });
+    const list = (rows || []) as any[];
+    const userIds = Array.from(new Set(list.map((r) => r.user_id)));
+    const profileMap = new Map<string, string>();
+    const roleMap = new Map<string, string>();
+    if (userIds.length) {
+      const [{ data: profiles }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("user_id, full_name").in("user_id", userIds),
+        supabase.from("user_roles").select("user_id, role").in("user_id", userIds),
+      ]);
+      (profiles || []).forEach((p: any) => profileMap.set(p.user_id, p.full_name || "Unknown"));
+      (roles || []).forEach((r: any) => {
+        const existing = roleMap.get(r.user_id);
+        if (!existing || r.role !== "admin") roleMap.set(r.user_id, r.role);
+      });
+    }
+    const grouped: typeof ratingsByWs = {};
+    list.forEach((r) => {
+      (grouped[r.workshop_id] ||= []).push({
+        rating: r.rating,
+        comment: r.comment,
+        created_at: r.created_at,
+        name: profileMap.get(r.user_id) || "Unknown",
+        role: roleMap.get(r.user_id) || "user",
+      });
+    });
+    setRatingsByWs(grouped);
+  };
 
   const load = async () => {
     try {
-      setWorkshops(await fetchAllWorkshops());
+      const ws = await fetchAllWorkshops();
+      setWorkshops(ws);
+      const pastIds = ws.filter((w) => new Date(w.starts_at) < new Date()).map((w) => w.id);
+      loadRatings(pastIds);
     } catch (e: any) {
       toast.error("Failed to load workshops");
     }
@@ -175,6 +219,54 @@ const AdminWorkshops = () => {
                     {w.description && (
                       <p className="font-body text-xs text-muted-foreground mt-1">{w.description}</p>
                     )}
+                        {new Date(w.starts_at) < now && (() => {
+                          const rs = ratingsByWs[w.id] || [];
+                          const avg = rs.length ? rs.reduce((s, r) => s + r.rating, 0) / rs.length : 0;
+                          const isOpen = expanded[w.id];
+                          return (
+                            <div className="mt-2">
+                              <button
+                                onClick={() => setExpanded((e) => ({ ...e, [w.id]: !e[w.id] }))}
+                                className="flex items-center gap-2 font-body text-xs text-primary hover:underline"
+                              >
+                                <Star className="h-3 w-3 fill-primary" />
+                                {rs.length === 0
+                                  ? "No feedback yet"
+                                  : `${avg.toFixed(1)} avg · ${rs.length} review${rs.length === 1 ? "" : "s"}`}
+                                {rs.length > 0 && (isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
+                              </button>
+                              {isOpen && rs.length > 0 && (
+                                <div className="mt-2 space-y-2 border-l-2 border-border pl-3">
+                                  {rs.map((r, i) => (
+                                    <div key={i} className="space-y-1">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="font-body text-xs sora-semibold">{r.name}</span>
+                                        <Badge variant="outline" className="font-body text-[9px] capitalize">{r.role}</Badge>
+                                        <div className="flex items-center gap-0.5">
+                                          {[1, 2, 3, 4, 5].map((n) => (
+                                            <Star
+                                              key={n}
+                                              className={cn(
+                                                "h-3 w-3",
+                                                n <= r.rating ? "fill-primary text-primary" : "text-muted-foreground/40",
+                                              )}
+                                            />
+                                          ))}
+                                        </div>
+                                        <span className="font-body text-[10px] text-muted-foreground">
+                                          {new Date(r.created_at).toLocaleDateString()}
+                                        </span>
+                                      </div>
+                                      {r.comment && (
+                                        <p className="font-body text-xs text-muted-foreground italic">"{r.comment}"</p>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openEdit(w)}>
