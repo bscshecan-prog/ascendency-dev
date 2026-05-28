@@ -12,13 +12,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, Star } from "lucide-react";
 
+type QuestionType = "text" | "rating" | "single_select" | "multi_select";
+
 type Question = {
   id: string;
   question: string;
-  question_type: "text" | "rating";
+  question_type: QuestionType;
   target_role: "mentor" | "mentee" | "both";
   sort_order: number;
   is_active: boolean;
+  options: string[];
+  allow_other: boolean;
 };
 
 type Response = {
@@ -52,6 +56,8 @@ const AdminFeedback = () => {
     target_role: "both",
     sort_order: 0,
     is_active: true,
+    options: [],
+    allow_other: false,
   });
 
   const fetchAll = async () => {
@@ -60,7 +66,13 @@ const AdminFeedback = () => {
       supabase.from("feedback_questions" as any).select("*").order("sort_order"),
       supabase.from("feedback_responses" as any).select("*").order("created_at", { ascending: false }),
     ]);
-    setQuestions((qRes.data as any[]) || []);
+    setQuestions(
+      ((qRes.data as any[]) || []).map((q) => ({
+        ...q,
+        options: Array.isArray(q.options) ? q.options : [],
+        allow_other: !!q.allow_other,
+      })),
+    );
     const list = (rRes.data as any[]) || [];
     if (list.length > 0) {
       const ids = Array.from(new Set(list.map((r: any) => r.user_id)));
@@ -101,31 +113,57 @@ const AdminFeedback = () => {
 
   // Aggregates: ratings averaged, text answers listed
   const aggregates = useMemo(() => {
-    const result: { question: Question; ratings: number[]; texts: { name?: string; value: string }[] }[] = [];
+    const result: {
+      question: Question;
+      ratings: number[];
+      texts: { name?: string; value: string }[];
+      counts: Record<string, number>;
+      total: number;
+    }[] = [];
     const relevant = questions.filter(
       (q) => roleFilter === "all" || q.target_role === "both" || q.target_role === roleFilter,
     );
     for (const q of relevant) {
       const ratings: number[] = [];
       const texts: { name?: string; value: string }[] = [];
+      const counts: Record<string, number> = {};
+      let total = 0;
       for (const r of filteredResponses) {
         const v = r.answers?.[q.id];
         if (v === undefined || v === null || v === "") continue;
         if (q.question_type === "rating") {
           const n = Number(v);
           if (!isNaN(n)) ratings.push(n);
+        } else if (q.question_type === "single_select") {
+          const s = String(v);
+          counts[s] = (counts[s] || 0) + 1;
+          total++;
+        } else if (q.question_type === "multi_select") {
+          const arr = Array.isArray(v) ? v : [];
+          arr.forEach((s) => {
+            counts[String(s)] = (counts[String(s)] || 0) + 1;
+          });
+          if (arr.length) total++;
         } else {
           texts.push({ name: r.full_name, value: String(v) });
         }
       }
-      result.push({ question: q, ratings, texts });
+      result.push({ question: q, ratings, texts, counts, total });
     }
     return result;
   }, [questions, filteredResponses, roleFilter]);
 
   const openNew = () => {
     setEditing(null);
-    setDraft({ question: "", question_type: "text", target_role: "both", sort_order: questions.length, is_active: true });
+    setDraft({
+      question: "",
+      question_type: "text",
+      target_role: "both",
+      sort_order: questions.length,
+      is_active: true,
+      options: [],
+      allow_other: false,
+    });
     setDialogOpen(true);
   };
 
@@ -140,26 +178,28 @@ const AdminFeedback = () => {
       toast.error("Question text is required.");
       return;
     }
+    const isSelect = draft.question_type === "single_select" || draft.question_type === "multi_select";
+    const cleanOptions = isSelect
+      ? (draft.options || []).map((o) => o.trim()).filter(Boolean)
+      : [];
+    if (isSelect && cleanOptions.length < 2) {
+      toast.error("Add at least two options for select questions.");
+      return;
+    }
+    const payload: any = {
+      question: draft.question?.trim(),
+      question_type: draft.question_type,
+      target_role: draft.target_role,
+      sort_order: draft.sort_order ?? 0,
+      is_active: draft.is_active ?? true,
+      options: cleanOptions,
+      allow_other: isSelect ? !!draft.allow_other : false,
+    };
     if (editing) {
-      const { error } = await supabase
-        .from("feedback_questions" as any)
-        .update({
-          question: draft.question?.trim(),
-          question_type: draft.question_type,
-          target_role: draft.target_role,
-          sort_order: draft.sort_order ?? 0,
-          is_active: draft.is_active ?? true,
-        })
-        .eq("id", editing.id);
+      const { error } = await supabase.from("feedback_questions" as any).update(payload).eq("id", editing.id);
       if (error) return toast.error("Save failed.");
     } else {
-      const { error } = await supabase.from("feedback_questions" as any).insert({
-        question: draft.question?.trim(),
-        question_type: draft.question_type,
-        target_role: draft.target_role,
-        sort_order: draft.sort_order ?? 0,
-        is_active: draft.is_active ?? true,
-      });
+      const { error } = await supabase.from("feedback_questions" as any).insert(payload);
       if (error) return toast.error("Save failed.");
     }
     toast.success("Saved.");
@@ -250,6 +290,8 @@ const AdminFeedback = () => {
                           <p className="font-body text-sm text-muted-foreground">No ratings yet.</p>
                         )}
                       </div>
+                    ) : question.question_type === "single_select" || question.question_type === "multi_select" ? (
+                      <SelectAggregate counts={aggregates.find((a) => a.question.id === question.id)?.counts || {}} total={aggregates.find((a) => a.question.id === question.id)?.total || 0} />
                     ) : (
                       <div className="space-y-2">
                         {texts.length === 0 ? (
@@ -296,7 +338,11 @@ const AdminFeedback = () => {
                             <div key={qid}>
                               <p className="font-body text-xs text-muted-foreground">{q.question}</p>
                               <p className="font-body text-sm">
-                                {q.question_type === "rating" ? `${v} / 5` : String(v)}
+                                {q.question_type === "rating"
+                                  ? `${v} / 5`
+                                  : Array.isArray(v)
+                                    ? (v as any[]).join(", ")
+                                    : String(v)}
                               </p>
                             </div>
                           );
@@ -327,7 +373,7 @@ const AdminFeedback = () => {
                   <p className="font-body font-medium">{q.question}</p>
                   <div className="flex gap-2 mt-2">
                     <Badge variant="outline" className="font-body text-xs capitalize">{q.target_role}</Badge>
-                    <Badge variant="outline" className="font-body text-xs">{q.question_type}</Badge>
+                    <Badge variant="outline" className="font-body text-xs">{q.question_type.replace("_", " ")}</Badge>
                     <Badge variant={q.is_active ? "default" : "secondary"} className="font-body text-xs">
                       {q.is_active ? "Active" : "Inactive"}
                     </Badge>
@@ -382,6 +428,8 @@ const AdminFeedback = () => {
                     <SelectContent>
                       <SelectItem value="text" className="font-body">Text</SelectItem>
                       <SelectItem value="rating" className="font-body">Rating (1–5)</SelectItem>
+                      <SelectItem value="single_select" className="font-body">Dropdown (single choice)</SelectItem>
+                      <SelectItem value="multi_select" className="font-body">Checkboxes (multiple choice)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -418,6 +466,49 @@ const AdminFeedback = () => {
                   <span className="font-body text-sm">Active</span>
                 </div>
               </div>
+              {(draft.question_type === "single_select" || draft.question_type === "multi_select") && (
+                <div className="space-y-2 rounded-md border border-border p-3">
+                  <label className="font-body text-xs text-muted-foreground block">Options</label>
+                  {(draft.options || []).map((opt, i) => (
+                    <div key={i} className="flex gap-2">
+                      <Input
+                        value={opt}
+                        onChange={(e) => {
+                          const next = [...(draft.options || [])];
+                          next[i] = e.target.value;
+                          setDraft({ ...draft, options: next });
+                        }}
+                        placeholder={`Option ${i + 1}`}
+                        className="font-body"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() =>
+                          setDraft({ ...draft, options: (draft.options || []).filter((_, j) => j !== i) })
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setDraft({ ...draft, options: [...(draft.options || []), ""] })}
+                    className="font-body"
+                  >
+                    <Plus className="h-3 w-3 mr-1" /> Add option
+                  </Button>
+                  <div className="flex items-center gap-2 pt-2">
+                    <Switch
+                      checked={!!draft.allow_other}
+                      onCheckedChange={(v) => setDraft({ ...draft, allow_other: v })}
+                    />
+                    <span className="font-body text-sm">Include "Other" with free text</span>
+                  </div>
+                </div>
+              )}
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => { setDraft({}); setEditing(null); setDialogOpen(false); }} className="font-body">
