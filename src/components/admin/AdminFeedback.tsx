@@ -515,6 +515,22 @@ const AdminFeedback = () => {
                   <span className="font-body text-sm">Active</span>
                 </div>
               </div>
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Scope</label>
+                <Select
+                  value={draft.scope || "general"}
+                  onValueChange={(v) => setDraft({ ...draft, scope: v as any })}
+                >
+                  <SelectTrigger className="font-body"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="general" className="font-body">General — one answer per person</SelectItem>
+                    <SelectItem value="per_pairing" className="font-body">Per pairing — one answer for each active pairing</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="font-body text-xs text-muted-foreground mt-1">
+                  Per-pairing questions repeat for each of the user's accepted pairings, labelled with the partner's name.
+                </p>
+              </div>
               {(draft.question_type === "single_select" || draft.question_type === "multi_select") && (
                 <div className="space-y-2 rounded-md border border-border p-3">
                   <label className="font-body text-xs text-muted-foreground block">Options</label>
