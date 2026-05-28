@@ -19,6 +19,7 @@ import {
   CreditCard,
   GraduationCap,
   Store,
+  MessagesSquare,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,6 +61,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     { label: "Courses", href: "/dashboard/courses", icon: GraduationCap },
     { label: "Explore", href: "/dashboard/explore", icon: Users },
     { label: "Messages", href: "/dashboard/messages", icon: MessageSquare },
+    { label: "Forum", href: "/dashboard/forum", icon: MessagesSquare },
     { label: "My Pairings", href: "/dashboard/pairings", icon: Target },
     { label: "Sessions", href: "/dashboard/sessions", icon: Calendar, dot: hasUpcomingSession },
     { label: "Marketplace", href: "/dashboard/marketplace", icon: Store, badge: "Soon" },
