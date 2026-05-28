@@ -17,6 +17,7 @@ import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import TestimonialManager from "@/components/settings/TestimonialManager";
 
 const COUNTRY_CODES = [
   // Africa (all 54 countries)
