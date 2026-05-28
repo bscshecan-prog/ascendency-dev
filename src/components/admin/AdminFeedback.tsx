@@ -413,15 +413,31 @@ const AdminFeedback = () => {
       </TabsContent>
 
       <TabsContent value="questions" className="mt-4 space-y-3">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap gap-2 items-end justify-between">
+          <div>
+            <label className="font-body text-xs text-muted-foreground block mb-1">Month</label>
+            <Select value={month} onValueChange={setMonth}>
+              <SelectTrigger className="w-48 font-body"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {months.map((m) => (
+                  <SelectItem key={m} value={m} className="font-body">
+                    {new Date(m + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="font-body text-xs text-muted-foreground mt-1">
+              Showing questions for this month plus always-on questions.
+            </p>
+          </div>
           <Button onClick={openNew} className="font-body">
             <Plus className="h-4 w-4 mr-1" /> New question
           </Button>
         </div>
-        {questions.length === 0 ? (
+        {questionsForMonth.length === 0 ? (
           <p className="font-body text-muted-foreground text-center py-8">No questions yet.</p>
         ) : (
-          questions.map((q) => (
+          questionsForMonth.map((q) => (
             <Card key={q.id} className="shadow-card">
               <CardContent className="p-4 flex items-start justify-between gap-3">
                 <div className="flex-1">
@@ -431,6 +447,11 @@ const AdminFeedback = () => {
                     <Badge variant="outline" className="font-body text-xs">{q.question_type.replace("_", " ")}</Badge>
                     <Badge variant="outline" className="font-body text-xs">
                       {q.scope === "per_pairing" ? "Per pairing" : "General"}
+                    </Badge>
+                    <Badge variant="outline" className="font-body text-xs">
+                      {q.period_month
+                        ? new Date(q.period_month + "T00:00:00Z").toLocaleString(undefined, { month: "short", year: "numeric", timeZone: "UTC" })
+                        : "Always on"}
                     </Badge>
                     <Badge variant={q.is_active ? "default" : "secondary"} className="font-body text-xs">
                       {q.is_active ? "Active" : "Inactive"}
