@@ -274,6 +274,58 @@ const AdminFeedback = () => {
     fetchAll();
   };
 
+  const addMonths = (iso: string, n: number) => {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCMonth(d.getUTCMonth() + n);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0, 10);
+  };
+
+  const cloneQuestionsToMonth = async (sources: Question[], targetMonth: string) => {
+    if (sources.length === 0) {
+      toast.error("No questions to duplicate.");
+      return;
+    }
+    const payloads = sources.map((q) => ({
+      question: q.question,
+      question_type: q.question_type,
+      target_role: q.target_role,
+      sort_order: q.sort_order,
+      is_active: q.is_active,
+      options: q.options || [],
+      allow_other: q.allow_other,
+      scope: q.scope,
+      period_month: targetMonth,
+    }));
+    const { error } = await supabase.from("feedback_questions" as any).insert(payloads);
+    if (error) return toast.error("Duplicate failed.");
+    toast.success(
+      `Duplicated ${sources.length} question${sources.length === 1 ? "" : "s"} to ${new Date(targetMonth + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}.`,
+    );
+    setMonth(targetMonth);
+    fetchAll();
+  };
+
+  const duplicateAllToNextMonth = async () => {
+    const target = addMonths(month, 1);
+    const targetLabel = new Date(target + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
+    const sources = questionsForMonth;
+    if (!confirm(`Duplicate ${sources.length} question${sources.length === 1 ? "" : "s"} to ${targetLabel}? Always-on questions will be copied as month-specific to ${targetLabel}.`)) return;
+    await cloneQuestionsToMonth(sources, target);
+  };
+
+  const openCopySingle = (q: Question) => {
+    setCopySource(q);
+    setCopyTarget(addMonths(q.period_month || month, 1));
+    setCopyDialogOpen(true);
+  };
+
+  const confirmCopySingle = async () => {
+    if (!copySource || !copyTarget) return;
+    await cloneQuestionsToMonth([copySource], copyTarget);
+    setCopyDialogOpen(false);
+    setCopySource(null);
+  };
+
   return (
     <Tabs defaultValue="responses">
       <TabsList>
