@@ -67,9 +67,17 @@ const AdminForum = () => {
     if (userIds.length) {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("user_id, full_name, email")
+        .select("user_id, full_name")
         .in("user_id", userIds);
       profileMap = new Map((profs || []).map((p: any) => [p.user_id, p]));
+      // Emails are not exposed via direct profile reads; fetch via admin RPC.
+      const { data: contacts } = await supabase.rpc("admin_get_profile_contacts", {
+        _user_ids: userIds,
+      });
+      for (const c of (contacts as any[]) || []) {
+        const existing = profileMap.get(c.user_id) || { user_id: c.user_id };
+        profileMap.set(c.user_id, { ...existing, email: c.email });
+      }
     }
     const channelMap = new Map(channelList.map((c) => [c.id, c]));
     setPending(
