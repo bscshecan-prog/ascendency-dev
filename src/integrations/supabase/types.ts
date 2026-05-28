@@ -422,9 +422,11 @@ export type Database = {
       }
       feedback_questions: {
         Row: {
+          allow_other: boolean
           created_at: string
           id: string
           is_active: boolean
+          options: Json
           question: string
           question_type: string
           sort_order: number
@@ -432,9 +434,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_other?: boolean
           created_at?: string
           id?: string
           is_active?: boolean
+          options?: Json
           question: string
           question_type?: string
           sort_order?: number
@@ -442,9 +446,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_other?: boolean
           created_at?: string
           id?: string
           is_active?: boolean
+          options?: Json
           question?: string
           question_type?: string
           sort_order?: number
