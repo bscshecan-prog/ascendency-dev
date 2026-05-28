@@ -97,7 +97,7 @@ const TestimonialPromptCard = () => {
                 Share your Ascendency story
               </h3>
               <p className="font-body text-sm text-muted-foreground mt-1">
-                A few sentences about your experience helps others take the leap.
+                A few sentences about your experience helps others take the leap. You can also manage your testimonial any time in Settings.
               </p>
             </div>
           </div>
