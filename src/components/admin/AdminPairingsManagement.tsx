@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { formatNextSession, getMenteeCourseProgressPct, getPairSessionStats } from "@/lib/pairingsData";
+import AdminPairingDetailsDialog from "./AdminPairingDetailsDialog";
 
 interface ActivePairingRow {
   id: string;
@@ -53,6 +54,7 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [selectedMentor, setSelectedMentor] = useState<string>("");
   const [selectedMentee, setSelectedMentee] = useState<string>("");
+  const [detailsFor, setDetailsFor] = useState<ActivePairingRow | null>(null);
 
   const mentors: UserOption[] = useMemo(
     () =>
@@ -230,7 +232,11 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
                 </TableHeader>
                 <TableBody>
                   {activePairings.map((p) => (
-                    <TableRow key={p.id}>
+                    <TableRow
+                      key={p.id}
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => setDetailsFor(p)}
+                    >
                       <TableCell className="font-body font-medium">{p.mentor_name}</TableCell>
                       <TableCell className="font-body">{p.mentee_name}</TableCell>
                       <TableCell className="font-body text-center">{p.sessions_completed}</TableCell>
@@ -245,7 +251,7 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
                       <TableCell className="font-body text-sm text-muted-foreground">
                         {format(new Date(p.created_at), "MMM d, yyyy")}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -329,6 +335,18 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {detailsFor && (
+        <AdminPairingDetailsDialog
+          open={!!detailsFor}
+          onOpenChange={(o) => !o && setDetailsFor(null)}
+          pairingId={detailsFor.id}
+          mentorId={detailsFor.mentor_id}
+          menteeId={detailsFor.mentee_id}
+          mentorName={detailsFor.mentor_name}
+          menteeName={detailsFor.mentee_name}
+        />
+      )}
     </div>
   );
 };
