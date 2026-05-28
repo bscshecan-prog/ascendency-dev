@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Star } from "lucide-react";
+import { Plus, Trash2, Pencil, Star, Copy } from "lucide-react";
 
 const SelectAggregate = ({ counts, total }: { counts: Record<string, number>; total: number }) => {
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -80,6 +80,9 @@ const AdminFeedback = () => {
 
   const [editing, setEditing] = useState<Question | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  const [copySource, setCopySource] = useState<Question | null>(null);
+  const [copyTarget, setCopyTarget] = useState<string>("");
   const [draft, setDraft] = useState<Partial<Question>>({
     question: "",
     question_type: "text",
