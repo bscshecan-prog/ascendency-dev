@@ -199,9 +199,14 @@ const AdminPairingsManagement = ({ allUsers }: AdminPairingsManagementProps) => 
     <div className="space-y-4">
       <Card className="shadow-card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="font-body text-base flex items-center gap-2">
-            <Users className="h-4 w-4" /> Active Pairings ({activePairings.length})
-          </CardTitle>
+          <div className="space-y-1">
+            <CardTitle className="font-body text-base flex items-center gap-2">
+              <Users className="h-4 w-4" /> Active Pairings ({activePairings.length})
+            </CardTitle>
+            <p className="font-body text-xs text-muted-foreground">
+              Click any row to view full pairing details.
+            </p>
+          </div>
           <Button size="sm" className="font-body" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4 mr-1" />
             Create Pairing
