@@ -9,6 +9,8 @@ import ActivationBanner from "@/components/ActivationBanner";
 import MentorStatusBanner from "@/components/MentorStatusBanner";
 import UpcomingSessions from "@/components/dashboard/UpcomingSessions";
 import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWidget";
+import TestimonialPromptCard from "@/components/dashboard/TestimonialPromptCard";
+import MonthlyFeedbackCard from "@/components/dashboard/MonthlyFeedbackCard";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -106,6 +108,8 @@ const Dashboard = () => {
 
         <UpcomingSessions userId={user.id} />
         <UpcomingWorkshopsWidget limit={5} />
+        <MonthlyFeedbackCard />
+        <TestimonialPromptCard />
       </div>
     </DashboardLayout>
   );

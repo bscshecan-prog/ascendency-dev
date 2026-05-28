@@ -27,6 +27,8 @@ import {
   Camera,
   BookOpen,
   MessagesSquare,
+  Quote,
+  Star,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -41,6 +43,8 @@ import AdminWorkshops from "@/components/admin/AdminWorkshops";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
 import AdminAiMatching from "@/components/admin/AdminAiMatching";
 import AdminForum from "@/components/admin/AdminForum";
+import AdminTestimonials from "@/components/admin/AdminTestimonials";
+import AdminFeedback from "@/components/admin/AdminFeedback";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -393,6 +397,12 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="forum" className="font-body">
               <MessagesSquare className="h-4 w-4 mr-1" /> Forum
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="font-body">
+              <Quote className="h-4 w-4 mr-1" /> Testimonials
+            </TabsTrigger>
+            <TabsTrigger value="feedback" className="font-body">
+              <Star className="h-4 w-4 mr-1" /> Feedback
             </TabsTrigger>
           </TabsList>
 
@@ -777,6 +787,14 @@ const Admin = () => {
 
           <TabsContent value="forum" className="mt-4">
             <AdminForum />
+          </TabsContent>
+
+          <TabsContent value="testimonials" className="mt-4">
+            <AdminTestimonials />
+          </TabsContent>
+
+          <TabsContent value="feedback" className="mt-4">
+            <AdminFeedback />
           </TabsContent>
         </Tabs>
 

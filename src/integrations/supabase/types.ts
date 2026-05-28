@@ -420,6 +420,69 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_questions: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          question: string
+          question_type: string
+          sort_order: number
+          target_role: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question: string
+          question_type?: string
+          sort_order?: number
+          target_role: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question?: string
+          question_type?: string
+          sort_order?: number
+          target_role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      feedback_responses: {
+        Row: {
+          answers: Json
+          created_at: string
+          id: string
+          period_month: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          period_month: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          period_month?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       forum_channel_members: {
         Row: {
           approved_at: string | null
@@ -892,6 +955,39 @@ export type Database = {
           id?: string
           metadata?: Json | null
           reason?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          consent_promotional: boolean
+          content: string
+          created_at: string
+          display_on_homepage: boolean
+          id: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          consent_promotional?: boolean
+          content: string
+          created_at?: string
+          display_on_homepage?: boolean
+          id?: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consent_promotional?: boolean
+          content?: string
+          created_at?: string
+          display_on_homepage?: boolean
+          id?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
