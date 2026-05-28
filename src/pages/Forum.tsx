@@ -122,31 +122,36 @@ const Forum = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChannel?.id, memberships]);
 
-  // Realtime subscription per channel
+  // Lightweight polling for new posts. We removed forum_posts from the Realtime
+  // publication to prevent leaking channel events to non-members, so we refetch
+  // any rows newer than the latest post we have every few seconds.
   useEffect(() => {
     if (!activeChannel || !hasAccess(activeChannel)) return;
-    const channel = supabase
-      .channel(`forum-${activeChannel.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "forum_posts",
-          filter: `channel_id=eq.${activeChannel.id}`,
-        },
-        async (payload) => {
-          const np = payload.new as Post;
-          setPosts((prev) => (prev.some((p) => p.id === np.id) ? prev : [...prev, np]));
-          await hydrateAuthors([np.user_id]);
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
+    const channelId = activeChannel.id;
+    const tick = async () => {
+      const latest = posts.length ? posts[posts.length - 1].created_at : null;
+      let q = supabase
+        .from("forum_posts")
+        .select("*")
+        .eq("channel_id", channelId)
+        .order("created_at", { ascending: true })
+        .limit(50);
+      if (latest) q = q.gt("created_at", latest);
+      const { data } = await q;
+      if (!data?.length) return;
+      const fresh = data as Post[];
+      setPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const merged = [...prev];
+        for (const np of fresh) if (!seen.has(np.id)) merged.push(np);
+        return merged;
+      });
+      await hydrateAuthors(fresh.map((p) => p.user_id));
     };
+    const interval = window.setInterval(tick, 5000);
+    return () => window.clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeChannel?.id, memberships]);
+  }, [activeChannel?.id, memberships, posts]);
 
   // Auto-scroll on new posts
   useEffect(() => {
