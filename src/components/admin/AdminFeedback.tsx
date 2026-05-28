@@ -415,6 +415,9 @@ const AdminFeedback = () => {
                   <div className="flex gap-2 mt-2">
                     <Badge variant="outline" className="font-body text-xs capitalize">{q.target_role}</Badge>
                     <Badge variant="outline" className="font-body text-xs">{q.question_type.replace("_", " ")}</Badge>
+                    <Badge variant="outline" className="font-body text-xs">
+                      {q.scope === "per_pairing" ? "Per pairing" : "General"}
+                    </Badge>
                     <Badge variant={q.is_active ? "default" : "secondary"} className="font-body text-xs">
                       {q.is_active ? "Active" : "Inactive"}
                     </Badge>
