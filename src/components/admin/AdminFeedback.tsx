@@ -485,9 +485,19 @@ const AdminFeedback = () => {
               Showing questions for this month plus always-on questions.
             </p>
           </div>
-          <Button onClick={openNew} className="font-body">
-            <Plus className="h-4 w-4 mr-1" /> New question
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={duplicateAllToNextMonth}
+              disabled={questionsForMonth.length === 0}
+              className="font-body"
+            >
+              <Copy className="h-4 w-4 mr-1" /> Copy to next month
+            </Button>
+            <Button onClick={openNew} className="font-body">
+              <Plus className="h-4 w-4 mr-1" /> New question
+            </Button>
+          </div>
         </div>
         {questionsForMonth.length === 0 ? (
           <p className="font-body text-muted-foreground text-center py-8">No questions yet.</p>
@@ -515,6 +525,9 @@ const AdminFeedback = () => {
                   </div>
                 </div>
                 <div className="flex gap-1 shrink-0">
+                  <Button size="sm" variant="ghost" onClick={() => openCopySingle(q)} title="Duplicate to another month">
+                    <Copy className="h-4 w-4" />
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => openEdit(q)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
