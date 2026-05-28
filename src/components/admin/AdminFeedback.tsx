@@ -45,6 +45,7 @@ const AdminFeedback = () => {
   const [loading, setLoading] = useState(true);
 
   const [editing, setEditing] = useState<Question | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<Question>>({
     question: "",
     question_type: "text",
@@ -125,11 +126,13 @@ const AdminFeedback = () => {
   const openNew = () => {
     setEditing(null);
     setDraft({ question: "", question_type: "text", target_role: "both", sort_order: questions.length, is_active: true });
+    setDialogOpen(true);
   };
 
   const openEdit = (q: Question) => {
     setEditing(q);
     setDraft(q);
+    setDialogOpen(true);
   };
 
   const saveQuestion = async () => {
@@ -162,6 +165,7 @@ const AdminFeedback = () => {
     toast.success("Saved.");
     setEditing(null);
     setDraft({});
+    setDialogOpen(false);
     fetchAll();
   };
 
@@ -344,8 +348,9 @@ const AdminFeedback = () => {
         )}
 
         <Dialog
-          open={!!draft.question || draft.question === ""}
+          open={dialogOpen}
           onOpenChange={(o) => {
+            setDialogOpen(o);
             if (!o) {
               setDraft({});
               setEditing(null);
@@ -415,7 +420,7 @@ const AdminFeedback = () => {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => { setDraft({}); setEditing(null); }} className="font-body">
+              <Button variant="outline" onClick={() => { setDraft({}); setEditing(null); setDialogOpen(false); }} className="font-body">
                 Cancel
               </Button>
               <Button onClick={saveQuestion} className="font-body">Save</Button>
