@@ -51,6 +51,7 @@ type Question = {
   is_active: boolean;
   options: string[];
   allow_other: boolean;
+  scope: "general" | "per_pairing";
 };
 
 type Response = {
@@ -86,6 +87,7 @@ const AdminFeedback = () => {
     is_active: true,
     options: [],
     allow_other: false,
+    scope: "general",
   });
 
   const fetchAll = async () => {
@@ -99,6 +101,7 @@ const AdminFeedback = () => {
         ...q,
         options: Array.isArray(q.options) ? q.options : [],
         allow_other: !!q.allow_other,
+        scope: q.scope === "per_pairing" ? "per_pairing" : "general",
       })),
     );
     const list = (rRes.data as any[]) || [];
@@ -157,23 +160,31 @@ const AdminFeedback = () => {
       const counts: Record<string, number> = {};
       let total = 0;
       for (const r of filteredResponses) {
-        const v = r.answers?.[q.id];
-        if (v === undefined || v === null || v === "") continue;
-        if (q.question_type === "rating") {
-          const n = Number(v);
-          if (!isNaN(n)) ratings.push(n);
-        } else if (q.question_type === "single_select") {
-          const s = String(v);
-          counts[s] = (counts[s] || 0) + 1;
-          total++;
-        } else if (q.question_type === "multi_select") {
-          const arr = Array.isArray(v) ? v : [];
-          arr.forEach((s) => {
-            counts[String(s)] = (counts[String(s)] || 0) + 1;
-          });
-          if (arr.length) total++;
-        } else {
-          texts.push({ name: r.full_name, value: String(v) });
+        const raw = r.answers?.[q.id];
+        if (raw === undefined || raw === null || raw === "") continue;
+        // Per-pairing answers are stored as { pairingId: value }
+        const values: any[] =
+          q.scope === "per_pairing" && typeof raw === "object" && !Array.isArray(raw)
+            ? Object.values(raw)
+            : [raw];
+        for (const v of values) {
+          if (v === undefined || v === null || v === "") continue;
+          if (q.question_type === "rating") {
+            const n = Number(v);
+            if (!isNaN(n)) ratings.push(n);
+          } else if (q.question_type === "single_select") {
+            const s = String(v);
+            counts[s] = (counts[s] || 0) + 1;
+            total++;
+          } else if (q.question_type === "multi_select") {
+            const arr = Array.isArray(v) ? v : [];
+            arr.forEach((s) => {
+              counts[String(s)] = (counts[String(s)] || 0) + 1;
+            });
+            if (arr.length) total++;
+          } else {
+            texts.push({ name: r.full_name, value: String(v) });
+          }
         }
       }
       result.push({ question: q, ratings, texts, counts, total });
@@ -191,6 +202,7 @@ const AdminFeedback = () => {
       is_active: true,
       options: [],
       allow_other: false,
+      scope: "general",
     });
     setDialogOpen(true);
   };
@@ -222,6 +234,7 @@ const AdminFeedback = () => {
       is_active: draft.is_active ?? true,
       options: cleanOptions,
       allow_other: isSelect ? !!draft.allow_other : false,
+      scope: draft.scope === "per_pairing" ? "per_pairing" : "general",
     };
     if (editing) {
       const { error } = await supabase.from("feedback_questions" as any).update(payload).eq("id", editing.id);
@@ -402,6 +415,9 @@ const AdminFeedback = () => {
                   <div className="flex gap-2 mt-2">
                     <Badge variant="outline" className="font-body text-xs capitalize">{q.target_role}</Badge>
                     <Badge variant="outline" className="font-body text-xs">{q.question_type.replace("_", " ")}</Badge>
+                    <Badge variant="outline" className="font-body text-xs">
+                      {q.scope === "per_pairing" ? "Per pairing" : "General"}
+                    </Badge>
                     <Badge variant={q.is_active ? "default" : "secondary"} className="font-body text-xs">
                       {q.is_active ? "Active" : "Inactive"}
                     </Badge>
@@ -498,6 +514,22 @@ const AdminFeedback = () => {
                   />
                   <span className="font-body text-sm">Active</span>
                 </div>
+              </div>
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Scope</label>
+                <Select
+                  value={draft.scope || "general"}
+                  onValueChange={(v) => setDraft({ ...draft, scope: v as any })}
+                >
+                  <SelectTrigger className="font-body"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="general" className="font-body">General — one answer per person</SelectItem>
+                    <SelectItem value="per_pairing" className="font-body">Per pairing — one answer for each active pairing</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="font-body text-xs text-muted-foreground mt-1">
+                  Per-pairing questions repeat for each of the user's accepted pairings, labelled with the partner's name.
+                </p>
               </div>
               {(draft.question_type === "single_select" || draft.question_type === "multi_select") && (
                 <div className="space-y-2 rounded-md border border-border p-3">
