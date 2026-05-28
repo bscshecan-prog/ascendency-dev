@@ -427,6 +427,7 @@ export type Database = {
           id: string
           is_active: boolean
           options: Json
+          period_month: string | null
           question: string
           question_type: string
           scope: string
@@ -440,6 +441,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           options?: Json
+          period_month?: string | null
           question: string
           question_type?: string
           scope?: string
@@ -453,6 +455,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           options?: Json
+          period_month?: string | null
           question?: string
           question_type?: string
           scope?: string
