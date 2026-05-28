@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, CalendarDays, Check } from "lucide-react";
+import { Star, CalendarDays, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -28,6 +28,27 @@ const PastWorkshopsRatings = ({ variant = "card", limit = 10 }: Props) => {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  const dismissKey = user ? `dismissed_workshop_ratings_${user.id}` : "";
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!dismissKey) return;
+    try {
+      const raw = localStorage.getItem(dismissKey);
+      if (raw) setDismissed(new Set(JSON.parse(raw)));
+    } catch {}
+  }, [dismissKey]);
+
+  const dismiss = (id: string) => {
+    setDismissed((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      try {
+        localStorage.setItem(dismissKey, JSON.stringify(Array.from(next)));
+      } catch {}
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -107,17 +128,19 @@ const PastWorkshopsRatings = ({ variant = "card", limit = 10 }: Props) => {
     setExpanded((e) => ({ ...e, [workshopId]: false }));
   };
 
+  const visibleWorkshops = workshops.filter((w) => !dismissed.has(w.id));
+
   const content = (
     <div className="space-y-3">
       {loading ? (
         <p className="font-body text-sm text-muted-foreground text-center py-4">Loading...</p>
-      ) : workshops.length === 0 ? (
+      ) : visibleWorkshops.length === 0 ? (
         <div className="text-center py-6">
           <CalendarDays className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
           <p className="font-body text-sm text-muted-foreground">No past workshops yet.</p>
         </div>
       ) : (
-        workshops.map((w) => {
+        visibleWorkshops.map((w) => {
           const existing = ratings[w.id];
           const draft = drafts[w.id] || { rating: existing?.rating || 0, comment: existing?.comment || "" };
           const isOpen = expanded[w.id] || !existing;
@@ -132,8 +155,9 @@ const PastWorkshopsRatings = ({ variant = "card", limit = 10 }: Props) => {
                     {start.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
-                {existing && !isOpen && (
-                  <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
+                  {existing && !isOpen && (
+                    <>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star
                         key={n}
@@ -144,8 +168,17 @@ const PastWorkshopsRatings = ({ variant = "card", limit = 10 }: Props) => {
                       />
                     ))}
                     <Check className="h-3.5 w-3.5 text-primary ml-1" />
-                  </div>
-                )}
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => dismiss(w.id)}
+                    aria-label="Dismiss"
+                    className="ml-1 p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
 
               {existing && !isOpen ? (
