@@ -566,6 +566,26 @@ const AdminFeedback = () => {
                   Per-pairing questions repeat for each of the user's accepted pairings, labelled with the partner's name.
                 </p>
               </div>
+              <div>
+                <label className="font-body text-xs text-muted-foreground block mb-1">Period</label>
+                <Select
+                  value={draft.period_month ? draft.period_month : "__always__"}
+                  onValueChange={(v) => setDraft({ ...draft, period_month: v === "__always__" ? null : v })}
+                >
+                  <SelectTrigger className="font-body"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__always__" className="font-body">Always on (every month)</SelectItem>
+                    {months.map((m) => (
+                      <SelectItem key={m} value={m} className="font-body">
+                        {new Date(m + "T00:00:00Z").toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="font-body text-xs text-muted-foreground mt-1">
+                  Pick a month to only show this question to users during that month, or keep "Always on" to ask it every month.
+                </p>
+              </div>
               {(draft.question_type === "single_select" || draft.question_type === "multi_select") && (
                 <div className="space-y-2 rounded-md border border-border p-3">
                   <label className="font-body text-xs text-muted-foreground block">Options</label>
