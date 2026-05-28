@@ -429,6 +429,7 @@ export type Database = {
           options: Json
           question: string
           question_type: string
+          scope: string
           sort_order: number
           target_role: string
           updated_at: string
@@ -441,6 +442,7 @@ export type Database = {
           options?: Json
           question: string
           question_type?: string
+          scope?: string
           sort_order?: number
           target_role: string
           updated_at?: string
@@ -453,6 +455,7 @@ export type Database = {
           options?: Json
           question?: string
           question_type?: string
+          scope?: string
           sort_order?: number
           target_role?: string
           updated_at?: string
