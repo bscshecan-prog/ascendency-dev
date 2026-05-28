@@ -316,22 +316,59 @@ const Feedback = () => {
           </Card>
         ) : (
           <div className="space-y-4">
-            {questions.map((q) => (
-              <Card key={q.id} className="shadow-card">
-                <CardHeader>
-                  <CardTitle className="font-body text-base font-medium leading-snug">
-                    {q.question}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <QuestionInput
-                    q={q}
-                    value={answers[q.id]}
-                    onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
-                  />
-                </CardContent>
-              </Card>
-            ))}
+            {questions.map((q) => {
+              if (q.scope === "per_pairing") {
+                if (pairings.length === 0) return null;
+                const perPairing =
+                  answers[q.id] && typeof answers[q.id] === "object" && !Array.isArray(answers[q.id])
+                    ? (answers[q.id] as Record<string, any>)
+                    : {};
+                return (
+                  <Card key={q.id} className="shadow-card">
+                    <CardHeader>
+                      <CardTitle className="font-body text-base font-medium leading-snug">
+                        {q.question}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {pairings.map((p) => (
+                        <div key={p.id} className="space-y-2">
+                          <Label className="font-body text-sm text-muted-foreground">
+                            {role === "mentor" ? "Mentee" : "Mentor"}: {p.partner_name}
+                          </Label>
+                          <QuestionInput
+                            q={q}
+                            value={perPairing[p.id]}
+                            onChange={(v) =>
+                              setAnswers({
+                                ...answers,
+                                [q.id]: { ...perPairing, [p.id]: v },
+                              })
+                            }
+                          />
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                );
+              }
+              return (
+                <Card key={q.id} className="shadow-card">
+                  <CardHeader>
+                    <CardTitle className="font-body text-base font-medium leading-snug">
+                      {q.question}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <QuestionInput
+                      q={q}
+                      value={answers[q.id]}
+                      onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
             <Button onClick={submit} disabled={saving} className="font-body w-full" size="lg">
               {saving ? "Saving..." : existing ? "Update feedback" : "Submit feedback"}
             </Button>
