@@ -26,6 +26,7 @@ import {
   CalendarDays,
   Camera,
   BookOpen,
+  MessagesSquare,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,7 @@ import AdminPairingsManagement from "@/components/admin/AdminPairingsManagement"
 import AdminWorkshops from "@/components/admin/AdminWorkshops";
 import AdminCoursesView from "@/components/courses/AdminCoursesView";
 import AdminAiMatching from "@/components/admin/AdminAiMatching";
+import AdminForum from "@/components/admin/AdminForum";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -388,6 +390,9 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="courses" className="font-body">
               <BookOpen className="h-4 w-4 mr-1" /> Courses
+            </TabsTrigger>
+            <TabsTrigger value="forum" className="font-body">
+              <MessagesSquare className="h-4 w-4 mr-1" /> Forum
             </TabsTrigger>
           </TabsList>
 
@@ -768,6 +773,10 @@ const Admin = () => {
 
           <TabsContent value="courses" className="mt-4">
             <AdminCoursesView />
+          </TabsContent>
+
+          <TabsContent value="forum" className="mt-4">
+            <AdminForum />
           </TabsContent>
         </Tabs>
 
