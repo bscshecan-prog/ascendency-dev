@@ -30,6 +30,7 @@ import ResetPassword from "./pages/ResetPassword.tsx";
 import AuthRecoveryRedirect from "./components/AuthRecoveryRedirect.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Onboarding from "./pages/Onboarding.tsx";
+import Forum from "./pages/Forum.tsx";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ const App = () => (
             <Route path="/dashboard/subscribe" element={<Subscribe />} />
             <Route path="/dashboard/courses" element={<Courses />} />
             <Route path="/dashboard/marketplace" element={<Marketplace />} />
+            <Route path="/dashboard/forum" element={<Forum />} />
             <Route path="/dashboard/profile/preview" element={<ProfilePreview />} />
             <Route path="/dashboard/profile/:userId" element={<Profile />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
