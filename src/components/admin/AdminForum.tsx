@@ -10,7 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Hash, Lock, Plus, Check, X, Trash2 } from "lucide-react";
+import { Hash, Lock, Plus, Check, X, Trash2, Pencil } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 type Channel = {
   id: string;
@@ -40,6 +47,11 @@ const AdminForum = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Channel | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editSlug, setEditSlug] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const load = async () => {
     const [{ data: chans }, { data: members }] = await Promise.all([
@@ -113,6 +125,41 @@ const AdminForum = () => {
     load();
   };
 
+  const openEdit = (c: Channel) => {
+    setEditing(c);
+    setEditName(c.name);
+    setEditDescription(c.description || "");
+    setEditSlug(c.slug);
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const trimmedName = editName.trim();
+    const trimmedSlug = slugify(editSlug || trimmedName);
+    if (!trimmedName || !trimmedSlug) {
+      toast.error("Name and slug are required.");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("forum_channels")
+      .update({
+        name: trimmedName,
+        slug: trimmedSlug,
+        description: editDescription.trim() || null,
+      })
+      .eq("id", editing.id);
+    setSaving(false);
+    if (error) {
+      if (error.code === "23505") toast.error("A channel with that name/slug already exists.");
+      else toast.error("Failed to update channel.");
+      return;
+    }
+    toast.success("Channel updated.");
+    setEditing(null);
+    load();
+  };
+
   const decide = async (row: PendingRow, approve: boolean) => {
     const { error } = await supabase
       .from("forum_channel_members")
@@ -180,11 +227,16 @@ const AdminForum = () => {
                     <Badge variant="secondary" className="font-body text-[10px]">Open</Badge>
                   )}
                 </div>
-                {!c.is_general && (
-                  <Button size="sm" variant="outline" onClick={() => deleteChannel(c)} className="font-body">
-                    <Trash2 className="h-4 w-4" />
+                <div className="flex gap-2 shrink-0">
+                  <Button size="sm" variant="outline" onClick={() => openEdit(c)} className="font-body">
+                    <Pencil className="h-4 w-4" />
                   </Button>
-                )}
+                  {!c.is_general && (
+                    <Button size="sm" variant="outline" onClick={() => deleteChannel(c)} className="font-body">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
             {channels.length === 0 && (
@@ -227,6 +279,59 @@ const AdminForum = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit channel dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-display">Edit channel</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <label className="font-body text-xs text-muted-foreground">Name</label>
+              <Input
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                maxLength={60}
+                className="font-body"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-body text-xs text-muted-foreground">Slug</label>
+              <Input
+                value={editSlug}
+                onChange={(e) => setEditSlug(slugify(e.target.value))}
+                maxLength={60}
+                className="font-body"
+                disabled={!!editing?.is_general}
+              />
+              {editing?.is_general && (
+                <p className="font-body text-[11px] text-muted-foreground">
+                  Slug locked for the General channel.
+                </p>
+              )}
+            </div>
+            <div className="space-y-1">
+              <label className="font-body text-xs text-muted-foreground">Description</label>
+              <Textarea
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                rows={3}
+                maxLength={280}
+                className="font-body"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)} className="font-body">
+              Cancel
+            </Button>
+            <Button onClick={saveEdit} disabled={saving || !editName.trim()} className="font-body sora-semibold">
+              Save changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
