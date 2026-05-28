@@ -52,6 +52,7 @@ type Question = {
   options: string[];
   allow_other: boolean;
   scope: "general" | "per_pairing";
+  period_month: string | null;
 };
 
 type Response = {
@@ -88,6 +89,7 @@ const AdminFeedback = () => {
     options: [],
     allow_other: false,
     scope: "general",
+    period_month: null,
   });
 
   const fetchAll = async () => {
@@ -102,6 +104,7 @@ const AdminFeedback = () => {
         options: Array.isArray(q.options) ? q.options : [],
         allow_other: !!q.allow_other,
         scope: q.scope === "per_pairing" ? "per_pairing" : "general",
+        period_month: q.period_month ?? null,
       })),
     );
     const list = (rRes.data as any[]) || [];
@@ -132,15 +135,24 @@ const AdminFeedback = () => {
 
   const months = useMemo(() => {
     const set = new Set(responses.map((r) => r.period_month));
+    questions.forEach((q) => {
+      if (q.period_month) set.add(q.period_month);
+    });
     set.add(currentMonthISO());
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [responses]);
+  }, [responses, questions]);
 
   const filteredResponses = responses.filter(
     (r) => r.period_month === month && (roleFilter === "all" || r.role === roleFilter),
   );
 
   const qById = new Map(questions.map((q) => [q.id, q]));
+
+  // Questions that apply to the selected month (no period set = always-on)
+  const questionsForMonth = useMemo(
+    () => questions.filter((q) => !q.period_month || q.period_month === month),
+    [questions, month],
+  );
 
   // Aggregates: ratings averaged, text answers listed
   const aggregates = useMemo(() => {
@@ -151,7 +163,7 @@ const AdminFeedback = () => {
       counts: Record<string, number>;
       total: number;
     }[] = [];
-    const relevant = questions.filter(
+    const relevant = questionsForMonth.filter(
       (q) => roleFilter === "all" || q.target_role === "both" || q.target_role === roleFilter,
     );
     for (const q of relevant) {
@@ -190,7 +202,7 @@ const AdminFeedback = () => {
       result.push({ question: q, ratings, texts, counts, total });
     }
     return result;
-  }, [questions, filteredResponses, roleFilter]);
+  }, [questionsForMonth, filteredResponses, roleFilter]);
 
   const openNew = () => {
     setEditing(null);
@@ -203,6 +215,7 @@ const AdminFeedback = () => {
       options: [],
       allow_other: false,
       scope: "general",
+      period_month: month || null,
     });
     setDialogOpen(true);
   };
@@ -235,6 +248,7 @@ const AdminFeedback = () => {
       options: cleanOptions,
       allow_other: isSelect ? !!draft.allow_other : false,
       scope: draft.scope === "per_pairing" ? "per_pairing" : "general",
+      period_month: draft.period_month || null,
     };
     if (editing) {
       const { error } = await supabase.from("feedback_questions" as any).update(payload).eq("id", editing.id);
