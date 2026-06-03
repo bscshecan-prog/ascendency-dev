@@ -11,9 +11,16 @@ const monthStart = () => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0, 10);
 };
 
+const labelFor = (iso: string) =>
+  new Date(iso + "T00:00:00Z").toLocaleString(undefined, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
 const MonthlyFeedbackCard = () => {
   const { user, roles } = useAuth();
-  const [done, setDone] = useState<boolean | null>(null);
+  const [pending, setPending] = useState<string[]>([]);
 
   const role: "mentor" | "mentee" | null = roles.includes("mentor")
     ? "mentor"
@@ -24,41 +31,82 @@ const MonthlyFeedbackCard = () => {
   useEffect(() => {
     if (!user || !role) return;
     (async () => {
-      const { data } = await supabase
-        .from("feedback_responses" as any)
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("period_month", monthStart())
-        .maybeSingle();
-      setDone(!!data);
+      const current = monthStart();
+      const [qRes, rRes] = await Promise.all([
+        supabase
+          .from("feedback_questions" as any)
+          .select("period_month, target_role, is_active")
+          .eq("is_active", true),
+        supabase
+          .from("feedback_responses" as any)
+          .select("period_month")
+          .eq("user_id", user.id),
+      ]);
+      const qs = ((qRes.data as any[]) || []).filter(
+        (q) => q.target_role === "both" || q.target_role === role,
+      );
+      const submitted = new Set(
+        ((rRes.data as any[]) || []).map((r) => r.period_month as string),
+      );
+      const periodSet = new Set<string>();
+      let hasEvergreen = false;
+      qs.forEach((q) => {
+        if (!q.period_month) {
+          hasEvergreen = true;
+        } else if (q.period_month <= current) {
+          periodSet.add(q.period_month);
+        }
+      });
+      if (hasEvergreen) periodSet.add(current);
+      const list = Array.from(periodSet)
+        .filter((p) => !submitted.has(p))
+        .sort();
+      setPending(list);
     })();
   }, [user, role]);
 
-  if (!user || !role || done !== false) return null;
+  if (!user || !role || pending.length === 0) return null;
 
-  const monthLabel = new Date().toLocaleString(undefined, { month: "long", year: "numeric" });
+  const current = monthStart();
 
   return (
-    <Card className="shadow-card border-accent/20 bg-gradient-to-br from-card to-muted/30">
-      <CardContent className="p-6 flex flex-col md:flex-row md:items-center gap-4 justify-between">
-        <div className="flex gap-3 items-start">
-          <div className="shrink-0 h-10 w-10 rounded-md bg-accent/10 flex items-center justify-center">
-            <ClipboardList className="h-5 w-5 text-accent" />
-          </div>
-          <div>
-            <h3 className="font-display text-base font-semibold text-accent">
-              {monthLabel} feedback
-            </h3>
-            <p className="font-body text-sm text-muted-foreground mt-1">
-              Help us improve Ascendency — share your thoughts on this month.
-            </p>
-          </div>
-        </div>
-        <Button asChild className="font-body shrink-0">
-          <Link to="/dashboard/feedback">Give feedback</Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <div className="space-y-3">
+      {pending.map((period) => {
+        const isCurrent = period === current;
+        return (
+          <Card
+            key={period}
+            className="shadow-card border-accent/20 bg-gradient-to-br from-card to-muted/30"
+          >
+            <CardContent className="p-6 flex flex-col md:flex-row md:items-center gap-4 justify-between">
+              <div className="flex gap-3 items-start">
+                <div className="shrink-0 h-10 w-10 rounded-md bg-accent/10 flex items-center justify-center">
+                  <ClipboardList className="h-5 w-5 text-accent" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-semibold text-accent">
+                    {labelFor(period)} feedback
+                    {!isCurrent && (
+                      <span className="ml-2 font-body text-xs font-normal text-muted-foreground">
+                        (still open)
+                      </span>
+                    )}
+                  </h3>
+                  <p className="font-body text-sm text-muted-foreground mt-1">
+                    {isCurrent
+                      ? "Help us improve Ascendency — share your thoughts on this month."
+                      : `You haven't submitted feedback for ${labelFor(period)} yet.`}
+                  </p>
+                </div>
+              </div>
+              <Button asChild className="font-body shrink-0">
+                <Link to={`/dashboard/feedback?period=${period}`}>Give feedback</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
   );
 };
 
