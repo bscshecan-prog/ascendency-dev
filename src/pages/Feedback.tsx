@@ -228,11 +228,13 @@ const Feedback = () => {
       const endMonth = now.getUTCMonth();
       const months = new Set<string>();
       submitted.forEach((s) => months.add(s));
+      // Only show current month + immediately previous month (if user existed then).
       const total = Math.max(
         0,
         (endYear - startYear) * 12 + (endMonth - startMonth),
       );
-      for (let i = total; i >= 0; i--) {
+      const maxBack = Math.min(total, 1);
+      for (let i = maxBack; i >= 0; i--) {
         const d = new Date(Date.UTC(endYear, endMonth - i, 1));
         months.add(d.toISOString().slice(0, 10));
       }
