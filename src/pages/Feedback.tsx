@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,9 @@ const monthStartISO = () => {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0, 10);
 };
+
+const isValidPeriod = (s: string | null): s is string =>
+  !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 const RatingInput = ({ value, onChange }: { value: number; onChange: (v: number) => void }) => (
   <div className="flex gap-1">
@@ -167,6 +170,9 @@ const QuestionInput = ({
 
 const Feedback = () => {
   const { user, roles, loading, profile } = useAuth();
+  const [searchParams] = useSearchParams();
+  const periodParam = searchParams.get("period");
+  const period = isValidPeriod(periodParam) ? periodParam : monthStartISO();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [existing, setExisting] = useState<any>(null);
@@ -181,12 +187,20 @@ const Feedback = () => {
       : null;
 
   const monthLabel = useMemo(
-    () => new Date().toLocaleString(undefined, { month: "long", year: "numeric" }),
-    [],
+    () =>
+      new Date(period + "T00:00:00Z").toLocaleString(undefined, {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    [period],
   );
 
   useEffect(() => {
     if (!user || !role) return;
+    setLoadingData(true);
+    setAnswers({});
+    setExisting(null);
     (async () => {
       const [qRes, rRes, pRes] = await Promise.all([
         supabase
@@ -198,7 +212,7 @@ const Feedback = () => {
           .from("feedback_responses" as any)
           .select("*")
           .eq("user_id", user.id)
-          .eq("period_month", monthStartISO())
+          .eq("period_month", period)
           .maybeSingle(),
         supabase
           .from("pairings")
@@ -207,7 +221,7 @@ const Feedback = () => {
       ]);
       const qs = ((qRes.data as any[]) || [])
         .filter((q) => q.target_role === "both" || q.target_role === role)
-        .filter((q) => !q.period_month || q.period_month === monthStartISO())
+        .filter((q) => !q.period_month || q.period_month === period)
         .map((q) => ({
           ...q,
           options: Array.isArray(q.options) ? q.options : [],
@@ -245,7 +259,7 @@ const Feedback = () => {
       );
       setLoadingData(false);
     })();
-  }, [user, role]);
+  }, [user, role, period]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user) return <Navigate to="/mentee-auth" replace />;
@@ -269,7 +283,7 @@ const Feedback = () => {
     const payload = {
       user_id: user.id,
       role,
-      period_month: monthStartISO(),
+      period_month: period,
       answers,
     };
     const { error } = existing
