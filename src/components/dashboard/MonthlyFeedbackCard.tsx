@@ -72,10 +72,10 @@ const MonthlyFeedbackCard = () => {
         const now = new Date();
         const endYear = now.getUTCFullYear();
         const endMonth = now.getUTCMonth();
-        // Cap to 6 prior months max to avoid overwhelming long-tenured users.
+        // Only show the immediately previous month (if user existed then) + current.
         const totalFromSignup =
           (endYear - startYear) * 12 + (endMonth - startMonth);
-        const maxBack = Math.min(totalFromSignup, 6);
+        const maxBack = Math.min(totalFromSignup, 1);
         for (let i = maxBack; i >= 0; i--) {
           const d = new Date(Date.UTC(endYear, endMonth - i, 1));
           periodSet.add(d.toISOString().slice(0, 10));
