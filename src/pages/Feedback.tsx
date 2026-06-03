@@ -170,7 +170,7 @@ const QuestionInput = ({
 
 const Feedback = () => {
   const { user, roles, loading, profile } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const periodParam = searchParams.get("period");
   const period = isValidPeriod(periodParam) ? periodParam : monthStartISO();
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -179,6 +179,9 @@ const Feedback = () => {
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pairings, setPairings] = useState<Pairing[]>([]);
+  const [periodOptions, setPeriodOptions] = useState<
+    { period: string; submitted: boolean }[]
+  >([]);
 
   const role: "mentor" | "mentee" | null = roles.includes("mentor")
     ? "mentor"
@@ -195,6 +198,51 @@ const Feedback = () => {
       }),
     [period],
   );
+
+  // Build the list of selectable periods: every month from signup → current.
+  useEffect(() => {
+    if (!user || !role) return;
+    (async () => {
+      const [rRes, pRes] = await Promise.all([
+        supabase
+          .from("feedback_responses" as any)
+          .select("period_month")
+          .eq("user_id", user.id),
+        supabase
+          .from("profiles")
+          .select("created_at")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+      ]);
+      const submitted = new Set(
+        ((rRes.data as any[]) || []).map((r) => r.period_month as string),
+      );
+      const current = monthStartISO();
+      const signup = (pRes.data as any)?.created_at
+        ? new Date((pRes.data as any).created_at)
+        : new Date();
+      const now = new Date();
+      const startYear = signup.getUTCFullYear();
+      const startMonth = signup.getUTCMonth();
+      const endYear = now.getUTCFullYear();
+      const endMonth = now.getUTCMonth();
+      const months = new Set<string>();
+      submitted.forEach((s) => months.add(s));
+      const total = Math.max(
+        0,
+        (endYear - startYear) * 12 + (endMonth - startMonth),
+      );
+      for (let i = total; i >= 0; i--) {
+        const d = new Date(Date.UTC(endYear, endMonth - i, 1));
+        months.add(d.toISOString().slice(0, 10));
+      }
+      months.add(current);
+      const list = Array.from(months)
+        .sort((a, b) => b.localeCompare(a))
+        .map((p) => ({ period: p, submitted: submitted.has(p) }));
+      setPeriodOptions(list);
+    })();
+  }, [user, role]);
 
   useEffect(() => {
     if (!user || !role) return;
@@ -310,6 +358,36 @@ const Feedback = () => {
             {monthLabel} · Your responses go directly to the Ascendency team.
           </p>
         </div>
+
+        {periodOptions.length > 1 && (
+          <div className="space-y-1">
+            <Label className="font-body text-xs text-muted-foreground">Period</Label>
+            <Select
+              value={period}
+              onValueChange={(v) => {
+                const next = new URLSearchParams(searchParams);
+                next.set("period", v);
+                setSearchParams(next, { replace: true });
+              }}
+            >
+              <SelectTrigger className="font-body w-full sm:w-72">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {periodOptions.map((o) => (
+                  <SelectItem key={o.period} value={o.period} className="font-body">
+                    {new Date(o.period + "T00:00:00Z").toLocaleString(undefined, {
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    })}{" "}
+                    {o.submitted ? "· Submitted" : "· Pending"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         {existing && (
           <div className="rounded-md border border-primary/20 bg-crimson-light/40 p-4 flex gap-2 items-start">
