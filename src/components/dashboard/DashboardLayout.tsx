@@ -25,6 +25,7 @@ import {
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, addHours } from "date-fns";
+import FeedbackGate from "@/components/dashboard/FeedbackGate";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const { user, profile, roles, signOut } = useAuth();
@@ -153,6 +154,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>
+      <FeedbackGate />
     </div>
   );
 };
