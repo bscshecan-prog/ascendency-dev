@@ -627,7 +627,17 @@ const Admin = () => {
                             Code: {c.code} · {c.redeemed_at ? new Date(c.redeemed_at).toLocaleDateString() : "—"}
                           </p>
                         </div>
-                        <Badge className="font-body text-xs">Activated</Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge className="font-body text-xs">Activated</Badge>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="font-body text-xs h-7"
+                            onClick={() => revokeCode(c.id, mentee?.full_name || "this user")}
+                          >
+                            <Ban className="h-3.5 w-3.5 mr-1" /> Revoke
+                          </Button>
+                        </div>
                       </div>
                     );
                   })}
