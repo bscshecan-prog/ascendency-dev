@@ -178,6 +178,20 @@ const Admin = () => {
     setGeneratingCodes(false);
   };
 
+  const revokeCode = async (codeId: string, menteeName: string) => {
+    if (!confirm(`Revoke access for ${menteeName}? Their code will become available again and they will lose full mentee access.`)) return;
+    const { error } = await supabase
+      .from("discount_codes")
+      .update({ redeemed_by: null, redeemed_at: null })
+      .eq("id", codeId);
+    if (error) {
+      toast.error("Failed to revoke access.");
+    } else {
+      toast.success("Access revoked.");
+      await fetchCodes();
+    }
+  };
+
   const approveMentor = async (userId: string) => {
     const mentor = pendingMentors.find((m) => m.user_id === userId);
     const { error: updateError } = await supabase
@@ -613,7 +627,17 @@ const Admin = () => {
                             Code: {c.code} · {c.redeemed_at ? new Date(c.redeemed_at).toLocaleDateString() : "—"}
                           </p>
                         </div>
-                        <Badge className="font-body text-xs">Activated</Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge className="font-body text-xs">Activated</Badge>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="font-body text-xs h-7"
+                            onClick={() => revokeCode(c.id, mentee?.full_name || "this user")}
+                          >
+                            <Ban className="h-3.5 w-3.5 mr-1" /> Revoke
+                          </Button>
+                        </div>
                       </div>
                     );
                   })}
