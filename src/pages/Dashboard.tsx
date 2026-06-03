@@ -73,6 +73,7 @@ const Dashboard = () => {
         <MentorStatusBanner />
         <ActivationBanner />
         <TestimonialPromptCard />
+        <MonthlyFeedbackCard />
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">
             Welcome back, {profile?.full_name || "there"}!
@@ -111,7 +112,6 @@ const Dashboard = () => {
         <UpcomingSessions userId={user.id} />
         <UpcomingWorkshopsWidget limit={5} />
         <PastWorkshopsRatings limit={5} />
-        <MonthlyFeedbackCard />
       </div>
     </DashboardLayout>
   );
