@@ -32,7 +32,7 @@ const MonthlyFeedbackCard = () => {
     if (!user || !role) return;
     (async () => {
       const current = monthStart();
-      const [qRes, rRes] = await Promise.all([
+      const [qRes, rRes, pRes] = await Promise.all([
         supabase
           .from("feedback_questions" as any)
           .select("period_month, target_role, is_active")
@@ -41,6 +41,11 @@ const MonthlyFeedbackCard = () => {
           .from("feedback_responses" as any)
           .select("period_month")
           .eq("user_id", user.id),
+        supabase
+          .from("profiles")
+          .select("created_at")
+          .eq("user_id", user.id)
+          .maybeSingle(),
       ]);
       const qs = ((qRes.data as any[]) || []).filter(
         (q) => q.target_role === "both" || q.target_role === role,
@@ -57,7 +62,25 @@ const MonthlyFeedbackCard = () => {
           periodSet.add(q.period_month);
         }
       });
-      if (hasEvergreen) periodSet.add(current);
+      if (hasEvergreen) {
+        // Backfill every month from signup (or up to 6 months back) through current.
+        const signup = (pRes.data as any)?.created_at
+          ? new Date((pRes.data as any).created_at)
+          : new Date();
+        const startYear = signup.getUTCFullYear();
+        const startMonth = signup.getUTCMonth();
+        const now = new Date();
+        const endYear = now.getUTCFullYear();
+        const endMonth = now.getUTCMonth();
+        // Cap to 6 prior months max to avoid overwhelming long-tenured users.
+        const totalFromSignup =
+          (endYear - startYear) * 12 + (endMonth - startMonth);
+        const maxBack = Math.min(totalFromSignup, 6);
+        for (let i = maxBack; i >= 0; i--) {
+          const d = new Date(Date.UTC(endYear, endMonth - i, 1));
+          periodSet.add(d.toISOString().slice(0, 10));
+        }
+      }
       const list = Array.from(periodSet)
         .filter((p) => !submitted.has(p))
         .sort();
