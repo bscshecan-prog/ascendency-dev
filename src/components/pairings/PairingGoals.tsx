@@ -30,6 +30,7 @@ const PairingGoals = ({ pairingId, compact = false }: { pairingId: string; compa
   const [description, setDescription] = useState("");
   const [targetDate, setTargetDate] = useState("");
   const [saving, setSaving] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -163,7 +164,7 @@ const PairingGoals = ({ pairingId, compact = false }: { pairingId: string; compa
         </p>
       ) : (
         <ul className="space-y-1.5">
-          {goals.slice(0, compact ? 3 : undefined).map((g) => (
+          {goals.slice(0, compact && !expanded ? 3 : undefined).map((g) => (
             <li
               key={g.id}
               className="group flex items-start gap-2 p-2 rounded-md hover:bg-muted transition-colors"
@@ -200,7 +201,15 @@ const PairingGoals = ({ pairingId, compact = false }: { pairingId: string; compa
             </li>
           ))}
           {compact && goals.length > 3 && (
-            <li className="font-body text-xs text-muted-foreground pl-2">+{goals.length - 3} more</li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="font-body text-xs text-primary hover:underline pl-2"
+              >
+                {expanded ? "Show less" : `+${goals.length - 3} more`}
+              </button>
+            </li>
           )}
         </ul>
       )}
