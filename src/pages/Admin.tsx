@@ -94,7 +94,11 @@ const Admin = () => {
     const [mentorsRes, pairingsRes, allProfilesRes, allRolesRes, contactsRes] = await Promise.all([
       supabase.from("mentor_details").select("*").eq("approval_status", "pending"),
       supabase.from("pairings").select("*").eq("admin_approved", false).eq("status", "pending"),
-      supabase.from("profiles").select("*"),
+      supabase
+        .from("profiles")
+        .select(
+          "id, user_id, full_name, avatar_url, bio, linkedin_url, expertise, interests, pathway_level, created_at, updated_at, portfolio_url, username, country",
+        ),
       supabase.from("user_roles").select("*"),
       supabase.rpc("admin_get_profile_contacts", { _user_ids: null as any }),
     ]);
