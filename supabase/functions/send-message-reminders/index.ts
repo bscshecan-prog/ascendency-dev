@@ -18,17 +18,18 @@ Deno.serve(async (req) => {
   }
 
   // Restrict to service_role callers — cron only.
+  // Cryptographically verify the JWT via getClaims (not just base64-decode the payload).
   const authHeader = req.headers.get("Authorization") || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : "";
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1] || ""));
-    if (payload?.role !== "service_role") {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-  } catch {
+  if (!token) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  const verifier = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+  const { data: claimsData, error: claimsErr } = await verifier.auth.getClaims(token);
+  if (claimsErr || claimsData?.claims?.role !== "service_role") {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

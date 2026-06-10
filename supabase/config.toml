@@ -17,3 +17,7 @@ project_id = "jqaqmuvkfqqgncgushng"
     verify_jwt = false
   [functions.cancel-booking-by-token]
     verify_jwt = false
+  [functions.send-booking-reminders]
+    verify_jwt = true
+  [functions.send-message-reminders]
+    verify_jwt = true
