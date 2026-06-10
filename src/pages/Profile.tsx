@@ -19,8 +19,6 @@ interface ProfileData {
   user_id: string;
   full_name: string;
   bio: string | null;
-  email: string | null;
-  phone: string | null;
   linkedin_url: string | null;
   portfolio_url: string | null;
   expertise: string[] | null;
@@ -199,7 +197,7 @@ const Profile = () => {
         supabase
           .from("profiles")
           .select(
-            "user_id, full_name, bio, email, phone, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
+            "user_id, full_name, bio, linkedin_url, portfolio_url, expertise, interests, pathway_level, avatar_url",
           )
           .eq("user_id", userId)
           .single(),
