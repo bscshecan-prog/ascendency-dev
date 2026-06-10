@@ -1186,6 +1186,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      can_book: { Args: never; Returns: boolean }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
