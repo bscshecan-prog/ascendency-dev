@@ -37,7 +37,6 @@ interface BookingWithProfile {
   end_time: string;
   notes: string | null;
   timezone: string | null;
-  cancel_token?: string;
   partner_name: string;
   partner_avatar: string | null;
 }
@@ -52,7 +51,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
       const today = format(new Date(), "yyyy-MM-dd");
       const { data } = await supabase
         .from("bookings")
-        .select("id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, title, status, cancel_token")
+        .select("id, mentor_id, booker_id, booking_date, start_time, end_time, timezone, title, status")
         .eq("status", "confirmed")
         .gte("booking_date", today)
         .or(`mentor_id.eq.${userId},booker_id.eq.${userId}`)
@@ -105,17 +104,14 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
   };
 
   const handleCancel = async (booking: BookingWithProfile) => {
-    if ((booking as any).cancel_token) {
-      navigate(`/cancel/${(booking as any).cancel_token}`);
+    const { error } = await supabase.functions.invoke("cancel-booking-authenticated", {
+      body: { bookingId: booking.id },
+    });
+    if (error) {
+      toast.error("Failed to cancel.");
     } else {
-      // Direct cancel
-      const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", booking.id);
-      if (error) {
-        toast.error("Failed to cancel.");
-      } else {
-        setBookings(prev => prev.filter(b => b.id !== booking.id));
-        toast.success("Session cancelled.");
-      }
+      setBookings(prev => prev.filter(b => b.id !== booking.id));
+      toast.success("Session cancelled.");
     }
   };
 

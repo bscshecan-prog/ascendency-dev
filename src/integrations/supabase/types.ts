@@ -1206,6 +1206,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_my_booking_cancel_token: {
+        Args: { p_booking_id: string }
+        Returns: string
+      }
       get_my_contact_info: {
         Args: never
         Returns: {

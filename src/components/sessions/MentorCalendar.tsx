@@ -39,7 +39,6 @@ interface BookingEntry {
   booker_id: string;
   booker_name: string;
   booker_avatar: string | null;
-  cancel_token?: string;
 }
 
 const MentorCalendar = ({ userId }: MentorCalendarProps) => {
@@ -59,7 +58,7 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
         supabase.from("mentor_blocked_dates").select("blocked_date").eq("mentor_id", userId),
         supabase
           .from("bookings")
-          .select("id, booking_date, start_time, end_time, notes, booker_id, cancel_token")
+          .select("id, booking_date, start_time, end_time, notes, booker_id")
           .eq("mentor_id", userId)
           .eq("status", "confirmed")
           .gte("booking_date", new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)),
@@ -83,7 +82,6 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
           end_time: b.end_time,
           notes: b.notes,
           booker_id: b.booker_id,
-          cancel_token: (b as any).cancel_token,
           booker_name: profileMap.get(b.booker_id)?.full_name || "Unknown",
           booker_avatar: profileMap.get(b.booker_id)?.avatar_url || null,
         })));
@@ -126,9 +124,17 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
   };
 
   const handleCancelBooking = async (booking: BookingEntry) => {
-    if (booking.cancel_token) {
-      navigate(`/cancel/${booking.cancel_token}`);
+    const { error } = await supabase.functions.invoke("cancel-booking-authenticated", {
+      body: { bookingId: booking.id },
+    });
+    if (error) {
+      toast.error("Failed to cancel.");
+      return;
     }
+    toast.success("Session cancelled.");
+    setBookings(prev => prev.filter(b => b.id !== booking.id));
+    setSheetOpen(false);
+    setSelectedBooking(null);
   };
 
   const selectedDateStr = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
@@ -268,16 +274,14 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
                 </div>
               )}
 
-              {selectedBooking.cancel_token && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="font-body w-full"
-                  onClick={() => handleCancelBooking(selectedBooking)}
-                >
-                  <X className="h-4 w-4 mr-1" /> Cancel Session
-                </Button>
-              )}
+              <Button
+                variant="destructive"
+                size="sm"
+                className="font-body w-full"
+                onClick={() => handleCancelBooking(selectedBooking)}
+              >
+                <X className="h-4 w-4 mr-1" /> Cancel Session
+              </Button>
             </div>
           )}
         </SheetContent>
