@@ -12,6 +12,7 @@ import UpcomingWorkshopsWidget from "@/components/dashboard/UpcomingWorkshopsWid
 import PastWorkshopsRatings from "@/components/dashboard/PastWorkshopsRatings";
 import TestimonialPromptCard from "@/components/dashboard/TestimonialPromptCard";
 import MonthlyFeedbackCard from "@/components/dashboard/MonthlyFeedbackCard";
+import ActionPoints from "@/components/dashboard/ActionPoints";
 
 const Dashboard = () => {
   const { user, roles, loading, profile } = useAuth();
@@ -72,6 +73,7 @@ const Dashboard = () => {
       <div className="space-y-6">
         <MentorStatusBanner />
         <ActivationBanner />
+        <ActionPoints />
         <TestimonialPromptCard />
         <MonthlyFeedbackCard />
         <div>

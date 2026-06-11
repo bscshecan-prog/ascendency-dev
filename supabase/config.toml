@@ -21,3 +21,7 @@ project_id = "jqaqmuvkfqqgncgushng"
     verify_jwt = true
   [functions.send-message-reminders]
     verify_jwt = true
+  [functions.send-action-reminders]
+    verify_jwt = true
+  [functions.send-workshop-reminders]
+    verify_jwt = true
