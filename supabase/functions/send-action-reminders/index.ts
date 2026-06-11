@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
         .from('mentor_details')
         .select('user_id, profiles:profiles!inner(full_name, country)')
         .eq('approval_status', 'approved')
-        .gte('approved_at' as any, since)
+        .gte('updated_at', since)
         .limit(5),
       supabase
         .from('workshops_sessions')
