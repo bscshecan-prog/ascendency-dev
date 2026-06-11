@@ -29,6 +29,7 @@ import {
   MessagesSquare,
   Quote,
   Star,
+  LifeBuoy,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ import AdminAiMatching from "@/components/admin/AdminAiMatching";
 import AdminForum from "@/components/admin/AdminForum";
 import AdminTestimonials from "@/components/admin/AdminTestimonials";
 import AdminFeedback from "@/components/admin/AdminFeedback";
+import AdminHelpCenter from "@/components/admin/AdminHelpCenter";
 
 const Admin = () => {
   const { user, roles, loading } = useAuth();
@@ -421,6 +423,9 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="feedback" className="font-body">
               <Star className="h-4 w-4 mr-1" /> Feedback
+            </TabsTrigger>
+            <TabsTrigger value="help" className="font-body">
+              <LifeBuoy className="h-4 w-4 mr-1" /> Help Center
             </TabsTrigger>
           </TabsList>
 
@@ -823,6 +828,10 @@ const Admin = () => {
 
           <TabsContent value="feedback" className="mt-4">
             <AdminFeedback />
+          </TabsContent>
+
+          <TabsContent value="help" className="mt-4">
+            <AdminHelpCenter />
           </TabsContent>
         </Tabs>
 
