@@ -50,7 +50,7 @@ const Section = ({ table, fields }: { table: TableName; fields: { key: string; l
     setSaving(true);
     const payload: Row = { ...draft };
     Object.keys(payload).forEach((k) => { if (payload[k] === "") payload[k] = null; });
-    const { error } = await supabase.from(table).insert(payload);
+    const { error } = await (supabase.from(table) as any).insert(payload);
     setSaving(false);
     if (error) return toast.error("Failed to add: " + error.message);
     toast.success("Added.");
@@ -61,7 +61,7 @@ const Section = ({ table, fields }: { table: TableName; fields: { key: string; l
   const save = async (row: Row) => {
     const { id, created_at, updated_at, ...patch } = row;
     Object.keys(patch).forEach((k) => { if (patch[k] === "") patch[k] = null; });
-    const { error } = await supabase.from(table).update(patch).eq("id", id);
+    const { error } = await (supabase.from(table) as any).update(patch).eq("id", id);
     if (error) return toast.error("Save failed: " + error.message);
     toast.success("Saved.");
   };
