@@ -1326,6 +1326,19 @@ export type Database = {
           phone: string
         }[]
       }
+      get_public_help_contacts: {
+        Args: never
+        Returns: {
+          email: string
+          id: string
+          name: string
+          notes: string
+          phone: string
+          role: string
+          sort_order: number
+          whatsapp: string
+        }[]
+      }
       get_user_ids_with_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: {
