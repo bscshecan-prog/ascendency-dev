@@ -23,7 +23,7 @@ const HelpContent = ({ compact = false }: { compact?: boolean }) => {
   useEffect(() => {
     let mounted = true;
     Promise.all([
-      supabase.from("help_contacts").select("*").eq("is_active", true).order("sort_order").order("name"),
+      (supabase.rpc as any)("get_public_help_contacts"),
       supabase.from("help_articles").select("*").eq("is_active", true).order("sort_order").order("title"),
       supabase.from("help_faqs").select("*").eq("is_active", true).order("sort_order").order("question"),
     ]).then(([c, a, f]) => {
