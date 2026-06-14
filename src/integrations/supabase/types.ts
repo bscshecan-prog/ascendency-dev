@@ -965,6 +965,7 @@ export type Database = {
           bio: string | null
           country: string | null
           created_at: string
+          directory_opt_in: boolean
           email: string | null
           expertise: string[] | null
           full_name: string
@@ -983,6 +984,7 @@ export type Database = {
           bio?: string | null
           country?: string | null
           created_at?: string
+          directory_opt_in?: boolean
           email?: string | null
           expertise?: string[] | null
           full_name?: string
@@ -1001,6 +1003,7 @@ export type Database = {
           bio?: string | null
           country?: string | null
           created_at?: string
+          directory_opt_in?: boolean
           email?: string | null
           expertise?: string[] | null
           full_name?: string
