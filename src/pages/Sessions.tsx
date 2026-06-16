@@ -5,7 +5,8 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState, useMemo } from "react";
@@ -230,7 +231,7 @@ const Sessions = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Avatar className="h-10 w-10">
-                <AvatarImage src={partnerAvatar || undefined} />
+                <SmartAvatarImage avatarUrl={partnerAvatar} />
                 <AvatarFallback className="bg-primary/10 text-primary font-bold text-sm">
                   {partnerName?.[0]?.toUpperCase() || "?"}
                 </AvatarFallback>

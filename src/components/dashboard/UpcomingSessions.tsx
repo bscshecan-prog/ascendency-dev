@@ -5,7 +5,8 @@
  */
 import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalendarClock, Clock, Globe, X } from "lucide-react";
@@ -142,7 +143,7 @@ const UpcomingSessions = ({ userId, showCancelButton = false }: UpcomingSessions
           return (
             <div key={b.id} className="flex items-center gap-3 p-3 rounded-lg border bg-card">
               <Avatar className="h-9 w-9">
-                <AvatarImage src={b.partner_avatar || undefined} />
+                <SmartAvatarImage avatarUrl={b.partner_avatar} />
                 <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
                   {b.partner_name?.[0]?.toUpperCase() || "?"}
                 </AvatarFallback>

@@ -33,8 +33,8 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { resolveAvatarUrl } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import AdminDeleteUserDialog from "@/components/admin/AdminDeleteUserDialog";
 import AdminMessaging from "@/components/admin/AdminMessaging";
 import AdminMentorImport from "@/components/admin/AdminMentorImport";
@@ -341,12 +341,9 @@ const Admin = () => {
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
-      const url = `${urlData.publicUrl}?t=${Date.now()}`;
-
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ avatar_url: url })
+        .update({ avatar_url: path })
         .eq("user_id", targetUserId);
       if (updateError) throw updateError;
 
@@ -523,9 +520,7 @@ const Admin = () => {
                 <CardContent className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3 min-w-0">
                     <Avatar className="h-10 w-10 shrink-0">
-                      {resolveAvatarUrl(u.avatar_url) ? (
-                        <AvatarImage src={resolveAvatarUrl(u.avatar_url)!} alt={u.full_name || "User"} />
-                      ) : null}
+                      <SmartAvatarImage avatarUrl={u.avatar_url} alt={u.full_name || "User"} />
                       <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                         {u.full_name?.[0]?.toUpperCase() || "?"}
                       </AvatarFallback>

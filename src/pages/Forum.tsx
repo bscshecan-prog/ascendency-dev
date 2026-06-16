@@ -10,10 +10,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatarUrl } from "@/lib/utils";
 import { Hash, Lock, Send, Clock, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
@@ -354,7 +354,7 @@ const Forum = () => {
                           return (
                             <div key={p.id} className="flex gap-3">
                               <Avatar className="h-8 w-8 shrink-0">
-                                <AvatarImage src={resolveAvatarUrl(a?.avatar_url) || undefined} />
+                                <SmartAvatarImage avatarUrl={a?.avatar_url} />
                                 <AvatarFallback className="font-body text-xs">
                                   {name[0]?.toUpperCase() || "?"}
                                 </AvatarFallback>

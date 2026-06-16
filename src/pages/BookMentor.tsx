@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { format, startOfDay, addDays } from "date-fns";
@@ -295,7 +296,7 @@ const BookMentor = () => {
           <Card className="h-fit">
             <CardContent className="p-6 space-y-4">
               <Avatar className="h-20 w-20 mx-auto">
-                <AvatarImage src={mentor?.avatar_url || undefined} />
+                <SmartAvatarImage avatarUrl={mentor?.avatar_url} />
                 <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
                   {mentor?.full_name?.[0]?.toUpperCase() || "?"}
                 </AvatarFallback>

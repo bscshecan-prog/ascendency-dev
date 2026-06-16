@@ -12,7 +12,7 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, X, Plus, Save, Loader2, ChevronDown, Ticket, Eye, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { resolveAvatarUrl } from "@/lib/utils";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { useActivation } from "@/hooks/useActivation";
 import DiscountCodeModal from "@/components/DiscountCodeModal";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
@@ -310,11 +310,9 @@ const Settings = () => {
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
-    const url = `${urlData.publicUrl}?t=${Date.now()}`;
-    setAvatarUrl(url);
+    setAvatarUrl(path);
 
-    await supabase.from("profiles").update({ avatar_url: url }).eq("user_id", user.id);
+    await supabase.from("profiles").update({ avatar_url: path }).eq("user_id", user.id);
     toast.success("Profile picture updated!");
     setUploading(false);
   };
@@ -483,7 +481,7 @@ const Settings = () => {
             <div className="flex items-center gap-6">
               <div className="relative group">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src={resolveAvatarUrl(avatarUrl) || undefined} alt={fullName} />
+                  <SmartAvatarImage avatarUrl={avatarUrl} alt={fullName} />
                   <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
                     {fullName?.[0]?.toUpperCase() || "?"}
                   </AvatarFallback>

@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import { Search, GraduationCap, Users, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatarUrl } from "@/lib/utils";
+import { SmartAvatarImg } from "@/components/SmartAvatarImage";
 
 interface ExploreUser {
   user_id: string;
@@ -44,17 +44,16 @@ const UserCard = ({ u, navigate }: { u: ExploreUser; navigate: ReturnType<typeof
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
         <div
-          className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
+          className={`w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-lg font-bold shrink-0 ${u.role === "mentor" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
         >
           {u.avatar_url ? (
-            <img
-              src={resolveAvatarUrl(u.avatar_url)!}
+            <SmartAvatarImg
+              avatarUrl={u.avatar_url}
               alt={u.full_name}
               className="w-12 h-12 rounded-full object-cover"
             />
-          ) : (
-            u.full_name?.[0]?.toUpperCase() || "?"
-          )}
+          ) : null}
+          {!u.avatar_url && (u.full_name?.[0]?.toUpperCase() || "?")}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Quote } from "lucide-react";
+import { SmartAvatarImg } from "@/components/SmartAvatarImage";
 
 type Testimonial = {
   id: string;
@@ -74,7 +75,11 @@ const TestimonialsCarousel = () => {
                     </p>
                     <div className="mt-8 flex items-center gap-3">
                       {t.avatar_url ? (
-                        <img src={t.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                        <SmartAvatarImg
+                          avatarUrl={t.avatar_url}
+                          alt=""
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
                       ) : (
                         <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-body text-sm font-semibold">
                           {(t.full_name || "?")[0]?.toUpperCase()}
