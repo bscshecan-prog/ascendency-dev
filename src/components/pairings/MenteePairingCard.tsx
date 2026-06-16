@@ -5,7 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { CalendarClock, MessageCircle, User } from "lucide-react";
 import PairingGoals from "./PairingGoals";
 
@@ -37,7 +38,7 @@ const MenteePairingCard = ({ pairing }: { pairing: MenteePairingViewModel }) => 
       <CardContent className="p-6 space-y-5">
         <div className="flex items-start gap-4">
           <Avatar className="h-16 w-16">
-            <AvatarImage src={pairing.mentorAvatar || undefined} />
+            <SmartAvatarImage avatarUrl={pairing.mentorAvatar} />
             <AvatarFallback className="bg-primary text-primary-foreground font-body sora-semibold text-lg">
               {pairing.mentorName[0]?.toUpperCase() || "?"}
             </AvatarFallback>

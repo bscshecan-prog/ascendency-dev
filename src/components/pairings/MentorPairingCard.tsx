@@ -5,7 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Progress } from "@/components/ui/progress";
 import { CalendarClock, User } from "lucide-react";
 import PairingGoals from "./PairingGoals";
@@ -40,7 +41,7 @@ const MentorPairingCard = ({ pairing }: { pairing: MentorPairingViewModel }) => 
         <div className="flex items-start gap-3">
           <button onClick={handleMessage} className="shrink-0">
             <Avatar className="h-12 w-12">
-              <AvatarImage src={pairing.menteeAvatar || undefined} />
+              <SmartAvatarImage avatarUrl={pairing.menteeAvatar} />
               <AvatarFallback className="bg-primary text-primary-foreground font-body sora-semibold">
                 {pairing.menteeName[0]?.toUpperCase() || "?"}
               </AvatarFallback>

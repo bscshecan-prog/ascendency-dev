@@ -4,11 +4,11 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { ArrowLeft, Linkedin, GraduationCap, Users, Eye, AlertCircle, Globe, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatarUrl } from "@/lib/utils";
 
 interface FormData {
   full_name: string;
@@ -69,7 +69,6 @@ const ProfilePreview = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center font-body">Loading...</div>;
   if (!user || !displayData) return <Navigate to="/mentee-auth" replace />;
 
-  const avatarUrl = resolveAvatarUrl(displayData.avatar_url);
   const isPending = isMentor && approvalStatus === "pending";
   const hasUnsavedEdits = !!formData;
 
@@ -120,7 +119,7 @@ const ProfilePreview = () => {
           <CardContent className="relative px-6 pb-6">
             <div className="-mt-14 mb-4">
               <Avatar className="h-24 w-24 border-4 border-background shadow-card">
-                {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayData.full_name} /> : null}
+                <SmartAvatarImage avatarUrl={displayData.avatar_url} alt={displayData.full_name} />
                 <AvatarFallback
                   className={`text-2xl font-bold ${isMentor ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
                 >

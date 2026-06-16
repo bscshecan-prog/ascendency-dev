@@ -7,7 +7,8 @@ import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Calendar } from "@/components/ui/calendar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
@@ -205,7 +206,7 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
                 onClick={() => { setSelectedBooking(b); setSheetOpen(true); }}
               >
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={b.booker_avatar || undefined} />
+                  <SmartAvatarImage avatarUrl={b.booker_avatar} />
                   <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
                     {b.booker_name?.[0]?.toUpperCase() || "?"}
                   </AvatarFallback>
@@ -236,7 +237,7 @@ const MentorCalendar = ({ userId }: MentorCalendarProps) => {
             <div className="space-y-4 mt-4">
               <div className="flex items-center gap-3">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={selectedBooking.booker_avatar || undefined} />
+                  <SmartAvatarImage avatarUrl={selectedBooking.booker_avatar} />
                   <AvatarFallback className="bg-primary/10 text-primary font-bold">
                     {selectedBooking.booker_name?.[0]?.toUpperCase() || "?"}
                   </AvatarFallback>

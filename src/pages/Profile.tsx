@@ -4,7 +4,8 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { ArrowLeft, Linkedin, Globe, MessageSquare, GraduationCap, Users, CalendarClock, UserPlus, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,6 @@ import LockedFeaturePrompt from "@/components/LockedFeaturePrompt";
 import BookingCalendarDialog from "@/components/BookingCalendarDialog";
 import { useActivation } from "@/hooks/useActivation";
 import { toast } from "sonner";
-import { resolveAvatarUrl } from "@/lib/utils";
 
 interface ProfileData {
   user_id: string;
@@ -220,7 +220,6 @@ const Profile = () => {
 
   const isMentor = profileRole === "mentor";
   const isOwnProfile = user.id === profileData.user_id;
-  const avatarUrl = resolveAvatarUrl(profileData.avatar_url);
 
   // Mentees need activation to access mentor features
   const canAccessMentorFeatures = !isMentee || isActivated;
@@ -300,7 +299,7 @@ const Profile = () => {
             {/* Avatar */}
             <div className="-mt-14 mb-4">
               <Avatar className="h-24 w-24 border-4 border-background shadow-card">
-                {avatarUrl ? <AvatarImage src={avatarUrl} alt={profileData.full_name} /> : null}
+                <SmartAvatarImage avatarUrl={profileData.avatar_url} alt={profileData.full_name} />
                 <AvatarFallback
                   className={`text-2xl font-bold ${isMentor ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}
                 >

@@ -7,12 +7,12 @@ import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SmartAvatarImage } from "@/components/SmartAvatarImage";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Check, Loader2, Sparkles, X, ArrowLeftRight, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatarUrl } from "@/lib/utils";
 import { toast } from "sonner";
 
 interface AiSuggestion {
@@ -144,7 +144,7 @@ const AdminAiMatching = () => {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={resolveAvatarUrl(p?.avatar_url || undefined)} alt={p?.full_name || fallbackName} />
+            <SmartAvatarImage avatarUrl={p?.avatar_url} alt={p?.full_name || fallbackName} />
             <AvatarFallback className="font-body text-xs">{initials || "?"}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
