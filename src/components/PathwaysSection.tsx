@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useState } from "react";
+
+// Annual plans are billed as 10 months — i.e. 2 months free.
+const ANNUAL_MONTHS_BILLED = 10;
+const ANNUAL_SAVINGS_PERCENT = Math.round((1 - ANNUAL_MONTHS_BILLED / 12) * 100); // 17%
 
 const levels = [
   {
@@ -119,6 +124,8 @@ const PathwaysSection = () => {
   const navigate = useNavigate();
   const { format, detected, useLocal, setUseLocal } = useCurrency();
   const showToggle = detected && detected.code !== "USD";
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+  const isAnnual = billing === "annual";
 
   return (
     <section id="pathways" className="py-20 md:py-28 section-warm">
@@ -154,6 +161,40 @@ const PathwaysSection = () => {
               </button>
             </div>
           )}
+
+          {/* Billing cadence toggle */}
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card">
+              <button
+                type="button"
+                onClick={() => setBilling("monthly")}
+                className={`px-4 py-1.5 rounded-full font-body text-xs sora-semibold transition-colors ${
+                  !isAnnual ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+                }`}
+                aria-pressed={!isAnnual}
+              >
+                Pay monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setBilling("annual")}
+                className={`px-4 py-1.5 rounded-full font-body text-xs sora-semibold transition-colors ${
+                  isAnnual ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+                }`}
+                aria-pressed={isAnnual}
+              >
+                Pay annually
+                <span className="ml-1.5 inline-flex items-center rounded-full bg-primary-foreground/15 px-1.5 py-0.5 text-[10px] sora-semibold">
+                  Save {ANNUAL_SAVINGS_PERCENT}%
+                </span>
+              </button>
+            </div>
+            {isAnnual && (
+              <p className="font-body text-xs text-muted-foreground sora-regular">
+                Billed yearly — that's 2 months free.
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Pathway tiers */}
@@ -212,12 +253,31 @@ const PathwaysSection = () => {
                 {/* Price + CTA */}
                 <div className="shrink-0 text-center lg:text-right">
                   <div className="mb-4">
-                    <span className="font-bold text-accent font-sans text-5xl">
-                      {format(level.priceUsd)}
-                    </span>
-                    <span className="font-body text-muted-foreground sora-light">
-                      {level.period}
-                    </span>
+                    {isAnnual ? (
+                      <>
+                        <span className="font-bold text-accent font-sans text-5xl">
+                          {format(level.priceUsd * ANNUAL_MONTHS_BILLED)}
+                        </span>
+                        <span className="font-body text-muted-foreground sora-light">
+                          /year
+                        </span>
+                        <p className="font-body text-xs text-primary sora-semibold mt-1">
+                          Save {ANNUAL_SAVINGS_PERCENT}% vs monthly
+                        </p>
+                        <p className="font-body text-[11px] text-muted-foreground sora-regular">
+                          {format(level.priceUsd * ANNUAL_MONTHS_BILLED / 12)}/mo equivalent
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-bold text-accent font-sans text-5xl">
+                          {format(level.priceUsd)}
+                        </span>
+                        <span className="font-body text-muted-foreground sora-light">
+                          {level.period}
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className="flex flex-col gap-2">
                     {level.ctas.map((cta) => (
@@ -227,7 +287,11 @@ const PathwaysSection = () => {
                         size="lg"
                         className="font-body sora-semibold"
                       >
-                        {cta.label}
+                        {cta.variant === "default" && cta.label === "Join Now"
+                          ? isAnnual
+                            ? "Become a Member"
+                            : "Join Now"
+                          : cta.label}
                       </Button>
                     ))}
                   </div>
